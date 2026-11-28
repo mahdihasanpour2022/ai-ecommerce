@@ -43,6 +43,8 @@ export interface ReviewControlState {
   readonly reason: string | null;
 }
 
+export type ReviewAction = 'guest' | 'submit' | 'none';
+
 interface RatingFailure {
   readonly kind: string;
   readonly message: string;
@@ -130,6 +132,16 @@ export function resolveReviewControlState({
   }
 
   return { disabled: false, reason: null };
+}
+
+// اقدام کلیک دیدگاه را بدون دورزدن وضعیت احراز هویت یا صلاحیت خرید تعیین می‌کند.
+export function resolveReviewAction(
+  authStatus: RatingAuthStatus,
+  canReview: boolean | undefined,
+): ReviewAction {
+  if (authStatus === 'anonymous') return 'guest';
+  if (authStatus === 'authenticated' && canReview === true) return 'submit';
+  return 'none';
 }
 
 // موفقیت ثبت امتیاز را پس از همگام‌سازی cache اعلام می‌کند تا داده تازه پیش از پایان عملیات آماده باشد.

@@ -20,6 +20,7 @@
     "features/favorite/favorite.ts",
     "features/products/product/interfaces/productById.d.ts",
     "features/products/product/components/subsets/productRateComments/rating.ts",
+    "features/products/product/components/modals/comment/review-submission.ts",
     "interfaces/currency.d.ts",
     "interfaces/product.d.ts",
     "test/**/*.ts"

@@ -2,7 +2,7 @@
 
 ## Scope
 
-Product Rating lets an authenticated Customer who retains an eligible fulfilled purchase assign one integer score from 1 through 5 to a Product. A later eligible submission atomically replaces that Customer's existing score. Reviews, comments, moderation, and purchase lifecycle writers are outside this feature.
+Product Rating lets an authenticated Customer who retains an eligible fulfilled purchase assign one integer score from 1 through 5 to a Product. A later eligible submission atomically replaces that Customer's existing score. Review persistence and submission are owned by the separate Product Review contract; comments, moderation, and purchase lifecycle writers are outside this feature.
 
 ## Persistence and aggregate contract
 
@@ -16,7 +16,7 @@ Product Rating lets an authenticated Customer who retains an eligible fulfilled 
 
 - The authenticated `customerId` comes only from `CustomerAccessGuard` and `CurrentCustomerContext`; request data and public Product cache never supply identity or purchase evidence.
 - `PurchaseEligibilityService` owns the retained-purchase decision from persisted Order facts. Rating uses that service for the private eligibility read and rechecks it immediately before every write.
-- `GET /api/v1/rating/{productId}/eligibility` returns `canRate` and the current Customer's `myRate`; it is private, `no-store`, and separate from the public aggregate.
+- `GET /api/v1/rating/{productId}/eligibility` is the shared private eligibility read. It returns `canRate`, `myRate`, `canReview`, and `myReview`, is `no-store`, and remains separate from the public aggregate.
 - `PUT /api/v1/rating/{productId}` requires the Customer Access cookie and the session-bound `X-CSRF-Token` header, accepts only `{ "score": 1..5 }`, and atomically creates or updates the unique rating.
 - Stable Rating errors are `VALIDATION_FAILED` (400), `PRODUCT_NOT_PURCHASED` (403), and `PRODUCT_NOT_FOUND` (404). Authentication and CSRF failures retain the Customer-authentication error codes and safe Persian messages.
 
@@ -32,4 +32,4 @@ Product Rating lets an authenticated Customer who retains an eligible fulfilled 
 - Persistence coverage owns score constraints, uniqueness/upsert, and referential actions.
 - Backend HTTP coverage owns authentication, CSRF, validation, missing Product, non-purchaser rejection, eligible create/update, aggregate zero/average/count behavior, and batched list aggregation.
 - Frontend coverage owns the Product `rate` contract, non-purchaser state, mutation outcomes, and Admin aggregate cell.
-- Swagger documents both authenticated routes, cookies, CSRF header, request/response DTOs, status/error codes, and representative examples. No database or API change exists beyond the implemented Rating contracts recorded above.
+- Swagger documents both authenticated Rating routes, the shared Review eligibility fields, cookies, CSRF header, request/response DTOs, status/error codes, and representative examples. No database or API change exists beyond the implemented Rating contracts recorded above.

@@ -55,7 +55,17 @@ export class ReviewController {
     schema: { type: 'string' },
   })
   @ApiBody({ type: SubmitReviewRequestDto })
-  @ApiResponse({ status: 201, type: ReviewMutationDto, description: 'PRODUCT_REVIEW_SUBMITTED.' })
+  @ApiResponse({
+    status: 201,
+    type: ReviewMutationDto,
+    description: 'PRODUCT_REVIEW_SUBMITTED.',
+    headers: {
+      'Cache-Control': {
+        description: 'Customer-specific responses are never stored.',
+        schema: { type: 'string', example: 'no-store' },
+      },
+    },
+  })
   @ApiResponse({
     status: 400,
     type: ApiErrorDto,

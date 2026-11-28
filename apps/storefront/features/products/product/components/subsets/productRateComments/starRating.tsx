@@ -1,5 +1,6 @@
 'use client';
 import { StarIcon } from '@/components/shared/icons/star-icon';
+import clsx from 'clsx';
 import { useId } from 'react';
 
 interface StarRatingProps {
@@ -8,12 +9,14 @@ interface StarRatingProps {
   onRatingChange?: (rating: number) => void;
   readOnly?: boolean;
   disabled?: boolean;
+  containerClassName?: string;
 }
 
 // نمایش امتیاز خواندنی و ورودی رادیویی بومی را با نام و وضعیت انتخاب‌شدهٔ دسترس‌پذیر یکپارچه می‌کند.
 export const StarRating = ({
   value,
   label,
+  containerClassName,
   onRatingChange,
   readOnly = false,
   disabled = false,
@@ -22,7 +25,10 @@ export const StarRating = ({
 
   if (readOnly) {
     return (
-      <div className="flex items-center gap-1" aria-label={`${label}: ${value} از ۵`}>
+      <div
+        className={clsx('flex items-center gap-1', containerClassName)}
+        aria-label={`${label}: ${value} از ۵`}
+      >
         {Array.from({ length: 5 }, (_, index) => {
           const starValue = index + 1;
           return (
@@ -38,7 +44,7 @@ export const StarRating = ({
   }
 
   return (
-    <fieldset disabled={disabled} className="min-w-0">
+    <fieldset disabled={disabled} className={clsx('min-w-0', containerClassName)}>
       <legend className="sr-only">{label}</legend>
       <div className="flex items-center gap-1">
         {Array.from({ length: 5 }, (_, index) => {
@@ -47,7 +53,10 @@ export const StarRating = ({
           const isFilled = starValue <= value;
 
           return (
-            <span key={starValue} className="relative inline-flex size-8 items-center justify-center">
+            <span
+              key={starValue}
+              className="relative inline-flex size-8 items-center justify-center"
+            >
               <input
                 id={inputId}
                 name={inputName}
@@ -60,7 +69,7 @@ export const StarRating = ({
               />
               <label
                 htmlFor={inputId}
-                className="inline-flex size-8 cursor-pointer items-center justify-center rounded-md peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brand peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+                className="peer-focus-visible:outline-brand inline-flex size-8 cursor-pointer items-center justify-center rounded-md peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
               >
                 <StarIcon
                   filled={isFilled}

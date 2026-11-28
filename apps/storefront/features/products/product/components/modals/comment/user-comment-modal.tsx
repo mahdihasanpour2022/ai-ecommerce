@@ -10,6 +10,9 @@ import {
   type UserCommentFormValues,
 } from '@/features/products/product/components/modals/comment/user-comment-form';
 import {
+  completeReviewSubmission,
+} from '@/features/products/product/components/modals/comment/review-submission';
+import {
   hideUserCommentModal,
   type UserCommentModalProps,
 } from '@/features/products/product/components/modals/comment/user-comment-modal-controller';
@@ -88,13 +91,15 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
       return;
     }
 
-    try {
-      await reviewMutation.submitReview(securityResult.value);
-      resetField('comment', { defaultValue: '' });
-      hideUserCommentModal();
-    } catch {
-      setFocus('comment');
-    }
+    await completeReviewSubmission({
+      comment: securityResult.value,
+      submitReview: reviewMutation.submitReview,
+      onSuccess: () => {
+        resetField('comment', { defaultValue: '' });
+        hideUserCommentModal();
+      },
+      onFailure: () => setFocus('comment'),
+    });
   };
 
   const submissionPending = isSubmitting || reviewMutation.isPending;

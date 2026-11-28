@@ -3,6 +3,9 @@
 import type { ApiResponse } from '@/app/http/api-response';
 import { ApiRoutes } from '@/constants/apiRoues';
 import { ratingKeys } from '@/features/products/product/components/subsets/productRateComments/rating';
+import {
+  submitReviewSingleFlight,
+} from '@/features/products/product/components/modals/comment/review-submission';
 import { useRQSender } from '@/hooks/rq_hooks/useRQSender';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
@@ -42,14 +45,7 @@ export function useSubmitReview(productId: string) {
 
   const { mutateAsync } = mutation;
   const submitReview = useCallback(
-    (text: string) => {
-      if (activeRequest.current) return activeRequest.current;
-      const request = mutateAsync({ text }).finally(() => {
-        if (activeRequest.current === request) activeRequest.current = null;
-      });
-      activeRequest.current = request;
-      return request;
-    },
+    (text: string) => submitReviewSingleFlight(activeRequest, () => mutateAsync({ text })),
     [mutateAsync],
   );
 
