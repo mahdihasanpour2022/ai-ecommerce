@@ -13,6 +13,7 @@ import {
   hideUserCommentModal,
   type UserCommentModalProps,
 } from '@/features/products/product/components/modals/comment/user-comment-modal-controller';
+import { useSubmitReview } from '@/features/products/product/hooks/use-review';
 import { validatePlainText } from '@e-commerce/plain-text-security';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef } from 'react';
@@ -23,6 +24,7 @@ import { toast } from 'sonner';
 // پنجره ثبت دیدگاه، focus اولیه، گردش keyboard و بازگشت focus را مدیریت می‌کند.
 export function UserCommentModal({ product }: UserCommentModalProps) {
   const { customer, status: authStatus } = useCustomerAuth();
+  const reviewMutation = useSubmitReview(product.id);
   const contentRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
   const {
@@ -76,8 +78,8 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
 
   const customerName = `${customer.firstName} ${customer.lastName}`.trim();
 
-  // متن معتبر فرم را پیش از اتصال آینده به سرویس با سیاست متن ساده بررسی می‌کند.
-  const submitComment = ({ comment }: UserCommentFormValues) => {
+  // متن معتبر را بدون داده هویتی می‌فرستد و فقط پس از پاسخ موفق فرم و مودال را پاک می‌کند.
+  const submitComment = async ({ comment }: UserCommentFormValues) => {
     const securityResult = validatePlainText(comment);
     if (!securityResult.valid) {
       resetField('comment', { defaultValue: '' });
@@ -86,18 +88,20 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
       return;
     }
 
-    if (process.env.NODE_ENV === 'development') {
-      console.log('user-comment-submission', {
-        customer: {
-          id: customer.id,
-          firstName: customer.firstName,
-          lastName: customer.lastName,
-        },
-        product: { id: product.id, name: product.name },
-        comment: securityResult.value,
-      });
+    try {
+      await reviewMutation.submitReview(securityResult.value);
+      resetField('comment', { defaultValue: '' });
+      hideUserCommentModal();
+    } catch {
+      setFocus('comment');
     }
-    hideUserCommentModal();
+  };
+
+  const submissionPending = isSubmitting || reviewMutation.isPending;
+
+  // هنگام ارسال، راه‌های بستن مودال را موقتاً غیرفعال می‌کند تا وضعیت درخواست و فرم حفظ شود.
+  const closeModal = () => {
+    if (!submissionPending) hideUserCommentModal();
   };
 
   return (
@@ -107,7 +111,7 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
       animation="zoom"
       wrapperClassName="p-4 sm:p-6"
       contentContainerClassName="border-border bg-surface! text-foreground w-full max-w-xl rounded-2xl border p-4 shadow-lg sm:p-6"
-      onClose={hideUserCommentModal}
+      onClose={closeModal}
     >
       <div ref={contentRef} dir="rtl">
         <div className="flex items-center justify-between gap-4">
@@ -120,7 +124,8 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
             size="icon"
             className="hover:bg-foreground/10 focus-visible:outline-nice-red w-fit! shrink-0 rounded-lg text-xl focus-visible:outline-2 focus-visible:outline-offset-2"
             aria-label="بستن پنجره ثبت دیدگاه"
-            onClick={hideUserCommentModal}
+            disabled={submissionPending}
+            onClick={closeModal}
           >
             ×
           </UiButton>
@@ -145,7 +150,11 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
         </div>
         <Seperator className="bg-nice-gray mt-2!" />
 
-        <form noValidate onSubmit={(event) => void handleSubmit(submitComment)(event)}>
+        <form
+          noValidate
+          aria-busy={submissionPending || undefined}
+          onSubmit={(event) => void handleSubmit(submitComment)(event)}
+        >
           <UiInputTextarea
             {...register('comment')}
             containerClassName="mt-6"
@@ -172,10 +181,10 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
           <UiButton
             type="submit"
             size="medium"
-            loading={isSubmitting}
+            loading={submissionPending}
             className="bg-nice-red text-white"
           >
-            {isSubmitting ? 'در حال بررسی دیدگاه' : 'ارسال دیدگاه'}
+            {submissionPending ? 'در حال ثبت دیدگاه' : 'ارسال دیدگاه'}
           </UiButton>
         </form>
       </div>

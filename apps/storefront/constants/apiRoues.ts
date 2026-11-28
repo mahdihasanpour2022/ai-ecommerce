@@ -11,6 +11,7 @@ export const ApiRoutes = {
   rating: (productId: string) => `/rating/${encodeURIComponent(productId)}`,
   ratingEligibility: (productId: string) =>
     `/rating/${encodeURIComponent(productId)}/eligibility`,
+  review: (productId: string) => `/review/${encodeURIComponent(productId)}`,
   banner_content: (bannerId: string) => `/catalog/banners/${encodeURIComponent(bannerId)}/content`,
   customerAuth: {
     bootstrap: '/customer-auth/bootstrap',

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const USER_COMMENT_MAX_LENGTH = 1000;
+export const USER_COMMENT_MAX_LENGTH = 200;
 
 // دیدگاه را بدون محدودکردن حروف فارسی، انگلیسی، عدد و علائم به متن معنادار و محدود تبدیل می‌کند.
 export const userCommentSchema = z.object({
