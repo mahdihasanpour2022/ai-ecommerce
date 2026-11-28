@@ -7,7 +7,7 @@ import {
 } from '@/features/products/product/components/modals/comment/user-comment-modal-controller';
 import type { ProductRate } from '@/features/products/product/interfaces/productById';
 import { StarRating } from './starRating';
-import { resolveRatingControlState } from './rating';
+import { resolveRatingControlState, resolveReviewControlState } from './rating';
 import {
   useRatingEligibility,
   useSubmitRating,
@@ -31,14 +31,20 @@ export const ProductRateComments = ({ product, rate }: ProductRateCommentsProps)
     eligibilityPending: eligibility.isPending,
     mutationPending: ratingMutation.isPending,
   });
+  const reviewControl = resolveReviewControlState({
+    authStatus,
+    eligibility: eligibilityState,
+    eligibilityError: eligibility.isError,
+    eligibilityPending: eligibility.isPending,
+  });
 
-  // مهمان را به مسیر ورود هدایت می‌کند و مودال ثبت دیدگاه را فقط برای نشست معتبر باز می‌کند.
+  // مهمان را به مسیر ورود هدایت می‌کند و مودال دیدگاه را فقط پس از تأیید صلاحیت خرید باز می‌کند.
   const handleCommentClick = () => {
     if (authStatus === 'anonymous') {
       showGuestCommentModal();
       return;
     }
-    if (authStatus !== 'authenticated') return;
+    if (authStatus !== 'authenticated' || eligibilityState?.canReview !== true) return;
     showUserCommentModal({ product });
   };
 
@@ -88,11 +94,22 @@ export const ProductRateComments = ({ product, rate }: ProductRateCommentsProps)
             variant="style_10"
             size="medium"
             className="w-full"
-            disabled={authStatus === 'loading' || authStatus === 'unavailable'}
+            disabled={reviewControl.disabled}
+            aria-describedby={reviewControl.reason ? 'review-action-reason' : undefined}
             onClick={handleCommentClick}
           >
             ثبت دیدگاه
           </UiButton>
+          {reviewControl.reason ? (
+            <p
+              id="review-action-reason"
+              className="text-foreground/60 mt-2 text-xs"
+              role="status"
+              aria-live="polite"
+            >
+              {reviewControl.reason}
+            </p>
+          ) : null}
         </div>
       </div>
     </section>

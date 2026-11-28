@@ -1,10 +1,7 @@
 import { UiButton, UiImage } from '@/components/shared/ui';
 import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
-import {
-  useAddFavorite,
-  useRemoveFavorite,
-} from '@/features/products/product/hooks/use-favorite';
 import { showGuestFavoriteModal } from '@/features/products/product/components/modals/favorite/guest-favorite-modal-controller';
+import { useAddFavorite, useRemoveFavorite } from '@/features/products/product/hooks/use-favorite';
 import emptyHeartIcon from '@/public/assets/product/favorite/empty-heart-icon.webp';
 import heartIcon from '@/public/assets/product/favorite/heart-icon.webp';
 import Image from 'next/image';

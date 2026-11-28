@@ -39,7 +39,7 @@ export const Product = ({ productId }: ProductProps) => {
 
   const selectedVariant = currentProduct.variants[0];
 
-console.log("product-data :",data);
+  console.log('product-data :', data);
 
   return (
     <article

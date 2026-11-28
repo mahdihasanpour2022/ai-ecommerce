@@ -31,6 +31,18 @@ export interface RatingControlState {
   readonly reason: string | null;
 }
 
+export interface ReviewControlStateInput {
+  readonly authStatus: RatingAuthStatus;
+  readonly eligibility: RatingEligibility | undefined;
+  readonly eligibilityError: boolean;
+  readonly eligibilityPending: boolean;
+}
+
+export interface ReviewControlState {
+  readonly disabled: boolean;
+  readonly reason: string | null;
+}
+
 interface RatingFailure {
   readonly kind: string;
   readonly message: string;
@@ -84,6 +96,40 @@ export function resolveRatingControlState({
     };
   }
   return { disabled, reason: null };
+}
+
+// وضعیت اقدام ثبت دیدگاه را با حفظ دسترسی مهمان و اتکا به صلاحیت احرازشده تعیین می‌کند.
+export function resolveReviewControlState({
+  authStatus,
+  eligibility,
+  eligibilityError,
+  eligibilityPending,
+}: ReviewControlStateInput): ReviewControlState {
+  if (authStatus === 'anonymous') return { disabled: false, reason: null };
+
+  if (authStatus === 'loading') {
+    return { disabled: true, reason: 'در حال بررسی امکان ثبت دیدگاه شما…' };
+  }
+
+  if (authStatus === 'unavailable' || eligibilityError) {
+    return {
+      disabled: true,
+      reason: 'امکان بررسی دسترسی ثبت دیدگاه در حال حاضر وجود ندارد.',
+    };
+  }
+
+  if (eligibilityPending || !eligibility) {
+    return { disabled: true, reason: 'در حال بررسی امکان ثبت دیدگاه شما…' };
+  }
+
+  if (!eligibility.canReview) {
+    return {
+      disabled: true,
+      reason: 'فقط خریداران این محصول می‌توانند دیدگاه ثبت کنند.',
+    };
+  }
+
+  return { disabled: false, reason: null };
 }
 
 // موفقیت ثبت امتیاز را پس از همگام‌سازی cache اعلام می‌کند تا داده تازه پیش از پایان عملیات آماده باشد.
