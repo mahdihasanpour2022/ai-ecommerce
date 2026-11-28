@@ -39,9 +39,9 @@ export class RatingController {
     kind: 'single',
   })
   @ApiOperation({
-    summary: 'Return rating eligibility and current rating for the authenticated Customer',
+    summary: 'Return rating and review eligibility for the authenticated Customer',
     description:
-      'Computes canRate from authoritative retained purchase history and returns only the current Customer rating. This private response must not be cached as public Product data.',
+      'Computes canRate and canReview from one authoritative retained-purchase decision and returns only the current Customer rating and review. This private response must not be cached as public Product data.',
   })
   @ApiParam({
     name: 'productId',
@@ -76,7 +76,7 @@ export class RatingController {
     type: ApiErrorDto,
     description: 'INTERNAL_SERVER_ERROR: safe internal failure.',
   })
-  // شناسه مشتری را فقط از نشست محافظت‌شده می‌گیرد و پاسخ شخصی را از داده عمومی محصول جدا نگه می‌دارد.
+  // هویت را فقط از نشست محافظت‌شده می‌گیرد و صلاحیت شخصی را از cache عمومی محصول جدا نگه می‌دارد.
   eligibility(
     @CurrentCustomerContext() authentication: CurrentCustomerAuthentication,
     @Param('productId') productId: string,

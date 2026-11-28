@@ -51,6 +51,22 @@ export class RatingEligibilityDto {
     example: 4,
   })
   myRate!: number | null;
+
+  @ApiProperty({
+    type: Boolean,
+    description: 'Whether current retained Order history permits this Customer to review the Product.',
+    example: true,
+  })
+  canReview!: boolean;
+
+  @ApiProperty({
+    type: String,
+    description: 'Current Customer plain-text review, or null when no review has been persisted.',
+    maxLength: 200,
+    nullable: true,
+    example: 'کیفیت پارچه و دوخت محصول بسیار خوب بود.',
+  })
+  myReview!: string | null;
 }
 
 // شناسهٔ محصول را پیش از رسیدن به لایهٔ داده به UUID استاندارد محدود می‌کند.

@@ -18,7 +18,7 @@ import {
   ratingKeys,
 } from '@/features/products/product/components/subsets/productRateComments/rating';
 
-// وضعیت شخصی امتیازدهی را فقط برای نشست احرازشده و جدا از cache عمومی محصول می‌خواند.
+// صلاحیت شخصی امتیاز و دیدگاه را فقط برای نشست احرازشده و جدا از cache عمومی محصول می‌خواند.
 export function useRatingEligibility(productId: string, enabled: boolean) {
   return useRQFetcher<RatingEligibilityResponse>({
     queryKey: ratingKeys.eligibility(productId),
@@ -55,6 +55,7 @@ export function useSubmitRating(productId: string) {
                 ? {
                     ...current,
                     singleResult: {
+                      ...current.singleResult,
                       canRate: true,
                       myRate: response.singleResult.score,
                     },

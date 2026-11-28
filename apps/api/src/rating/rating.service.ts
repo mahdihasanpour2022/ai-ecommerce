@@ -16,16 +16,23 @@ export class RatingService {
     private readonly purchaseEligibility: PurchaseEligibilityService,
   ) {}
 
-  // وضعیت شخصی امتیازدهی را فقط از خرید معتبر و رکورد همان مشتری محاسبه می‌کند.
+  // صلاحیت امتیاز و دیدگاه را از یک حقیقت خرید و وضعیت شخصی همان مشتری می‌سازد.
   async eligibility(customerId: string, productId: string): Promise<RatingEligibilityDto> {
     const state = await this.repository.customerProductState(customerId, productId);
     if (!state.productExists) {
       throw new RatingError('PRODUCT_NOT_FOUND');
     }
 
+    const hasPurchased = await this.purchaseEligibility.canCustomerUsePurchasedProduct(
+      customerId,
+      productId,
+    );
+
     return {
-      canRate: await this.purchaseEligibility.canCustomerUsePurchasedProduct(customerId, productId),
+      canRate: hasPurchased,
       myRate: state.myRate,
+      canReview: hasPurchased,
+      myReview: state.myReview,
     };
   }
 

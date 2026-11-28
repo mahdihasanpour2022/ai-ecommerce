@@ -3,6 +3,8 @@ import type { ApiResponse } from '@/app/http/api-response';
 export interface RatingEligibility {
   readonly canRate: boolean;
   readonly myRate: number | null;
+  readonly canReview: boolean;
+  readonly myReview: string | null;
 }
 
 export interface RatingMutationResult {

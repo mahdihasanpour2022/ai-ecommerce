@@ -6,6 +6,7 @@ import type { RatingMutationDto } from './rating.dto.js';
 export interface CustomerProductRatingState {
   readonly productExists: boolean;
   readonly myRate: number | null;
+  readonly myReview: string | null;
 }
 
 @Injectable()
@@ -19,7 +20,7 @@ export class RatingRepository {
       .then((count) => count === 1);
   }
 
-  // وجود محصول و امتیاز فعلی مشتری را در یک خواندن محدود و بدون افشای سایر امتیازها برمی‌گرداند.
+  // وضعیت شخصی امتیاز و دیدگاه را در یک خواندن محدود و بدون افشای دادهٔ سایر مشتریان برمی‌گرداند.
   async customerProductState(
     customerId: string,
     productId: string,
@@ -32,12 +33,18 @@ export class RatingRepository {
           select: { score: true },
           take: 1,
         },
+        reviews: {
+          where: { customerId },
+          select: { text: true },
+          take: 1,
+        },
       },
     });
 
     return {
       productExists: product !== null,
       myRate: product?.ratings[0]?.score ?? null,
+      myReview: product?.reviews[0]?.text ?? null,
     };
   }
 

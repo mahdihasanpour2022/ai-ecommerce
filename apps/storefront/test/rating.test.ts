@@ -10,7 +10,7 @@ import {
 void test('disables rating for a verified non-purchaser and explains why', () => {
   const state = resolveRatingControlState({
     authStatus: 'authenticated',
-    eligibility: { canRate: false, myRate: null },
+    eligibility: { canRate: false, myRate: null, canReview: false, myReview: null },
     eligibilityError: false,
     eligibilityPending: false,
     mutationPending: false,
