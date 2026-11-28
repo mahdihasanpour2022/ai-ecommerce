@@ -47,6 +47,7 @@ const product: Product = {
   totalOnHandQuantity: 20,
   mainSpecs: [{ title: 'جنس', description: 'نخ' }],
   specificationCount: 2,
+  rate: { rateScore: 0, rateCount: 0 },
   createdAt: timestamp,
   updatedAt: timestamp,
 };

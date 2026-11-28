@@ -32,6 +32,10 @@ export interface CategoryPath {
   readonly id: string;
   readonly name: string;
 }
+export interface ProductRate {
+  readonly rateScore: number;
+  readonly rateCount: number;
+}
 export interface ProductByID {
   readonly id: string;
   readonly name: string;
@@ -46,6 +50,7 @@ export interface ProductByID {
   readonly quantity: number;
   readonly isAvailable: boolean;
   readonly isFavorite: boolean;
+  readonly rate: ProductRate;
   readonly specifications: readonly ProductSpecification[];
   readonly mainSpecs: readonly ProductSpecification[];
   readonly categoryPath: readonly CategoryPath[];

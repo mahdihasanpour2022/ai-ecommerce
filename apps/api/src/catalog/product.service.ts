@@ -495,6 +495,7 @@ function toProductDetailDto(product: ProductDetailRecord): ProductDetailDto {
     currency: 'IRR',
     category: product.category,
     status: product.status,
+    rate: product.rate,
     imageVersion: product.imageVersion,
     specifications: productSpecificationsToDto(specifications),
     mainSpecs: productSpecificationsToDto(
@@ -533,6 +534,7 @@ function toProductSummaryDto(product: ProductSummaryRecord): ProductSummaryDto {
         return variant.inventory.onHandQuantity;
       }),
     ),
+    rate: product.rate,
     mainSpecs: productSpecificationsToDto(product.mainSpecs),
     specificationCount: product.specificationCount,
     createdAt: product.createdAt.toISOString(),

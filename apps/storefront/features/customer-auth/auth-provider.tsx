@@ -8,6 +8,7 @@ import {
 } from '@/app/http/http-client';
 import { ApiRoutes } from '@/constants/apiRoues';
 import { favoriteKeys } from '@/features/products/product/components/modals/favorite/favorite';
+import { ratingKeys } from '@/features/products/product/components/subsets/productRateComments/rating';
 import { productKeys } from '@/features/products/product/queries/product-query';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
@@ -56,6 +57,7 @@ export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNod
       if (customerId.current !== null && customerId.current !== nextCustomer.id) {
         queryClient.removeQueries({ queryKey: customerQueryKeys.all });
         queryClient.removeQueries({ queryKey: favoriteKeys.all });
+        queryClient.removeQueries({ queryKey: ratingKeys.all });
         queryClient.removeQueries({ queryKey: productKeys.all });
       }
       customerId.current = nextCustomer.id;
@@ -72,6 +74,7 @@ export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNod
     queryClient.removeQueries({ queryKey: customerQueryKeys.all });
     queryClient.removeQueries({ queryKey: customerQueryKeys.flow });
     queryClient.removeQueries({ queryKey: favoriteKeys.all });
+    queryClient.removeQueries({ queryKey: ratingKeys.all });
     queryClient.removeQueries({ queryKey: productKeys.all });
     setCustomer(null);
     setStatus('anonymous');
@@ -110,6 +113,7 @@ export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNod
           customerId.current = null;
           queryClient.removeQueries({ queryKey: customerQueryKeys.all });
           queryClient.removeQueries({ queryKey: favoriteKeys.all });
+          queryClient.removeQueries({ queryKey: ratingKeys.all });
           queryClient.removeQueries({ queryKey: productKeys.all });
           setCustomer(null);
           setStatus('anonymous');

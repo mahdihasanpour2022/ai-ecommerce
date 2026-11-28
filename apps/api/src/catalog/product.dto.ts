@@ -319,6 +319,24 @@ export class ProductImageMetadataDto {
   updatedAt!: string;
 }
 
+// شکل یکسان امتیاز تجمیعی را برای قراردادهای عمومی و محافظت‌شده تعریف می‌کند.
+export class ProductRateDto {
+  @ApiProperty({
+    description: 'Average persisted customer rating rounded to one decimal; zero when unrated.',
+    minimum: 0,
+    maximum: 5,
+    example: 4.3,
+  })
+  rateScore!: number;
+
+  @ApiProperty({
+    description: 'Number of persisted customer ratings; zero when unrated.',
+    minimum: 0,
+    example: 12,
+  })
+  rateCount!: number;
+}
+
 export class ProductSummaryDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
@@ -368,6 +386,9 @@ export class ProductSummaryDto {
   @ApiProperty({ minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
   totalOnHandQuantity!: number;
 
+  @ApiProperty({ type: () => ProductRateDto, example: { rateScore: 4.3, rateCount: 12 } })
+  rate!: ProductRateDto;
+
   @ApiProperty({
     type: () => ProductSpecificationDto,
     isArray: true,
@@ -416,6 +437,9 @@ export class ProductDetailDto {
 
   @ApiProperty({ enum: ProductStatus })
   status!: ProductStatus;
+
+  @ApiProperty({ type: () => ProductRateDto, example: { rateScore: 4.3, rateCount: 12 } })
+  rate!: ProductRateDto;
 
   @ApiProperty({ minimum: 1, maximum: MAX_DATABASE_INTEGER })
   imageVersion!: number;

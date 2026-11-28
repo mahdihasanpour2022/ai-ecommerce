@@ -64,6 +64,7 @@ console.log("product-data :",data);
       <RelatedProducts category={currentProduct.category} />
       <Seperator className="my-0! h-1!" />
       <ProductRateComments
+        rate={currentProduct.rate}
         product={{
           id: currentProduct.id,
           name: currentProduct.name,

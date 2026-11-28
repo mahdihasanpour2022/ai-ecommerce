@@ -28,6 +28,7 @@ const productResponse = {
     quantity: 1,
     isAvailable: true,
     isFavorite: false,
+    rate: { rateScore: 0, rateCount: 0 },
     specifications: [{ title: 'Material', description: 'Cotton' }],
     mainSpecs: [{ title: 'Material', description: 'Cotton' }],
     categoryPath: [],

@@ -2,6 +2,11 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
+import {
+  productRatingAggregate,
+  productRatingAggregates,
+  type ProductRateRecord,
+} from '../rating/rating.aggregate.js';
 import type { ProductListQuery } from './product.dto.js';
 
 const VARIANT_ORDER_BY: Prisma.ProductVariantOrderByWithRelationInput[] = [
@@ -100,15 +105,17 @@ const PRODUCT_SUMMARY_SELECT = {
   updatedAt: true,
 } as const;
 
-export type ProductDetailRecord = Prisma.ProductGetPayload<{
+type ProductDetailBaseRecord = Prisma.ProductGetPayload<{
   select: typeof PRODUCT_DETAIL_SELECT;
 }>;
+export type ProductDetailRecord = ProductDetailBaseRecord & { readonly rate: ProductRateRecord };
 type ProductSummaryBaseRecord = Prisma.ProductGetPayload<{
   select: typeof PRODUCT_SUMMARY_SELECT;
 }>;
 export type ProductSummaryRecord = ProductSummaryBaseRecord & {
   readonly mainSpecs: Readonly<Record<string, string>>;
   readonly specificationCount: number;
+  readonly rate: ProductRateRecord;
 };
 export type ProductTransaction = Prisma.TransactionClient;
 
@@ -174,19 +181,31 @@ export class ProductRepository {
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       select: PRODUCT_SUMMARY_SELECT,
     });
-    const specificationSummaries = await this.summarySpecifications(baseRows.map(({ id }) => id));
+    const productIds = baseRows.map(({ id }) => id);
+    const [specificationSummaries, ratingAggregates] = await Promise.all([
+      this.summarySpecifications(productIds),
+      productRatingAggregates(this.prisma, productIds),
+    ]);
     const rows = baseRows.map((row) => {
       const summary = specificationSummaries.get(row.id);
       if (summary === undefined) {
         throw new Error('Persisted Product specification summary is missing.');
       }
-      return { ...row, ...summary };
+      return {
+        ...row,
+        ...summary,
+        rate: ratingAggregates.get(row.id) ?? { rateScore: 0, rateCount: 0 },
+      };
     });
     return { categoryExists: categoryCount === 1, rows, totalItems };
   }
 
-  detail(id: string): Promise<ProductDetailRecord | null> {
-    return this.prisma.product.findUnique({ where: { id }, select: PRODUCT_DETAIL_SELECT });
+  async detail(id: string): Promise<ProductDetailRecord | null> {
+    const [product, rate] = await Promise.all([
+      this.prisma.product.findUnique({ where: { id }, select: PRODUCT_DETAIL_SELECT }),
+      productRatingAggregate(this.prisma, id),
+    ]);
+    return product === null ? null : { ...product, rate };
   }
 
   transaction<T>(work: (transaction: ProductTransaction) => Promise<T>): Promise<T> {
@@ -327,6 +346,7 @@ export class ProductRepository {
       select: IMAGE_SELECT,
       orderBy: { position: 'asc' },
     });
+    const rate = await productRatingAggregate(transaction, productId);
     // تصویر متصل به هر واریانت در aggregate محصول قرار می‌گیرد.
     const imagesByVariant = new Map(
       images.flatMap((image) =>
@@ -342,6 +362,8 @@ export class ProductRepository {
         image: imagesByVariant.get(variant.id) ?? null,
       })),
       images,
+      rate,
     };
   }
+
 }

@@ -24,6 +24,12 @@ export interface ProductImage {
   readonly updatedAt: string;
 }
 
+// شکل مشترک امتیاز تجمیعی محصول را مطابق پاسخ فهرست نگه می‌دارد.
+export interface ProductRate {
+  readonly rateScore: number;
+  readonly rateCount: number;
+}
+
 export interface Product {
   readonly id: string;
   readonly name: string;
@@ -43,6 +49,7 @@ export interface Product {
   readonly totalOnHandQuantity: number;
   readonly mainSpecs: ProductSpecifications;
   readonly specificationCount: number;
+  readonly rate: ProductRate;
   readonly createdAt: string;
   readonly updatedAt: string;
 }

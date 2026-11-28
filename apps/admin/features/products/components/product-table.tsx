@@ -29,6 +29,9 @@ import { ProductThumbnail } from './productThumbnail';
 const rialFormatter = new Intl.NumberFormat('fa-IR', {
   maximumFractionDigits: 0,
 });
+const rateScoreFormatter = new Intl.NumberFormat('fa-IR', {
+  maximumFractionDigits: 1,
+});
 
 function ProductStatusBadge({ status }: Readonly<{ status: ProductStatus }>) {
   const labels: Readonly<Record<ProductStatus, string>> = {
@@ -45,6 +48,22 @@ function ProductStatusBadge({ status }: Readonly<{ status: ProductStatus }>) {
 
 function formatRialPrice(price: number): string {
   return `${rialFormatter.format(price)} ریال`;
+}
+
+// میانگین و تعداد امتیازها را در یک سلول خوانا و قابل‌فهم برای فناوری‌های کمکی نمایش می‌دهد.
+function ProductRateCell({ rate }: Readonly<{ rate: Product['rate'] }>) {
+  const score = rateScoreFormatter.format(rate.rateScore);
+  const count = formatPersianInteger(rate.rateCount);
+
+  return (
+    <span
+      className="text-foreground inline-flex items-center gap-1 whitespace-nowrap"
+      aria-label={`امتیاز ${score} از ۵، بر اساس ${count} رأی`}
+    >
+      <span>{score} از ۵</span>
+      <span className="text-foreground-muted">({count} نفر)</span>
+    </span>
+  );
 }
 
 function ProductLabels({
@@ -304,6 +323,13 @@ export function ProductTable({
       dataIndex: 'status',
       key: 'status',
       render: (status: ProductStatus) => <ProductStatusBadge status={status} />,
+    },
+    {
+      title: 'امتیاز',
+      dataIndex: 'rate',
+      key: 'rate',
+      align: 'center',
+      render: (rate: Product['rate']) => <ProductRateCell rate={rate} />,
     },
     {
       title: 'واریانت‌ها',

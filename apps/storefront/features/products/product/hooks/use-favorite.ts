@@ -14,8 +14,12 @@ import type {
   FavoriteListResponse,
   FavoriteMutationResponse,
   FavoriteProductResponse,
-} from './favorite';
-import { favoriteKeys, runFavoriteSingleFlight, withFavoriteStatus } from './favorite';
+} from '@/features/products/product/components/modals/favorite/favorite';
+import {
+  favoriteKeys,
+  runFavoriteSingleFlight,
+  withFavoriteStatus,
+} from '@/features/products/product/components/modals/favorite/favorite';
 
 interface FavoriteListParams {
   readonly page?: number;

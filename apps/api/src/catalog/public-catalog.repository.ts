@@ -2,6 +2,11 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
+import {
+  productRatingAggregate,
+  productRatingAggregates,
+  type ProductRateRecord,
+} from '../rating/rating.aggregate.js';
 import type { PublicProductListQuery } from './public-catalog.dto.js';
 
 const VARIANT_ORDER_BY: Prisma.ProductVariantOrderByWithRelationInput[] = [
@@ -65,10 +70,14 @@ type PublicProductListBase = Prisma.ProductGetPayload<{ select: typeof PUBLIC_LI
 export type PublicProductSummaryRecord = PublicProductListBase & {
   readonly quantity: bigint;
   readonly isAvailable: boolean;
+  readonly rate: ProductRateRecord;
 };
-export type PublicProductDetailRecord = Prisma.ProductGetPayload<{
+type PublicProductDetailBase = Prisma.ProductGetPayload<{
   select: typeof PUBLIC_DETAIL_SELECT;
 }>;
+export type PublicProductDetailRecord = PublicProductDetailBase & {
+  readonly rate: ProductRateRecord;
+};
 
 @Injectable()
 export class PublicCatalogRepository {
@@ -143,12 +152,20 @@ export class PublicCatalogRepository {
         select: PUBLIC_LIST_SELECT,
       }),
     ]);
-    const aggregates = await this.productAggregates(baseRows.map(({ id }) => id));
+    const productIds = baseRows.map(({ id }) => id);
+    const [aggregates, ratingAggregates] = await Promise.all([
+      this.productAggregates(productIds),
+      productRatingAggregates(this.prisma, productIds),
+    ]);
     const rows = baseRows.map((row) => {
       const aggregate = aggregates.get(row.id);
       if (aggregate === undefined)
         throw new Error('Persisted Active Product has no active Variant.');
-      return { ...row, ...aggregate };
+      return {
+        ...row,
+        ...aggregate,
+        rate: ratingAggregates.get(row.id) ?? { rateScore: 0, rateCount: 0 },
+      };
     });
     return {
       categoryExists: query.categories === undefined || categoryCount === query.categories.length,
@@ -157,11 +174,15 @@ export class PublicCatalogRepository {
     };
   }
 
-  product(id: string): Promise<PublicProductDetailRecord | null> {
-    return this.prisma.product.findFirst({
-      where: { id, status: 'ACTIVE' },
-      select: PUBLIC_DETAIL_SELECT,
-    });
+  async product(id: string): Promise<PublicProductDetailRecord | null> {
+    const [product, rate] = await Promise.all([
+      this.prisma.product.findFirst({
+        where: { id, status: 'ACTIVE' },
+        select: PUBLIC_DETAIL_SELECT,
+      }),
+      productRatingAggregate(this.prisma, id),
+    ]);
+    return product === null ? null : { ...product, rate };
   }
 
   // علاقه‌مندی همان مشتری و محصول را با کلید مرکب و بدون بارگذاری داده اضافی بررسی می‌کند.
@@ -220,4 +241,5 @@ export class PublicCatalogRepository {
     `;
     return new Map(rows.map(({ productId, ...aggregate }) => [productId, aggregate]));
   }
+
 }

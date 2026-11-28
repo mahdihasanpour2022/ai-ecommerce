@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { ProductResponse } from '../features/products/product/hooks/useGetProductById';
 
-void test('uses array-shaped Product specifications from the Backend contract', () => {
+void test('includes rating and array-shaped specifications in the Product contract', () => {
   const response = {
     statusCode: 200,
     hasError: false,
@@ -24,6 +24,7 @@ void test('uses array-shaped Product specifications from the Backend contract', 
       quantity: 1,
       isAvailable: true,
       isFavorite: false,
+      rate: { rateScore: 4.5, rateCount: 2 },
       specifications: [
         { title: 'جنس', description: 'کتان' },
         { title: 'کشور سازنده', description: 'ایران' },
@@ -42,4 +43,5 @@ void test('uses array-shaped Product specifications from the Backend contract', 
     { title: 'جنس', description: 'کتان' },
     { title: 'پلی استر', description: '10 درصد' },
   ]);
+  assert.deepEqual(response.singleResult.rate, { rateScore: 4.5, rateCount: 2 });
 });

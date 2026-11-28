@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 
 import { Prisma } from '../generated/prisma/client.js';
 import { PrismaService } from '../database/prisma.service.js';
+import {
+  productRatingAggregates,
+  type ProductRateRecord,
+} from '../rating/rating.aggregate.js';
 import type { FavoriteListQuery } from './favorite.dto.js';
 
 const FAVORITE_VARIANT_ORDER_BY: Prisma.ProductVariantOrderByWithRelationInput[] = [
@@ -35,6 +39,7 @@ export type FavoriteProductSummaryRecord = Prisma.ProductGetPayload<{
 }> & {
   readonly quantity: bigint;
   readonly isAvailable: boolean;
+  readonly rate: ProductRateRecord;
 };
 
 @Injectable()
@@ -57,13 +62,21 @@ export class FavoriteRepository {
         select: { product: { select: FAVORITE_PRODUCT_SELECT } },
       }),
     ]);
-    const aggregates = await this.productAggregates(favorites.map(({ product }) => product.id));
+    const productIds = favorites.map(({ product }) => product.id);
+    const [aggregates, ratingAggregates] = await Promise.all([
+      this.productAggregates(productIds),
+      productRatingAggregates(this.prisma, productIds),
+    ]);
     return {
       totalItems,
       rows: favorites.map(({ product }) => {
         const aggregate = aggregates.get(product.id);
         if (aggregate === undefined) throw new Error('Persisted Active Product has no active Variant.');
-        return { ...product, ...aggregate };
+        return {
+          ...product,
+          ...aggregate,
+          rate: ratingAggregates.get(product.id) ?? { rateScore: 0, rateCount: 0 },
+        };
       }),
     };
   }
@@ -108,4 +121,5 @@ export class FavoriteRepository {
     `;
     return new Map(rows.map(({ productId, ...aggregate }) => [productId, aggregate]));
   }
+
 }

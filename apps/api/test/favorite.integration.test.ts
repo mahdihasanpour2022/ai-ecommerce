@@ -48,6 +48,7 @@ interface ProductSummary {
   readonly currency: 'IRR' | 'IRT';
   readonly quantity: number;
   readonly isAvailable: boolean;
+  readonly rate: { readonly rateScore: number; readonly rateCount: number };
 }
 
 interface FavoritePageEnvelope {
@@ -399,6 +400,7 @@ void describe(
         'name',
         'original_price',
         'quantity',
+        'rate',
       ]);
 
       await prisma.product.update({ where: { id: firstId }, data: { status: 'ARCHIVED' } });

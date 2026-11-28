@@ -8,6 +8,9 @@ export const ApiRoutes = {
   productSizes: '/catalog/product-options/sizes',
   productPriceRange: '/catalog/product-options/price-range',
   product: (productId: string) => `/catalog/products/${encodeURIComponent(productId)}`,
+  rating: (productId: string) => `/rating/${encodeURIComponent(productId)}`,
+  ratingEligibility: (productId: string) =>
+    `/rating/${encodeURIComponent(productId)}/eligibility`,
   banner_content: (bannerId: string) => `/catalog/banners/${encodeURIComponent(bannerId)}/content`,
   customerAuth: {
     bootstrap: '/customer-auth/bootstrap',

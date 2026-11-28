@@ -136,6 +136,12 @@ For every frontend/UI implementation task, make the relevant application availab
 - Reuse approved theme tokens/CSS variables for brand colors, spacing, radii, focus, light/dark surfaces, and states. Feature callers may extend layout through `className` but must not bypass accessibility, pending/disabled behavior, or semantic variants owned by the shared primitive.
 - Admin and Storefront keep independent shared-component implementations because their design systems and runtime boundaries differ. Do not create a cross-application UI package until multiple proven consumers and a separately approved architecture justify it.
 
+### Feature-based frontend organization
+
+- Organize Admin and Storefront feature code by feature. Feature-owned hooks belong in that feature's `hooks/` directory, never under `components/`; application-wide request adapters and genuinely shared hooks remain in the application's established shared hook boundary.
+- Prefer one hook per file with a matching descriptive filename. Keep multiple hooks in one file only when they implement one tightly coupled behavior and separating them would obscure that cohesion or create artificial indirection.
+- Keep feature components focused on rendering and composition. They consume feature hooks through the feature boundary and must not become the ownership location for reusable state, request, or mutation logic.
+
 ### Frontend forms and validation direction
 
 - Use React Hook Form with Zod schemas and the official Zod resolver as the standard form architecture for current and future frontend forms. Keep schemas feature-local unless genuine cross-route reuse justifies a shared boundary.

@@ -62,6 +62,7 @@ function favoriteSummary(product: FavoriteProductSummaryRecord): PublicProductSu
     currency: 'IRR',
     quantity: safeNumber(product.quantity),
     isAvailable: product.isAvailable,
+    rate: product.rate,
   };
 }
 

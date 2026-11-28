@@ -53,6 +53,7 @@ interface PublicSummaryBody {
   readonly currency: 'IRR' | 'IRT';
   readonly quantity: number;
   readonly isAvailable: boolean;
+  readonly rate: { readonly rateScore: number; readonly rateCount: number };
 }
 
 interface PublicListBody {
@@ -345,6 +346,7 @@ void describe(
         'name',
         'original_price',
         'quantity',
+        'rate',
       ]);
       assert.equal(rootSummary.original_price, 4000);
       assert.equal(rootSummary.final_price, 3000);
@@ -462,6 +464,7 @@ void describe(
         'name',
         'original_price',
         'quantity',
+        'rate',
         'specifications',
         'variants',
       ]);

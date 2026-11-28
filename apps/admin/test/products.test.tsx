@@ -42,6 +42,7 @@ const product: Product = {
     { title: 'مدل', description: 'تابستانی' },
   ],
   specificationCount: 3,
+  rate: { rateScore: 4.5, rateCount: 12 },
   createdAt: '2026-09-16T08:00:00.000Z',
   updatedAt: '2026-09-16T08:00:00.000Z',
 };
@@ -114,6 +115,7 @@ void test('loads and displays the protected Product summaries', async () => {
               { title: 'مدل', description: 'تابستانی' },
             ],
             specificationCount: 3,
+            rate: { rateScore: 4.5, rateCount: 12 },
             createdAt: '2026-09-16T08:00:00.000Z',
             updatedAt: '2026-09-16T08:00:00.000Z',
           },
@@ -174,6 +176,7 @@ void test('loads and displays the protected Product summaries', async () => {
       assert.ok(view.getByText('۱٬۲۰۰٬۰۰۰ ریال'));
       assert.ok(view.getByText('۱۰٪'));
       assert.ok(view.getByText('۱٬۰۸۰٬۰۰۰ ریال'));
+      assert.ok(view.getByRole('cell', { name: 'امتیاز ۴٫۵ از ۵، بر اساس ۱۲ رأی' }));
       assert.ok(view.getByRole('img', { name: 'تصویر پیراهن لینن' }));
     });
     assert.equal(requestedPage, 2);

@@ -1,7 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { ProductImageMediaType } from '../generated/prisma/enums.js';
-import { normalizeSingleLine, ProductSpecificationDto } from './product.dto.js';
+import { normalizeSingleLine, ProductRateDto, ProductSpecificationDto } from './product.dto.js';
 import { ProductError } from './product.errors.js';
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
@@ -114,6 +114,9 @@ export class PublicProductSummaryDto {
 
   @ApiProperty()
   isAvailable!: boolean;
+
+  @ApiProperty({ type: () => ProductRateDto, example: { rateScore: 4.3, rateCount: 12 } })
+  rate!: ProductRateDto;
 }
 
 export class PublicProductColorNameDto {

@@ -155,6 +155,7 @@ function publicSummaryFields(
     | 'images'
     | 'name'
     | 'originalPriceRial'
+    | 'rate'
     | 'variants'
   >,
   quantity: number,
@@ -179,6 +180,7 @@ function publicSummaryFields(
     currency: 'IRR',
     quantity,
     isAvailable,
+    rate: product.rate,
   };
 }
 

@@ -8,6 +8,7 @@ import { CustomerAuthenticationModule } from './customer-authentication/customer
 import { DatabaseModule } from './database/database.module.js';
 import { FavoriteModule } from './favorite/favorite.module.js';
 import { OrderModule } from './order/order.module.js';
+import { RatingModule } from './rating/rating.module.js';
 
 @Module({})
 export class AppModule {
@@ -22,6 +23,7 @@ export class AppModule {
         CatalogModule,
         FavoriteModule,
         OrderModule,
+        RatingModule,
       ],
     };
   }
