@@ -2,11 +2,11 @@
 
 ## Shape
 
-The Backend API is a strict-TypeScript NestJS Modular Monolith at `apps/api`. It contains the root application boundary, Admin and Customer authentication modules, the catalog module with implemented protected/public catalog contracts, and an internal Order module that provides persisted purchase facts plus a shared boolean eligibility service. The Order module intentionally has no controller or production writer; broader Checkout, Payment, fulfillment/refund/return, public order history, and Admin order capabilities require separately approved tasks. This architecture is not a directive to create empty modules.
+The Backend API is a strict-TypeScript NestJS Modular Monolith at `apps/api`. It contains the root application boundary, Admin and Customer authentication modules, the catalog module with implemented protected/public catalog contracts, the Product Rating module, and an internal Order module that provides persisted purchase facts plus a shared boolean eligibility service. The Order module intentionally has no controller or production writer; broader Checkout, Payment, fulfillment/refund/return, public order history, and Admin order capabilities require separately approved tasks. This architecture is not a directive to create empty modules.
 
 Each implemented module owns a cohesive capability and exposes narrow interfaces. NestJS dependency injection wires explicit dependencies; circular module relationships are a design signal. Use pragmatic domain modeling—do not add aggregates, generic repositories, or other DDD layers solely for pattern purity.
 
-Rating and Review consume `PurchaseEligibilityService` one-way from `OrderModule` for both authenticated eligibility reads and final write-time checks. They do not access Order persistence directly, repeat lifecycle/quantity arithmetic, or treat cached/public Product data as authorization. The durable boundary is defined in the [Order Purchase Eligibility specification](../features/order-purchase-eligibility/specification.md).
+Rating consumes `PurchaseEligibilityService` one-way from `OrderModule` for both authenticated eligibility reads and final write-time checks. It does not access Order persistence directly, repeat lifecycle/quantity arithmetic, or treat cached/public Product data as authorization. Review must follow the same boundary when implemented. The durable Rating behavior is defined in the [Product Rating specification](../features/product-rating/specification.md), and the shared purchase rule remains owned by the [Order Purchase Eligibility specification](../features/order-purchase-eligibility/specification.md).
 
 ## Request flow and responsibilities
 
@@ -21,7 +21,7 @@ Frontend authorization is never trusted. Protected operations are enforced serve
 
 ## API documentation foundation
 
-The NestJS application generates an OpenAPI description and exposes Swagger UI at `/api/docs` in development and test. Implemented authentication and protected/public Category/Product/Variant/Inventory/Product-Image/price-display-setting controllers publish their explicit contracts under `/api/v1`; each later module adds matching documentation with its controller and DTO implementation. Swagger maintenance is never deferred to a post-feature cleanup task. Production Swagger and generated document routes are unavailable unless protected by an explicitly approved access control, whose exact mechanism remains Open until deployment/security planning. Detailed content and completion rules live in [API conventions](../api/conventions.md) and the accepted [OpenAPI/Swagger ADR](adr/0012-use-openapi-swagger-for-api-documentation.md).
+The NestJS application generates an OpenAPI description and exposes Swagger UI at `/api/docs` in development and test. Implemented authentication, protected/public catalog, and authenticated Product Rating controllers publish their explicit contracts under `/api/v1`; each later module adds matching documentation with its controller and DTO implementation. Swagger maintenance is never deferred to a post-feature cleanup task. Production Swagger and generated document routes are unavailable unless protected by an explicitly approved access control, whose exact mechanism remains Open until deployment/security planning. Detailed content and completion rules live in [API conventions](../api/conventions.md) and the accepted [OpenAPI/Swagger ADR](adr/0012-use-openapi-swagger-for-api-documentation.md).
 
 ## Data integrity and integrations
 
