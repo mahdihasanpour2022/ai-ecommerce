@@ -23,6 +23,18 @@ export class SubmitReviewRequestDto {
   text!: string;
 }
 
+export class ReviewMutationDto {
+  @ApiProperty({ format: 'uuid', example: '11111111-1111-4111-8111-111111111111' })
+  id!: string;
+
+  @ApiProperty({
+    type: Boolean,
+    description: 'Whether the persisted review is immediately available for publication.',
+    example: true,
+  })
+  isPublished!: true;
+}
+
 // شناسه محصول را پیش از ورود به لایه دامنه به UUID استاندارد محدود می‌کند.
 export function parseReviewProductId(value: unknown): string {
   if (typeof value !== 'string' || !CANONICAL_UUID_PATTERN.test(value)) {

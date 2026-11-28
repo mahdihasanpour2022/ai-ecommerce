@@ -1,5 +1,7 @@
 import { HttpException } from '@nestjs/common';
 
+import { Prisma } from '../generated/prisma/client.js';
+
 const REVIEW_ERROR = {
   PRODUCT_NOT_FOUND: { statusCode: 404, message: 'محصول مورد نظر یافت نشد.' },
   PRODUCT_NOT_PURCHASED: {
@@ -40,4 +42,12 @@ export function toReviewHttpException(error: ReviewError): HttpException {
     },
     error.statusCode,
   );
+}
+
+// خطاهای قیدهای پایگاه‌داده را به تعارض پایدار و امن دامنه تبدیل می‌کند.
+export function mapReviewPersistenceError(error: unknown): ReviewError | undefined {
+  if (!(error instanceof Prisma.PrismaClientKnownRequestError)) return undefined;
+  if (error.code === 'P2002') return new ReviewError('REVIEW_ALREADY_EXISTS');
+  if (error.code === 'P2003') return new ReviewError('PRODUCT_NOT_FOUND');
+  return undefined;
 }
