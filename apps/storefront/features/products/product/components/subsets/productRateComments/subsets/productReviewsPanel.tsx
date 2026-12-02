@@ -97,6 +97,7 @@ export const ProductReviewsPanel = ({ productId, initialReviews }: ProductReview
                       readOnly
                       value={rating}
                       label={`امتیاز ${firstName} ${lastName} به محصول`}
+                      starClassName="size-3!"
                     />
                   )}
                   <UiSpan variant="style_6" className="w-full pb-1">

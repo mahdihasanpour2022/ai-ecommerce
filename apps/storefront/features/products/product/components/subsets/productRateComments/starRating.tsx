@@ -9,6 +9,7 @@ interface StarRatingProps {
   onRatingChange?: (rating: number) => void;
   readOnly?: boolean;
   disabled?: boolean;
+  starClassName?: string;
   containerClassName?: string;
 }
 
@@ -17,6 +18,7 @@ export const StarRating = ({
   value,
   label,
   containerClassName,
+  starClassName,
   onRatingChange,
   readOnly = false,
   disabled = false,
@@ -35,7 +37,7 @@ export const StarRating = ({
             <StarIcon
               key={starValue}
               filled={starValue <= Math.round(value)}
-              className={`size-5 ${starValue <= Math.round(value) ? 'text-yellow-400' : 'text-gray-300'}`}
+              className={`size-5 ${starValue <= Math.round(value) ? 'text-yellow-400' : 'text-gray-300'} ${starClassName}`}
             />
           );
         })}
