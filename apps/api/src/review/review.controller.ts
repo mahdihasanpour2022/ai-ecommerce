@@ -1,10 +1,22 @@
-import { Body, Controller, HttpCode, Param, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Get,
+  Header,
+  HttpCode,
+  Param,
+  Post,
+  Query,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBody,
   ApiCookieAuth,
+  ApiExtension,
   ApiHeader,
   ApiOperation,
   ApiParam,
+  ApiQuery,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -16,22 +28,84 @@ import { CurrentCustomerContext } from '../customer-authentication/customer-auth
 import type { CurrentCustomerAuthentication } from '../customer-authentication/customer-session.service.js';
 import { ApiSuccess } from '../http/api-response.js';
 import {
+  parseReviewListQuery,
   parseReviewProductId,
   parseSubmitReviewRequest,
+  PublicProductReviewListResponseDto,
+  REVIEW_LIST_DEFAULT_PAGE_SIZE,
+  REVIEW_LIST_MAX_PAGE_SIZE,
   ReviewMutationDto,
   SubmitReviewRequestDto,
 } from './review.dto.js';
 import { ReviewError, toReviewHttpException } from './review.errors.js';
+import { ReviewQueryService } from './review-query.service.js';
 import { ReviewService } from './review.service.js';
 
 @ApiTags('site / review')
-@ApiCookieAuth('customerAccess')
-@UseGuards(CustomerAccessGuard)
 @Controller('review')
 export class ReviewController {
-  constructor(private readonly review: ReviewService) {}
+  constructor(
+    private readonly review: ReviewService,
+    private readonly reviewQuery: ReviewQueryService,
+  ) {}
+
+  @Get(':productId')
+  @Header('Cache-Control', 'no-store')
+  @ApiExtension('x-api-response-kind', 'page')
+  @ApiSuccess({
+    code: 'PRODUCT_REVIEWS_FETCHED',
+    message: 'دیدگاه‌های محصول با موفقیت دریافت شدند.',
+    kind: 'page',
+    countProperty: 'totalItems',
+  })
+  @ApiOperation({
+    summary: 'Return a deterministic public page of Product reviews',
+    description:
+      'Returns newest reviews first and includes only the reviewer display name, review text, creation time, and optional rating for the same Product.',
+  })
+  @ApiParam({
+    name: 'productId',
+    format: 'uuid',
+    example: '11111111-1111-4111-8111-111111111111',
+  })
+  @ApiQuery({ name: 'page', required: false, type: Number, minimum: 1, example: 1 })
+  @ApiQuery({
+    name: 'pageSize',
+    required: false,
+    type: Number,
+    minimum: 1,
+    maximum: REVIEW_LIST_MAX_PAGE_SIZE,
+    example: REVIEW_LIST_DEFAULT_PAGE_SIZE,
+  })
+  @ApiResponse({
+    status: 200,
+    type: PublicProductReviewListResponseDto,
+    headers: {
+      'Cache-Control': {
+        description: 'Public reviews change immediately after submission and are not HTTP-cached.',
+        schema: { type: 'string', example: 'no-store' },
+      },
+    },
+  })
+  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'VALIDATION_FAILED.' })
+  @ApiResponse({ status: 404, type: ApiErrorDto, description: 'PRODUCT_NOT_FOUND.' })
+  @ApiResponse({
+    status: 500,
+    type: ApiErrorDto,
+    description: 'INTERNAL_SERVER_ERROR: safe internal failure.',
+  })
+  list(
+    @Param('productId') productId: string,
+    @Query() query: unknown,
+  ): Promise<PublicProductReviewListResponseDto> {
+    return this.handle(() =>
+      this.reviewQuery.publicPage(parseReviewProductId(productId), parseReviewListQuery(query)),
+    );
+  }
 
   @Post(':productId')
+  @ApiCookieAuth('customerAccess')
+  @UseGuards(CustomerAccessGuard)
   @HttpCode(201)
   @ApiSuccess({
     code: 'PRODUCT_REVIEW_SUBMITTED',

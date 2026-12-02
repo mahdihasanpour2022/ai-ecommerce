@@ -1,9 +1,10 @@
 'use client';
 
 import { useInfiniteQuery } from '@tanstack/react-query';
-import type { InfiniteData, QueryKey } from '@tanstack/react-query';
+import type { InfiniteData, QueryKey, UseInfiniteQueryResult } from '@tanstack/react-query';
 import type { AxiosRequestConfig } from 'axios';
 import { useCallback, useRef } from 'react';
+import type { RefCallback } from 'react';
 import { httpClient } from '../../app/http/http-client';
 import type { StorefrontHttpError } from '../../app/http/http-client';
 
@@ -23,6 +24,7 @@ interface RQInfiniteFetcherOptions<Data> {
   readonly queryKey: QueryKey;
   readonly url: string;
   readonly pageSize: number;
+  readonly initialPageParam?: number;
   readonly enabled?: boolean;
   readonly staleTime?: number;
   readonly gcTime?: number;
@@ -35,16 +37,24 @@ interface RQInfiniteFetcherOptions<Data> {
   ) => number | null | undefined;
 }
 
+type RQInfiniteFetcherResult<Data> = UseInfiniteQueryResult<
+  InfiniteData<Data, number>,
+  StorefrontHttpError
+> & {
+  readonly loadMoreRef: RefCallback<HTMLDivElement>;
+};
+
 export function useRQInfiniteFetcher<Data>({
   queryKey,
   url,
   pageSize,
+  initialPageParam = 1,
   enabled,
   staleTime,
   gcTime,
   axiosConfig,
   getNextPageParam,
-}: RQInfiniteFetcherOptions<Data>) {
+}: RQInfiniteFetcherOptions<Data>): RQInfiniteFetcherResult<Data> {
   const observerRef = useRef<IntersectionObserver | null>(null);
   const query = useInfiniteQuery<
     Data,
@@ -67,7 +77,7 @@ export function useRQInfiniteFetcher<Data>({
       });
       return response.data;
     },
-    initialPageParam: 1,
+    initialPageParam,
     getNextPageParam,
     ...(enabled === undefined ? {} : { enabled }),
     ...(staleTime === undefined ? {} : { staleTime }),
@@ -75,7 +85,7 @@ export function useRQInfiniteFetcher<Data>({
   });
 
   const { fetchNextPage, hasNextPage, isFetchingNextPage } = query;
-  const loadMoreRef = useCallback(
+  const loadMoreRef = useCallback<RefCallback<HTMLDivElement>>(
     (node: HTMLDivElement | null) => {
       observerRef.current?.disconnect();
       observerRef.current = null;

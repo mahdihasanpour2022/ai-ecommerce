@@ -1,6 +1,7 @@
 'use client';
 
 import { ApiRoutes } from '@/constants/apiRoues';
+import { reviewKeys } from '@/features/products/product/hooks/use-review';
 import { productKeys } from '@/features/products/product/queries/product-query';
 import { useRQFetcher } from '@/hooks/rq_hooks/useRQFetcher';
 import { useRQSender } from '@/hooks/rq_hooks/useRQSender';
@@ -63,7 +64,11 @@ export function useSubmitRating(productId: string) {
                 : current,
           );
         },
-        () => queryClient.invalidateQueries({ queryKey: productKeys.detail(productId) }),
+        () =>
+          Promise.all([
+            queryClient.invalidateQueries({ queryKey: productKeys.detail(productId) }),
+            queryClient.invalidateQueries({ queryKey: reviewKeys.product(productId) }),
+          ]),
         () => toast.success('امتیاز شما ثبت شد', { duration: 2_000 }),
       );
     },

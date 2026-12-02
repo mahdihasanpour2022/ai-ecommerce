@@ -3,6 +3,7 @@ import { Module } from '@nestjs/common';
 import { AuthenticationModule } from '../authentication/authentication.module.js';
 import { CustomerAuthenticationModule } from '../customer-authentication/customer-authentication.module.js';
 import { DatabaseModule } from '../database/database.module.js';
+import { ReviewModule } from '../review/review.module.js';
 import {
   BannerController,
   BannerImageMultipartErrorInterceptor,
@@ -47,7 +48,7 @@ import { PublicCatalogRepository } from './public-catalog.repository.js';
 import { PublicCatalogService } from './public-catalog.service.js';
 
 @Module({
-  imports: [AuthenticationModule, CustomerAuthenticationModule, DatabaseModule],
+  imports: [AuthenticationModule, CustomerAuthenticationModule, DatabaseModule, ReviewModule],
   controllers: [
     BannerController,
     PublicBannerController,

@@ -1,4 +1,5 @@
 import type { Currency } from '@/interfaces/currency';
+import type { ProductReviewPage } from './productReview';
 
 export interface Colors {
   readonly englishColorName: string;
@@ -51,6 +52,7 @@ export interface ProductByID {
   readonly isAvailable: boolean;
   readonly isFavorite: boolean;
   readonly rate: ProductRate;
+  readonly reviews: ProductReviewPage;
   readonly specifications: readonly ProductSpecification[];
   readonly mainSpecs: readonly ProductSpecification[];
   readonly categoryPath: readonly CategoryPath[];

@@ -1,11 +1,12 @@
 'use client';
 
-import type { ApiResponse } from '@/app/http/api-response';
+import type { ApiResponse, PaginatedApiResponse } from '@/app/http/api-response';
 import { ApiRoutes } from '@/constants/apiRoues';
 import { ratingKeys } from '@/features/products/product/components/subsets/productRateComments/rating';
-import {
-  submitReviewSingleFlight,
-} from '@/features/products/product/components/modals/comment/review-submission';
+import { submitReviewSingleFlight } from '@/features/products/product/components/modals/comment/review-submission';
+import type { ProductReview } from '@/features/products/product/interfaces/productReview';
+import { productKeys } from '@/features/products/product/queries/product-query';
+import { useRQInfiniteFetcher } from '@/hooks/rq_hooks/useRQInfiniteFetcher';
 import { useRQSender } from '@/hooks/rq_hooks/useRQSender';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
@@ -21,7 +22,37 @@ interface SubmitReviewVariables {
 
 type ReviewMutationResponse = ApiResponse<null, ReviewMutationResult, null>;
 
-// ارسال دیدگاه را تک‌پرواز نگه می‌دارد و فقط وضعیت شخصی صلاحیت و دیدگاه فعلی را تازه می‌کند.
+export type ProductReviewsResponse = PaginatedApiResponse<readonly ProductReview[]>;
+
+const reviewRootKey = ['product-reviews'] as const;
+const FIRST_REMOTE_REVIEW_PAGE = 2;
+
+export const reviewKeys = {
+  all: reviewRootKey,
+  product: (productId: string) => [...reviewRootKey, 'product', productId] as const,
+  infinite: (productId: string, pageSize: number) =>
+    [
+      ...reviewKeys.product(productId),
+      'infinite',
+      { pageSize, initialPage: FIRST_REMOTE_REVIEW_PAGE },
+    ] as const,
+};
+
+export function useInfiniteProductReviews(productId: string, pageSize: number, enabled: boolean) {
+  return useRQInfiniteFetcher<ProductReviewsResponse>({
+    queryKey: reviewKeys.infinite(productId, pageSize),
+    url: ApiRoutes.review(productId),
+    pageSize,
+    initialPageParam: FIRST_REMOTE_REVIEW_PAGE,
+    staleTime: 30_000,
+    gcTime: 5 * 60_000,
+    enabled,
+    getNextPageParam: (lastPage) =>
+      lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+  });
+}
+
+// ارسال دیدگاه را تک‌پرواز نگه می‌دارد و وضعیت شخصی و فهرست عمومی همان محصول را تازه می‌کند.
 export function useSubmitReview(productId: string) {
   const activeRequest = useRef<Promise<ReviewMutationResponse> | null>(null);
   const mutation = useRQSender<ReviewMutationResponse, SubmitReviewVariables>({
@@ -34,7 +65,11 @@ export function useSubmitReview(productId: string) {
         customerAuth: { csrf: true, refreshEligible: true },
       },
     },
-    invalidateQueryKeys: [ratingKeys.eligibility(productId)],
+    invalidateQueryKeys: [
+      ratingKeys.eligibility(productId),
+      reviewKeys.product(productId),
+      productKeys.detail(productId),
+    ],
     onSuccess(response) {
       toast.success(response.message, { duration: 2_000 });
     },

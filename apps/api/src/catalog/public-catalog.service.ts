@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 
+import { ReviewQueryService } from '../review/review-query.service.js';
 import { productSpecificationsToDto } from './product.dto.js';
 import { ProductError } from './product.errors.js';
 import type {
@@ -27,6 +28,7 @@ export class PublicCatalogService {
   constructor(
     private readonly repository: PublicCatalogRepository,
     private readonly options: ProductOptionService,
+    private readonly reviews: ReviewQueryService,
   ) {}
 
   colors(): Promise<readonly PublicProductColorOption[]> {
@@ -74,10 +76,11 @@ export class PublicCatalogService {
   async product(id: string, customerId: string | null = null): Promise<PublicProductDetailDto> {
     const product = await this.repository.product(id);
     if (product === null) throw new ProductError('PRODUCT_NOT_FOUND');
-    const [categoryPath, colors, isFavorite] = await Promise.all([
+    const [categoryPath, colors, isFavorite, reviews] = await Promise.all([
       this.repository.categoryPath(product.categoryId),
       this.options.colors(),
       customerId === null ? false : this.repository.isFavorite(customerId, id),
+      this.reviews.initialProductPage(id),
     ]);
     if (categoryPath.length === 0) throw new Error('Persisted Product Category is missing.');
     const colorOptions = new Map(colors.map((color) => [color['english-color-name'], color]));
@@ -90,6 +93,7 @@ export class PublicCatalogService {
       mainSpecs: productSpecificationsToDto(
         mainSpecificationsFromKeys(specifications, product.mainSpecKeys),
       ),
+      reviews,
       categoryPath,
       variants: product.variants.map((variant, index) =>
         publicVariant(variant, colorOptions, index === 0 ? product.images[0] : undefined),

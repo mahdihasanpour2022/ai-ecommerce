@@ -1,6 +1,7 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import { ProductImageMediaType } from '../generated/prisma/enums.js';
+import { PublicProductReviewListResponseDto } from '../review/review.dto.js';
 import { normalizeSingleLine, ProductRateDto, ProductSpecificationDto } from './product.dto.js';
 import { ProductError } from './product.errors.js';
 
@@ -175,6 +176,9 @@ export class PublicProductDetailDto extends PublicProductSummaryDto {
     example: [{ title: 'جنس پارچه', description: 'نخ پنبه' }],
   })
   mainSpecs!: ProductSpecificationDto[];
+
+  @ApiProperty({ type: () => PublicProductReviewListResponseDto })
+  reviews!: PublicProductReviewListResponseDto;
 }
 
 export class PublicProductListResponseDto {

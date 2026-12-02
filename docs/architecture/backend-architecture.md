@@ -6,7 +6,7 @@ The Backend API is a strict-TypeScript NestJS Modular Monolith at `apps/api`. It
 
 Each implemented module owns a cohesive capability and exposes narrow interfaces. NestJS dependency injection wires explicit dependencies; circular module relationships are a design signal. Use pragmatic domain modeling—do not add aggregates, generic repositories, or other DDD layers solely for pattern purity.
 
-Rating consumes `PurchaseEligibilityService` one-way from `OrderModule` for both authenticated eligibility reads and final write-time checks. It does not access Order persistence directly, repeat lifecycle/quantity arithmetic, or treat cached/public Product data as authorization. Review must follow the same boundary when implemented. The durable Rating behavior is defined in the [Product Rating specification](../features/product-rating/specification.md), and the shared purchase rule remains owned by the [Order Purchase Eligibility specification](../features/order-purchase-eligibility/specification.md).
+Rating and Review consume `PurchaseEligibilityService` one-way from `OrderModule` for authenticated eligibility or final write-time checks. Neither accesses Order persistence directly, repeats lifecycle/quantity arithmetic, or treats cached/public Product data as authorization. `CatalogModule` consumes only the exported read-only `ReviewQueryService` to embed the initial Review page in Product detail; Review mutation authority remains inside `ReviewModule`. The durable Rating and Review behavior is defined in their feature specifications, and the shared purchase rule remains owned by the [Order Purchase Eligibility specification](../features/order-purchase-eligibility/specification.md).
 
 ## Request flow and responsibilities
 

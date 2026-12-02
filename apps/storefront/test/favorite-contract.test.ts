@@ -29,6 +29,7 @@ const productResponse = {
     isAvailable: true,
     isFavorite: false,
     rate: { rateScore: 0, rateCount: 0 },
+    reviews: { items: [], page: 1, pageSize: 5, totalItems: 0, totalPages: 0 },
     specifications: [{ title: 'Material', description: 'Cotton' }],
     mainSpecs: [{ title: 'Material', description: 'Cotton' }],
     categoryPath: [],

@@ -63,7 +63,9 @@ export const Product = ({ productId }: ProductProps) => {
         <RelatedProducts category={currentProduct.category} />
         <Seperator className="my-0! h-1!" />
         <ProductRateComments
+          key={currentProduct.id}
           rate={currentProduct.rate}
+          initialReviews={currentProduct.reviews}
           product={{
             id: currentProduct.id,
             name: currentProduct.name,

@@ -13,7 +13,7 @@ import { configureApplication } from '../src/application.js';
 import { CUSTOMER_ACCESS_COOKIE_NAME } from '../src/customer-authentication/customer-authentication.constants.js';
 import { CustomerSessionCrypto } from '../src/customer-authentication/customer-session.crypto.js';
 import { PrismaService } from '../src/database/prisma.service.js';
-import { OrderItemStatus, OrderStatus } from '../src/generated/prisma/enums.js';
+import { OrderItemStatus, OrderStatus, ProductStatus } from '../src/generated/prisma/enums.js';
 import { ReviewRepository } from '../src/review/review.repository.js';
 import { createTestEnvironment } from './test-environment.js';
 
@@ -40,6 +40,25 @@ interface ErrorEnvelope {
 interface ReviewMutation {
   readonly id: string;
   readonly isPublished: true;
+}
+
+interface PublicReview {
+  readonly id: string;
+  readonly firstName: string;
+  readonly lastName: string;
+  readonly text: string;
+  readonly createdAt: string;
+  readonly rating: number | null;
+}
+
+interface ReviewPage {
+  readonly code: 'PRODUCT_REVIEWS_FETCHED';
+  readonly count: number;
+  readonly result: readonly PublicReview[];
+  readonly page: number;
+  readonly pageSize: number;
+  readonly totalItems: number;
+  readonly totalPages: number;
 }
 
 function server(app: INestApplication): App {
@@ -80,6 +99,7 @@ void describe(
       await prisma.customerRefreshToken.deleteMany();
       await prisma.customerAuthSession.deleteMany();
       await prisma.productReview.deleteMany();
+      await prisma.productRating.deleteMany();
       await prisma.orderItem.deleteMany();
       await prisma.order.deleteMany();
       await prisma.customer.deleteMany();
@@ -93,12 +113,17 @@ void describe(
     }
 
     // نشست واقعی مشتری را بدون وابستگی آزمون دیدگاه به جریان OTP ایجاد می‌کند.
-    async function customer(): Promise<CustomerCredential> {
+    async function customer(
+      names: { readonly firstName: string; readonly lastName: string } = {
+        firstName: 'مشتری',
+        lastName: 'آزمون',
+      },
+    ): Promise<CustomerCredential> {
       const created = await prisma.customer.create({
         data: {
           mobile: `+989${randomInt(100_000_000, 1_000_000_000)}`,
-          firstName: 'مشتری',
-          lastName: 'آزمون',
+          firstName: names.firstName,
+          lastName: names.lastName,
         },
         select: { id: true },
       });
@@ -131,6 +156,7 @@ void describe(
           description: 'محصول آزمون دیدگاه',
           originalPriceRial: 100_000,
           categoryId: category.id,
+          status: ProductStatus.ACTIVE,
           variants: {
             create: {
               sku: `REVIEW-${suffix.toUpperCase()}`,
@@ -184,6 +210,10 @@ void describe(
         .set('Sec-Fetch-Site', 'same-origin')
         .set('X-CSRF-Token', csrfToken)
         .send({ text });
+    }
+
+    function listReviews(productId: string, query = ''): request.Test {
+      return request(server(app)).get(`/api/v1/review/${productId}${query}`);
     }
 
     void before(async () => {
@@ -275,6 +305,127 @@ void describe(
 
     // قراردادهای ورودی، مجوز، نتیجه و عدم افشای HTTP را با یک bootstrap مشترک گروه‌بندی می‌کند.
     void describe('HTTP and security contracts', () => {
+      void test('returns a public deterministic page with reviewer names, dates, and optional ratings', async () => {
+        const fixture = await product();
+        const firstCustomer = await customer({ firstName: 'علی', lastName: 'احمدی' });
+        const secondCustomer = await customer({ firstName: 'سارا', lastName: 'محمدی' });
+        const thirdCustomer = await customer({ firstName: 'رضا', lastName: 'کریمی' });
+        const timestamps = [
+          new Date('2026-12-01T10:00:00.000Z'),
+          new Date('2026-12-02T10:00:00.000Z'),
+          new Date('2026-12-03T10:00:00.000Z'),
+        ] as const;
+
+        await prisma.productReview.createMany({
+          data: [
+            {
+              customerId: firstCustomer.id,
+              productId: fixture.id,
+              text: 'دیدگاه اول',
+              createdAt: timestamps[0],
+            },
+            {
+              customerId: secondCustomer.id,
+              productId: fixture.id,
+              text: 'دیدگاه دوم',
+              createdAt: timestamps[1],
+            },
+            {
+              customerId: thirdCustomer.id,
+              productId: fixture.id,
+              text: 'دیدگاه سوم',
+              createdAt: timestamps[2],
+            },
+          ],
+        });
+        await prisma.productRating.create({
+          data: { customerId: thirdCustomer.id, productId: fixture.id, score: 4 },
+        });
+
+        const firstPageResponse = await listReviews(fixture.id, '?page=1&pageSize=2').expect(200);
+        const firstPage = body<ReviewPage>(firstPageResponse);
+        assert.match(firstPageResponse.headers['cache-control'] ?? '', /no-store/u);
+        assert.equal(firstPage.code, 'PRODUCT_REVIEWS_FETCHED');
+        assert.equal(firstPage.count, 3);
+        assert.deepEqual(
+          {
+            page: firstPage.page,
+            pageSize: firstPage.pageSize,
+            totalItems: firstPage.totalItems,
+            totalPages: firstPage.totalPages,
+          },
+          { page: 1, pageSize: 2, totalItems: 3, totalPages: 2 },
+        );
+        assert.deepEqual(
+          firstPage.result.map(({ firstName, text, rating }) => ({ firstName, text, rating })),
+          [
+            { firstName: 'رضا', text: 'دیدگاه سوم', rating: 4 },
+            { firstName: 'سارا', text: 'دیدگاه دوم', rating: null },
+          ],
+        );
+        assert.equal(firstPage.result[0]?.createdAt, timestamps[2].toISOString());
+
+        const serialized = JSON.stringify(firstPageResponse.body);
+        for (const privateValue of [firstCustomer.id, secondCustomer.id, thirdCustomer.id]) {
+          assert.equal(serialized.includes(privateValue), false);
+        }
+
+        const secondPage = body<ReviewPage>(
+          await listReviews(fixture.id, '?page=2&pageSize=2').expect(200),
+        );
+        assert.deepEqual(secondPage.result.map(({ firstName }) => firstName), ['علی']);
+
+        const detail = body<{
+          readonly singleResult: {
+            readonly reviews: {
+              readonly items: readonly PublicReview[];
+              readonly page: number;
+              readonly pageSize: number;
+              readonly totalItems: number;
+              readonly totalPages: number;
+            };
+          };
+        }>(await request(server(app)).get(`/api/v1/catalog/products/${fixture.id}`).expect(200))
+          .singleResult.reviews;
+        assert.deepEqual(
+          {
+            page: detail.page,
+            pageSize: detail.pageSize,
+            totalItems: detail.totalItems,
+            totalPages: detail.totalPages,
+          },
+          { page: 1, pageSize: 5, totalItems: 3, totalPages: 1 },
+        );
+        assert.deepEqual(detail.items.map(({ firstName }) => firstName), ['رضا', 'سارا', 'علی']);
+
+        const openApi = body<{
+          readonly components: {
+            readonly schemas: Record<
+              string,
+              { readonly properties?: Readonly<Record<string, unknown>> }
+            >;
+          };
+        }>(await request(server(app)).get('/api/docs-json').expect(200));
+        assert.ok(openApi.components.schemas.PublicProductDetailDto?.properties?.reviews);
+      });
+
+      void test('rejects invalid public list queries and returns not found for a missing product', async () => {
+        const fixture = await product();
+        for (const query of ['?page=0', '?pageSize=51', '?unsupported=true']) {
+          const invalid = await listReviews(fixture.id, query);
+          assert.equal(invalid.status, 400);
+          assert.equal(body<ErrorEnvelope>(invalid).code, 'VALIDATION_FAILED');
+        }
+
+        const invalidId = await listReviews('not-a-uuid');
+        assert.equal(invalidId.status, 400);
+        assert.equal(body<ErrorEnvelope>(invalidId).code, 'VALIDATION_FAILED');
+
+        const missing = await listReviews(randomUUID());
+        assert.equal(missing.status, 404);
+        assert.equal(body<ErrorEnvelope>(missing).code, 'PRODUCT_NOT_FOUND');
+      });
+
       void test('rejects unauthenticated, invalid CSRF, invalid input, missing product, and non-purchaser requests', async () => {
         const fixture = await product();
         const credential = await customer();

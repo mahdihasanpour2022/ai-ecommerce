@@ -25,6 +25,22 @@ void test('includes rating and array-shaped specifications in the Product contra
       isAvailable: true,
       isFavorite: false,
       rate: { rateScore: 4.5, rateCount: 2 },
+      reviews: {
+        items: [
+          {
+            id: '33333333-3333-4333-8333-333333333333',
+            firstName: 'علی',
+            lastName: 'احمدی',
+            text: 'کیفیت محصول خوب بود.',
+            createdAt: '2026-12-02T10:30:00.000Z',
+            rating: 4,
+          },
+        ],
+        page: 1,
+        pageSize: 5,
+        totalItems: 1,
+        totalPages: 1,
+      },
       specifications: [
         { title: 'جنس', description: 'کتان' },
         { title: 'کشور سازنده', description: 'ایران' },
@@ -44,4 +60,5 @@ void test('includes rating and array-shaped specifications in the Product contra
     { title: 'پلی استر', description: '10 درصد' },
   ]);
   assert.deepEqual(response.singleResult.rate, { rateScore: 4.5, rateCount: 2 });
+  assert.equal(response.singleResult.reviews.items[0]?.rating, 4);
 });
