@@ -1,5 +1,5 @@
 export * from './productDescription/productDescription';
-export * from './productImage/productImage';
+export * from './productMedia/productMedia';
 export * from './productPreference/productPreference';
 export * from './productRateComments/productRateComments';
 export * from './productSellers/productSellers';

@@ -3,7 +3,7 @@
 import { Seperator } from '@/components/shared';
 import {
   ProductDescription,
-  ProductImage,
+  ProductMedia,
   ProductPreference,
   ProductRateComments,
   ProductSellers,
@@ -49,7 +49,7 @@ export const Product = ({ productId }: ProductProps) => {
       <div className="flex w-9/12! flex-col items-center justify-center gap-4">
         <div className="border-foreground flex h-fit w-full flex-col items-stretch justify-between gap-3 lg:flex-row">
           <div className="flex w-full flex-col items-start justify-between gap-4 md:flex-row">
-            <ProductImage
+            <ProductMedia
               productId={productId}
               selectedVariant={selectedVariant}
               currentProduct={currentProduct}
