@@ -11,6 +11,7 @@ import {
   RelatedProducts,
 } from '@/features/products/product/components/subsets';
 import { useGetProductById } from '../hooks/use-get-product-by-id';
+import { useState } from 'react';
 
 interface ProductProps {
   readonly productId: string;
@@ -18,8 +19,9 @@ interface ProductProps {
 
 export const Product = ({ productId }: ProductProps) => {
   const { data, isPending } = useGetProductById({ productId });
-
   const currentProduct = data?.singleResult;
+
+const [selectedVariant,setSelectedVariant] = useState(currentProduct?.variants[0]);
 
   if (isPending) {
     return (
@@ -37,8 +39,6 @@ export const Product = ({ productId }: ProductProps) => {
     );
   }
 
-  const selectedVariant = currentProduct.variants[0];
-
   console.log('product-data :', data);
 
   return (
@@ -52,6 +52,7 @@ export const Product = ({ productId }: ProductProps) => {
             <ProductMedia
               productId={productId}
               selectedVariant={selectedVariant}
+              setSelectedVariant={setSelectedVariant}
               currentProduct={currentProduct}
             />
             <ProductDescription currentProduct={currentProduct} selectedVariant={selectedVariant} />

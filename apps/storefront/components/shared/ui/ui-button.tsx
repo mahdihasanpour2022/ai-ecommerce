@@ -17,6 +17,7 @@ const VARIANT_CLASSES = {
   style_9: 'px-0! py-0 w-full min-h-fit! sm:px-0! sm:py-0! w-full! h-fit sm:min-h-fit',
   style_10:
     'w-fit bg-transparent rounded-xl text-xs font-medium hover:bg-foreground/10 transition-colors border-nice-red border text-nice-red hover:bg-transparent! disabled:border-border disabled:text-foreground/30',
+  style_11: '',
 } as const;
 
 const SIZE_CLASSES = {
@@ -25,6 +26,7 @@ const SIZE_CLASSES = {
   medium: 'min-h-11 px-4 py-2 text-sm',
   large: 'min-h-12 px-5 py-2.5 text-sm',
   icon: 'size-6 sm:size-10 p-0',
+  none: '',
 } as const;
 
 export interface UiButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
