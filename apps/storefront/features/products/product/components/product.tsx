@@ -44,34 +44,35 @@ export const Product = ({ productId }: ProductProps) => {
   return (
     <article
       aria-labelledby="product-title"
-      className="flex flex-col items-center justify-center gap-4 px-6 pt-16 pb-5 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36"
+      className="relative flex w-full items-start! justify-start gap-3 px-6 pt-16 pb-5 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36"
     >
-      <div className="border-foreground flex h-fit w-full flex-col items-stretch justify-between gap-3 lg:flex-row">
-        <div className="flex w-full flex-col items-start justify-between gap-4 md:flex-row lg:w-4/5">
-          <ProductImage
-            productId={productId}
-            selectedVariant={selectedVariant}
-            currentProduct={currentProduct}
-          />
-          <ProductDescription currentProduct={currentProduct} selectedVariant={selectedVariant} />
+      <div className="flex w-9/12! flex-col items-center justify-center gap-4">
+        <div className="border-foreground flex h-fit w-full flex-col items-stretch justify-between gap-3 lg:flex-row">
+          <div className="flex w-full flex-col items-start justify-between gap-4 md:flex-row">
+            <ProductImage
+              productId={productId}
+              selectedVariant={selectedVariant}
+              currentProduct={currentProduct}
+            />
+            <ProductDescription currentProduct={currentProduct} selectedVariant={selectedVariant} />
+          </div>
         </div>
-
-        <ProductSellers product={currentProduct} />
+        <ProductPreference />
+        <ProductTabs specifications={currentProduct.specifications} />
+        <Seperator className="my-0! h-1!" />
+        <RelatedProducts category={currentProduct.category} />
+        <Seperator className="my-0! h-1!" />
+        <ProductRateComments
+          rate={currentProduct.rate}
+          product={{
+            id: currentProduct.id,
+            name: currentProduct.name,
+            image: selectedVariant?.image?.url ?? currentProduct.image,
+            alt: currentProduct.alt,
+          }}
+        />
       </div>
-      <ProductPreference />
-      <ProductTabs specifications={currentProduct.specifications} />
-      <Seperator className="my-0! h-1!" />
-      <RelatedProducts category={currentProduct.category} />
-      <Seperator className="my-0! h-1!" />
-      <ProductRateComments
-        rate={currentProduct.rate}
-        product={{
-          id: currentProduct.id,
-          name: currentProduct.name,
-          image: selectedVariant?.image?.url ?? currentProduct.image,
-          alt: currentProduct.alt,
-        }}
-      />
+      <ProductSellers product={currentProduct} />
     </article>
   );
 };

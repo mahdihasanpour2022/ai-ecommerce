@@ -1,4 +1,4 @@
-import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
+import { UiButton, UiImage, UiP, UiSpan } from '@/components/shared/ui';
 import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
 import { showGuestCommentModal } from '@/features/products/product/components/modals/comment/guest-comment-modal-controller';
 import {
@@ -10,6 +10,7 @@ import {
   useSubmitRating,
 } from '@/features/products/product/hooks/use-rating';
 import type { ProductRate } from '@/features/products/product/interfaces/productById';
+import userAvatar from '@/public/assets/product/comment/user-avatar.webp';
 import {
   resolveRatingControlState,
   resolveReviewAction,
@@ -63,13 +64,30 @@ export const ProductRateComments = ({ product, rate }: ProductRateCommentsProps)
     void ratingMutation.submitRating(score).catch(() => undefined);
   };
 
+  const formatReviewDate = (value: string) =>
+    new Intl.DateTimeFormat('fa-IR', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'Asia/Tehran',
+    }).format(new Date(value));
+
+  interface ProductReview {
+    readonly id: string;
+    readonly firstName: string;
+    readonly lastName: string;
+    readonly text: string;
+    readonly createdAt: string;
+    readonly rating?: number;
+  }
+  const productReviews: readonly ProductReview[] = [];
+
   return (
-    <section className="w-full pt-6 pb-4">
+    <section className="flex w-full flex-col items-start justify-start gap-4 pt-6 pb-4">
       <h2 className="text-foreground/80 border-nice-red w-fit border-b-2 px-1 pb-1 text-lg font-bold">
         امتیاز و دیدگاه کاربران
       </h2>
-      <div className="w-full">
-        <div className="w-full py-4 md:w-1/2 lg:w-1/3">
+      <div className="flex w-full items-stretch justify-between gap-2">
+        <div className="py-4w-full border-foreground/5 h-fit w-1/2 rounded-xl border p-4">
           <UiP variant="style_1">
             <UiSpan variant="style_10" className="pl-2 text-2xl!">
               {rate.rateScore}
@@ -116,6 +134,55 @@ export const ProductRateComments = ({ product, rate }: ProductRateCommentsProps)
               {reviewControl.reason}
             </p>
           ) : null}
+        </div>
+        <div className="border-foreground/10 w-1/2 rounded-xl border p-4">
+          <UiP
+            variant="style_7"
+            className="border-nice-red w-fit border-b pb-2 font-bold! opacity-90"
+          >
+            دیدگاه خریداران :
+          </UiP>
+
+          <div className="items-canter flex h-full w-full flex-col justify-start gap-4 pt-4">
+            {productReviews.length === 0 ? (
+              <UiSpan variant="style_2" className="h-full! w-full pt-2">
+                هنوز دیدگاهی برای این محصول ثبت نشده است.
+              </UiSpan>
+            ) : (
+              productReviews.map(({ id, firstName, lastName, createdAt, text }) => (
+                <div
+                  key={id}
+                  className="border-foreground/5 flex w-full flex-col items-start justify-start gap-2 border-b"
+                >
+                  <div className="flex w-full items-center justify-between gap-2">
+                    <div className="flex items-center justify-start gap-2">
+                      <UiImage
+                        className="h-5! w-5! opacity-50"
+                        src={userAvatar}
+                        alt=""
+                        width={28}
+                        height={28}
+                      />
+                      <div className="flex items-center justify-start gap-1">
+                        <UiSpan variant="style_7" className="">
+                          {firstName}
+                        </UiSpan>
+                        <UiSpan variant="style_7" className="">
+                          {lastName}
+                        </UiSpan>
+                      </div>
+                    </div>
+                    <UiSpan variant="style_16" className="">
+                      {formatReviewDate(createdAt)}
+                    </UiSpan>
+                  </div>
+                  <UiSpan variant="style_6" className="w-full pb-1">
+                    {text}
+                  </UiSpan>
+                </div>
+              ))
+            )}
+          </div>
         </div>
       </div>
     </section>

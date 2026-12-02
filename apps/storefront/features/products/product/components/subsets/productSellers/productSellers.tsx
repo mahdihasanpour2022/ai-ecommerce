@@ -15,7 +15,7 @@ export const ProductSellers = ({ product }: { product: ProductByID }) => {
   return (
     <aside
       aria-label="اطلاعات فروشنده"
-      className="border-foreground/10 bg-nice-gray flex w-full flex-col items-start justify-start gap-2 rounded-2xl border p-4 lg:w-1/5"
+      className="border-foreground/10 bg-nice-gray sticky! top-4 flex h-[96dvh]! flex-col items-start justify-start gap-2 rounded-2xl border p-4 lg:w-3/12"
     >
       <UiP className="text-foreground/90! font-bold!" variant="style_7">
         فروشنده :

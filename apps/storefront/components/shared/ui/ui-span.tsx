@@ -17,7 +17,8 @@ const VARIANT_CLASSES = {
   style_12: 'text-sm font-medium text-foreground/70 px-2 py-1',
   style_13: 'text-nice-green font-bold text-2xs sm:text-xs py-0 ',
   style_14: 'text-sm font-bold text-foreground/50 px-2 py-1 ',
-  style_15: 'text-base ',
+  style_15: 'text-base',
+  style_16: 'py-0 whitespace-normal text-foreground/30! text-2xs leading-5 font-normal',
 } as const;
 
 interface UiSpanProps extends ComponentPropsWithoutRef<'span'> {

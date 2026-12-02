@@ -28,7 +28,7 @@ export const ProductColor = ({ selectedVariant, currentProduct }: Props) => {
         </UiSpan>
         <UiSpan
           style={{ background: selectedVariant?.color?.englishColorName }}
-          className="h-3 w-3"
+          className="h-3! w-3!"
           variant="style_11"
         />
       </UiP>
