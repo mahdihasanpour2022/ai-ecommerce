@@ -1,5 +1,5 @@
 import { UiButton, UiP } from '@/components/shared/ui';
-import { useProductFilters } from '../../hooks/useProductFilters';
+import { useProductFilters } from '../../hooks/use-product-filters';
 import { ColorFilter } from './filters/colorFilter';
 import { PriceFilter } from './filters/priceFilter';
 import SizeFilter from './filters/sizeFilter';

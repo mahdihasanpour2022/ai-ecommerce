@@ -7,7 +7,7 @@ import {
   useCustomerAuthFlow,
   useRequestCustomerOtp,
   useVerifyCustomerOtp,
-} from '@/features/customer-auth/customer-auth-hooks';
+} from '@/features/customer-auth/use-customer-auth';
 import {
   clearRequestedOtpMobile,
   formatOtpCountdown,

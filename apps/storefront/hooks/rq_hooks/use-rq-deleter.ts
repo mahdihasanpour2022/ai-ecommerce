@@ -2,8 +2,8 @@
 
 import type { UseMutationResult } from '@tanstack/react-query';
 import type { StorefrontHttpError } from '../../app/http/http-client';
-import { useRQSender } from './useRQSender';
-import type { RQSenderOptions } from './useRQSender';
+import { useRQSender } from './use-rq-sender';
+import type { RQSenderOptions } from './use-rq-sender';
 
 export type RQDeleterOptions<Data, Variables, OnMutateResult = unknown> = RQSenderOptions<
   Data,

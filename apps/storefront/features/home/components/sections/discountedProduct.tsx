@@ -1,7 +1,7 @@
 import { Skeleton } from '@/components/shared';
 import { UiImage, UiLink, UiP } from '@/components/shared/ui';
 import { PRODUCT_COLLECTIONS } from '@/constants/productCollections';
-import { useGetProducts } from '@/hooks/shared/useGetProducts';
+import { useGetProducts } from '@/hooks/shared/use-get-products';
 import { useMemo } from 'react';
 
 export const DiscountedProduct = () => {

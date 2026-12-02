@@ -3,9 +3,9 @@
 import { Skeleton } from '@/components/shared';
 import { UiHeading, UiP } from '@/components/shared/ui';
 import { CollectionProductCard } from '@/features/components/shared';
-import { useInfiniteProducts } from '@/hooks/shared/useInfiniteProducts';
+import { useInfiniteProducts } from '@/hooks/shared/use-infinite-products';
 import { useMemo } from 'react';
-import { useProductFilters } from '../hooks/useProductFilters';
+import { useProductFilters } from '../hooks/use-product-filters';
 import { CollectionFiltersSidebar } from './subsets/collectionFiltersSidebar';
 
 interface ProductsCollectionProps {

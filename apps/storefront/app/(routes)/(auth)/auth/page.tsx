@@ -3,7 +3,7 @@
 import { UiButton, UiHeading, UiInputTextField, UiP } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { safeReturnDestination } from '@/features/customer-auth/customer-auth';
-import { useRequestCustomerOtp } from '@/features/customer-auth/customer-auth-hooks';
+import { useRequestCustomerOtp } from '@/features/customer-auth/use-customer-auth';
 import {
   mobileEntrySchema,
   type MobileEntryFormInput,

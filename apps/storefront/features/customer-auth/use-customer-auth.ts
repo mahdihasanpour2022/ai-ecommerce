@@ -2,8 +2,8 @@
 
 import type { ApiResponse } from '@/app/http/api-response';
 import { ApiRoutes } from '@/constants/apiRoues';
-import { useRQFetcher } from '@/hooks/rq_hooks/useRQFetcher';
-import { useRQSender } from '@/hooks/rq_hooks/useRQSender';
+import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
+import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCustomerAuth } from './auth-provider';
 import type {

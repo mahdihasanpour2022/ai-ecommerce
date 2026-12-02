@@ -1,7 +1,7 @@
 import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
 import { Accordion, AccordionItem } from '@szhsin/react-accordion';
 import clsx from 'clsx';
-import { useGetProductSizes } from '../../../hooks/useGetProductSizes';
+import { useGetProductSizes } from '../../../hooks/use-get-product-sizes';
 
 interface SizeFilterProps {
   readonly selectedSize: string | undefined;

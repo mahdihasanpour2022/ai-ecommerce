@@ -1,7 +1,7 @@
 import { UiButton, UiImage, UiSpan } from '@/components/shared/ui';
 
 import { Skeleton } from '@/components/shared';
-import { useGetCategories } from '@/features/home/hooks/useGetCategories';
+import { useGetCategories } from '@/features/home/hooks/use-get-categories';
 import { useRouter } from 'nextjs-toploader/app';
 import { useMemo } from 'react';
 

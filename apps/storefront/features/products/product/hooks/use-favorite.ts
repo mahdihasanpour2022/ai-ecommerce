@@ -3,10 +3,10 @@
 import type { StorefrontHttpError } from '@/app/http/http-client';
 import { ApiRoutes } from '@/constants/apiRoues';
 import { productKeys } from '@/features/products/product/queries/product-query';
-import { useRQDeleter } from '@/hooks/rq_hooks/useRQDeleter';
-import { useRQFetcher } from '@/hooks/rq_hooks/useRQFetcher';
-import type { RQSenderOptions } from '@/hooks/rq_hooks/useRQSender';
-import { useRQSender } from '@/hooks/rq_hooks/useRQSender';
+import { useRQDeleter } from '@/hooks/rq_hooks/use-rq-deleter';
+import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
+import type { RQSenderOptions } from '@/hooks/rq_hooks/use-rq-sender';
+import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';

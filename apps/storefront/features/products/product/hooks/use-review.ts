@@ -6,8 +6,8 @@ import { ratingKeys } from '@/features/products/product/components/subsets/produ
 import { submitReviewSingleFlight } from '@/features/products/product/components/modals/comment/review-submission';
 import type { ProductReview } from '@/features/products/product/interfaces/productReview';
 import { productKeys } from '@/features/products/product/queries/product-query';
-import { useRQInfiniteFetcher } from '@/hooks/rq_hooks/useRQInfiniteFetcher';
-import { useRQSender } from '@/hooks/rq_hooks/useRQSender';
+import { useRQInfiniteFetcher } from '@/hooks/rq_hooks/use-rq-infinite-fetcher';
+import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';
 

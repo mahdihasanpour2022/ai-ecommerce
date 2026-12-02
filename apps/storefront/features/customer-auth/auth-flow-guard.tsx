@@ -5,7 +5,7 @@ import { AppRoutes } from '@/constants/appRoues';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, type ReactNode } from 'react';
 import { safeReturnDestination } from './customer-auth';
-import { useCustomerAuthFlow } from './customer-auth-hooks';
+import { useCustomerAuthFlow } from './use-customer-auth';
 
 const STAGE_ROUTES = {
   MOBILE_REQUIRED: AppRoutes.auth,

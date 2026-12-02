@@ -10,7 +10,7 @@ import {
   ProductTabs,
   RelatedProducts,
 } from '@/features/products/product/components/subsets';
-import { useGetProductById } from '../hooks/useGetProductById';
+import { useGetProductById } from '../hooks/use-get-product-by-id';
 
 interface ProductProps {
   readonly productId: string;

@@ -1,7 +1,7 @@
 'use client';
 
 import { UiButton, UiHeading, UiInputTextField, UiP } from '@/components/shared/ui';
-import { useRegisterCustomer } from '@/features/customer-auth/customer-auth-hooks';
+import { useRegisterCustomer } from '@/features/customer-auth/use-customer-auth';
 import {
   customerRegistrationSchema,
   sanitizeCustomerNameInput,

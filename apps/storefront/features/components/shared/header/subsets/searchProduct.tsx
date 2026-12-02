@@ -1,7 +1,7 @@
 'use client';
 
 import { UiInputTextField } from '@/components/shared/ui';
-import { useInfiniteProducts } from '@/hooks/shared/useInfiniteProducts';
+import { useInfiniteProducts } from '@/hooks/shared/use-infinite-products';
 import { Product } from '@/interfaces/product';
 import productIcon from '@/public/assets/product/product-icon.png';
 import { zodResolver } from '@hookform/resolvers/zod';

@@ -3,7 +3,7 @@ import { UiCarousel, UiLink, UiP } from '@/components/shared/ui';
 import { PRODUCT_COLLECTIONS } from '@/constants/productCollections';
 import { CollectionProductCard } from '@/features/components/shared';
 
-import { useGetProducts } from '@/hooks/shared/useGetProducts';
+import { useGetProducts } from '@/hooks/shared/use-get-products';
 import { useMemo } from 'react';
 
 export const AmazingProducts = () => {

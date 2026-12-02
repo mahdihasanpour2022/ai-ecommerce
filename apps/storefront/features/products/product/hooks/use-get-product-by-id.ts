@@ -2,7 +2,7 @@
 
 import { ApiResponse } from '@/app/http/api-response';
 import { ApiRoutes } from '@/constants/apiRoues';
-import { useRQFetcher } from '@/hooks/rq_hooks/useRQFetcher';
+import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { ProductByID } from '../interfaces/productById';

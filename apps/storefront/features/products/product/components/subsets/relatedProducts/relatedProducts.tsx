@@ -2,7 +2,7 @@ import { Skeleton } from '@/components/shared';
 import { UiCarousel, UiLink, UiP } from '@/components/shared/ui';
 import { CollectionProductCard } from '@/features/components/shared';
 import { Category } from '@/features/products/product/interfaces/productById';
-import { useGetProducts } from '@/hooks/shared/useGetProducts';
+import { useGetProducts } from '@/hooks/shared/use-get-products';
 import { Product } from '@/interfaces/product';
 
 interface Props {

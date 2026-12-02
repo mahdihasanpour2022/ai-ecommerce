@@ -1,7 +1,7 @@
 import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
 import { Accordion, AccordionItem } from '@szhsin/react-accordion';
 import clsx from 'clsx';
-import { useGetProductColors } from '../../../hooks/useGetProductColors';
+import { useGetProductColors } from '../../../hooks/use-get-product-colors';
 
 interface ColorFilterProps {
   readonly selectedColor: string | undefined;

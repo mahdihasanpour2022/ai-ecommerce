@@ -2,7 +2,7 @@
 
 import type { PaginatedApiResponse } from '@/app/http/api-response';
 import { ApiRoutes } from '@/constants/apiRoues';
-import { useRQInfiniteFetcher } from '@/hooks/rq_hooks/useRQInfiniteFetcher';
+import { useRQInfiniteFetcher } from '@/hooks/rq_hooks/use-rq-infinite-fetcher';
 import type { Product } from '@/interfaces/product';
 import { useEffect } from 'react';
 import { toast } from 'sonner';

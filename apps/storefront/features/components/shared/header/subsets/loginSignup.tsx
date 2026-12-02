@@ -5,7 +5,7 @@ import { UiButton, UiSelect, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
 import type { CustomerSnapshot } from '@/features/customer-auth/customer-auth';
-import { useLogoutCustomer } from '@/features/customer-auth/customer-auth-hooks';
+import { useLogoutCustomer } from '@/features/customer-auth/use-customer-auth';
 import loginIcon from '@/public/assets/login/login-icon.png';
 import profileUsericon from '@/public/assets/login/profile-user-icon.webp';
 import Image from 'next/image';

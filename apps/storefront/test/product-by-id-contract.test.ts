@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import type { ProductResponse } from '../features/products/product/hooks/useGetProductById';
+import type { ProductResponse } from '../features/products/product/hooks/use-get-product-by-id';
 
 void test('includes rating and array-shaped specifications in the Product contract', () => {
   const response = {

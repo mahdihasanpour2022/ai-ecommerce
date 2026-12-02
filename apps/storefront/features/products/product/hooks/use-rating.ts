@@ -3,8 +3,8 @@
 import { ApiRoutes } from '@/constants/apiRoues';
 import { reviewKeys } from '@/features/products/product/hooks/use-review';
 import { productKeys } from '@/features/products/product/queries/product-query';
-import { useRQFetcher } from '@/hooks/rq_hooks/useRQFetcher';
-import { useRQSender } from '@/hooks/rq_hooks/useRQSender';
+import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
+import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useRef } from 'react';
 import { toast } from 'sonner';

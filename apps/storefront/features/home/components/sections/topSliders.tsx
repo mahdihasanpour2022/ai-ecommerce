@@ -2,7 +2,7 @@
 
 import { Skeleton } from '@/components/shared';
 import { UiCarousel, UiImage } from '@/components/shared/ui';
-import { useGetHomeBanners } from '@/features/home/hooks/useGetHomeBanners';
+import { useGetHomeBanners } from '@/features/home/hooks/use-get-home-banners';
 import { useMemo } from 'react';
 
 export const TopSliders = () => {
