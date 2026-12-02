@@ -76,7 +76,7 @@ void test('keeps review submission single-flight and preserves text after failur
   assert.equal(repeatedRequest, firstRequest);
   assert.equal(requestCount, 1);
   assert.equal(comment, 'متن دیدگاه من');
-  assert.deepEqual(events, []);
+  assert.equal(events.length, 0);
 
   releaseRequest?.();
   await successfulSubmission;
