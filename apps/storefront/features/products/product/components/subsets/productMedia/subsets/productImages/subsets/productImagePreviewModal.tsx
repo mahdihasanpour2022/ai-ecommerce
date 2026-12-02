@@ -32,7 +32,7 @@ const PreviewImage = ({ src, alt }: Pick<ProductImagePreviewModalProps, 'src' | 
 
   return (
     <UiImage
-      className={`h-auto w-full rounded-xl object-contain transition-opacity duration-300 ease-out motion-reduce:transition-none ${
+      className={`h-full max-h-full w-full object-contain transition-opacity duration-500 ease-out motion-reduce:transition-none ${
         isLoaded ? 'opacity-100' : 'opacity-0'
       }`}
       src={src}
@@ -162,7 +162,7 @@ export const ProductImagePreviewModal = ({
       role="dialog"
       aria-modal="true"
       aria-label="نمایش تصویر محصول"
-      className="fixed inset-0 z-50 overflow-y-auto bg-black px-4 pt-16 pb-6 sm:px-6"
+      className="fixed inset-0 z-50 h-dvh overflow-hidden bg-black px-4 py-6 sm:px-6"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) closePreview();
       }}
@@ -178,9 +178,9 @@ export const ProductImagePreviewModal = ({
         ×
       </UiButton>
 
-      <div className="mx-auto flex min-h-full w-full flex-col items-center justify-center gap-5">
+      <div className="mx-auto flex h-full w-full flex-col items-center! justify-center! gap-5">
         <div
-          className={`w-full touch-none overflow-hidden rounded-xl sm:w-1/2 ${
+          className={`max-h-4/5 w-full touch-none overflow-hidden rounded-xl sm:w-1/2 ${
             isZoomed && 'cursor-grab active:cursor-grabbing'
           }`}
           onDoubleClick={handleZoom}
@@ -190,7 +190,7 @@ export const ProductImagePreviewModal = ({
           onPointerCancel={finishDragging}
         >
           <div
-            className="transition-transform duration-300 ease-out motion-reduce:transition-none"
+            className="h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
             style={{
               transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${isZoomed ? 1.5 : 1})`,
               transformOrigin,
