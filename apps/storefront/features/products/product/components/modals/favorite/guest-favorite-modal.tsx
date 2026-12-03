@@ -1,5 +1,6 @@
 'use client';
 
+import { Seperator } from '@/components/shared';
 import { UiButton, UiHeading, UiP } from '@/components/shared/ui';
 import {
   customerAuthDestination,
@@ -82,8 +83,9 @@ export function GuestFavoriteModal() {
             ×
           </UiButton>
         </div>
+        <Seperator />
         <UiP id="guest-favorite-description" className="text-muted mt-4 leading-7">
-          برای افزودن این محصول به لیست علاقه‌مندی‌ها ابتدا باید وارد سایت شوید.
+          برای افزودن محصول به لیست علاقه‌مندی‌ها ابتدا باید وارد سایت شوید.
         </UiP>
         <UiButton
           ref={loginButtonRef}

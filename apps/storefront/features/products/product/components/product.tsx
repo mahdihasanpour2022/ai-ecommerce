@@ -75,7 +75,7 @@ const [selectedVariant,setSelectedVariant] = useState(currentProduct?.variants[0
           }}
         />
       </div>
-      <ProductSellers product={currentProduct} />
+      <ProductSellers currentProduct={currentProduct} />
     </article>
   );
 };

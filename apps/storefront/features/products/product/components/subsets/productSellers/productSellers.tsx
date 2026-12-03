@@ -1,15 +1,26 @@
 import { Seperator } from '@/components/shared';
 import { UiButton, UiImage, UiP, UiSpan } from '@/components/shared/ui';
 import { ProductPrice } from '@/features/components/shared';
+import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
+import { showGuestShopCartModal } from '@/features/products/product/components/modals/shopCart/guest-shop-cart-modal-controller';
 import storeIcon from '@/public/assets/product/seller/store-icon.webp';
 import { ProductByID } from '../../../interfaces/productById';
 import { ProductBestPrice } from './subsets/productBestPrice';
 import { ProductBetterPriceSuggest } from './subsets/productBetterPriceSuggest';
 import { ProductGuarantee } from './subsets/productGuarantee';
 
-export const ProductSellers = ({ product }: { product: ProductByID }) => {
-  const addToCard = () => {
-    console.log('addToCard');
+export const ProductSellers = ({ currentProduct }: { currentProduct: ProductByID }) => {
+  const { status: authStatus } = useCustomerAuth();
+
+  // مهمان را به ورود هدایت می‌کند و افزودن به سبد خرید را انجام می‌دهد.
+  const addToCard = async () => {
+    if (authStatus === 'anonymous') {
+      showGuestShopCartModal();
+      return;
+    }
+
+    console.log('add to cart', currentProduct);
+
   };
 
   return (
@@ -27,7 +38,7 @@ export const ProductSellers = ({ product }: { product: ProductByID }) => {
         </UiSpan>
       </div>
       <Seperator className="my-1!" />
-      <ProductPrice product={product} className={{ wrapper: 'mt-0!' }} />
+      <ProductPrice product={currentProduct} className={{ wrapper: 'mt-0!' }} />
       <ProductBestPrice />
       <Seperator className="my-1!" />
 
