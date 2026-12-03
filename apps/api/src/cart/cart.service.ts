@@ -4,6 +4,7 @@ import { persistedSpecifications } from '../catalog/product-specification.js';
 import type { PublicProductImageDto } from '../catalog/public-catalog.dto.js';
 import {
   MAX_CART_ITEM_QUANTITY,
+  type CartIndicatorResultDto,
   type CartItemResultDto,
   type CartResultDto,
 } from './cart.dto.js';
@@ -14,6 +15,15 @@ const EMPTY_CART_UPDATED_AT = new Date(0).toISOString();
 @Injectable()
 export class CartService {
   constructor(private readonly repository: CartRepository) {}
+
+  // نشانگر هدر را فقط از مجموع کمیت‌های ذخیره‌شده و بدون داده‌های کاتالوگ می‌سازد.
+  async indicator(customerId: string): Promise<CartIndicatorResultDto> {
+    const totalQuantity = await this.repository.totalQuantity(customerId);
+    if (!Number.isSafeInteger(totalQuantity) || totalQuantity < 0) {
+      throw new Error('Cart total quantity is invalid.');
+    }
+    return { totalQuantity };
+  }
 
   // تمام خواندن‌ها و پاسخ‌های mutation را از یک projection مبتنی بر دادهٔ جاری کاتالوگ عبور می‌دهد.
   async project(customerId: string): Promise<CartResultDto> {

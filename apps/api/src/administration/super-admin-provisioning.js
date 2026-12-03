@@ -1,0 +1,97 @@
+import * as argon2 from 'argon2';
+import { containsControlCharacter, isValidAdminEmail, isValidAdminPassword, isValidAdminUsername, normalizeAdminEmail, normalizeAdminUsername, } from './admin-credential-policy.js';
+export const SUPER_ADMIN_ROLE_CODE = 'SUPER_ADMIN';
+export const ADMIN_ACCESS_PERMISSION_CODE = 'admin.access';
+const BOOTSTRAP_ADVISORY_LOCK_KEY = 7361340400000001n;
+export const ARGON2_OPTIONS = Object.freeze({
+    type: argon2.argon2id,
+    version: 0x13,
+    memoryCost: 65_536,
+    timeCost: 3,
+    parallelism: 1,
+    hashLength: 32,
+});
+export class ProvisioningError extends Error {
+    code;
+    constructor(code, message) {
+        super(message);
+        this.code = code;
+        this.name = 'ProvisioningError';
+    }
+}
+function characterLength(value) {
+    return Array.from(value).length;
+}
+function invalidInput(field) {
+    throw new ProvisioningError('INVALID_INPUT', `Invalid provisioning input: ${field}.`);
+}
+export function parseSuperAdminInput(environment) {
+    const emailValue = environment.ADMIN_BOOTSTRAP_EMAIL;
+    const usernameValue = environment.ADMIN_BOOTSTRAP_USERNAME;
+    const displayNameValue = environment.ADMIN_BOOTSTRAP_DISPLAY_NAME;
+    const password = environment.ADMIN_BOOTSTRAP_PASSWORD;
+    const passwordConfirmation = environment.ADMIN_BOOTSTRAP_PASSWORD_CONFIRM;
+    if (emailValue === undefined)
+        invalidInput('email');
+    if (usernameValue === undefined)
+        invalidInput('username');
+    if (displayNameValue === undefined)
+        invalidInput('display name');
+    if (password === undefined)
+        invalidInput('password');
+    if (passwordConfirmation === undefined)
+        invalidInput('password confirmation');
+    const email = normalizeAdminEmail(emailValue);
+    const username = normalizeAdminUsername(usernameValue);
+    const displayName = displayNameValue.trim();
+    if (!isValidAdminEmail(email))
+        invalidInput('email');
+    if (!isValidAdminUsername(username))
+        invalidInput('username');
+    if (displayName.length === 0 ||
+        characterLength(displayName) > 120 ||
+        containsControlCharacter(displayName)) {
+        invalidInput('display name');
+    }
+    if (!isValidAdminPassword(password))
+        invalidInput('password');
+    if (password !== passwordConfirmation)
+        invalidInput('password confirmation');
+    return { email, username, displayName, password };
+}
+export async function hashAdminPassword(password) {
+    return argon2.hash(password, ARGON2_OPTIONS);
+}
+export async function provisionFirstSuperAdmin(prisma, input) {
+    const passwordHash = await hashAdminPassword(input.password);
+    await prisma.$transaction(async (transaction) => {
+        await transaction.$queryRaw `
+        SELECT pg_advisory_xact_lock(${BOOTSTRAP_ADVISORY_LOCK_KEY})::text AS lock_result
+      `;
+        if ((await transaction.adminUser.count()) !== 0) {
+            throw new ProvisioningError('ALREADY_PROVISIONED', 'Initial Admin provisioning has already completed.');
+        }
+        const role = await transaction.role.findUnique({
+            where: { code: SUPER_ADMIN_ROLE_CODE },
+            select: {
+                id: true,
+                permissions: {
+                    where: { permission: { code: ADMIN_ACCESS_PERMISSION_CODE } },
+                    select: { permissionId: true },
+                },
+            },
+        });
+        if (role === null || role.permissions.length !== 1) {
+            throw new ProvisioningError('REFERENCE_DATA_INVALID', 'Required authorization reference data is unavailable.');
+        }
+        await transaction.adminUser.create({
+            data: {
+                email: input.email,
+                username: input.username,
+                displayName: input.displayName,
+                passwordHash,
+                roles: { create: { roleId: role.id } },
+            },
+        });
+    }, { maxWait: 10_000, timeout: 15_000 });
+}

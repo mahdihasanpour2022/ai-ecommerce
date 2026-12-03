@@ -58,6 +58,15 @@ export type CartProjectionRecord = Prisma.CartGetPayload<{ select: typeof CART_S
 export class CartRepository {
   constructor(private readonly prisma: PrismaService) {}
 
+  // مجموع کمیت سبد مشتری را بدون بارگذاری projection کامل محصولات محاسبه می‌کند.
+  async totalQuantity(customerId: string): Promise<number> {
+    const result = await this.prisma.cartItem.aggregate({
+      where: { cart: { is: { customerId } } },
+      _sum: { quantity: true },
+    });
+    return result._sum.quantity ?? 0;
+  }
+
   // سبد مشتری را با حداقل دادهٔ کاتالوگ لازم برای projection عمومی و با ترتیب پایدار می‌خواند.
   cartProjection(customerId: string): Promise<CartProjectionRecord | null> {
     return this.prisma.cart.findUnique({

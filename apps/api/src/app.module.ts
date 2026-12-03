@@ -1,6 +1,7 @@
 import { DynamicModule, Module } from '@nestjs/common';
 
 import { AuthenticationModule } from './authentication/authentication.module.js';
+import { CartModule } from './cart/cart.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
 import { ConfigurationModule } from './config/configuration.module.js';
 import type { ApiEnvironment } from './config/environment.js';
@@ -22,6 +23,7 @@ export class AppModule {
         AuthenticationModule,
         CustomerAuthenticationModule,
         CatalogModule,
+        CartModule,
         FavoriteModule,
         OrderModule,
         RatingModule,
