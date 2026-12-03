@@ -5,7 +5,7 @@ import { UiButton, UiSelect, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
 import type { CustomerSnapshot } from '@/features/customer-auth/customer-auth';
-import { useLogoutCustomer } from '@/features/customer-auth/use-customer-auth';
+import { showLogoutConfirmationModal } from '@/features/customer-auth/components/modals/logout-confirmation/logout-confirmation-modal-controller';
 import loginIcon from '@/public/assets/login/login-icon.png';
 import profileUsericon from '@/public/assets/login/profile-user-icon.webp';
 import Image from 'next/image';
@@ -53,8 +53,6 @@ function UnavailableAccount() {
 }
 
 function AuthenticatedCustomerMenu({ customer }: Readonly<{ customer: CustomerSnapshot }>) {
-  const logoutCustomer = useLogoutCustomer();
-
   return (
     <UiSelect className="w-full">
       <UiSelect.Trigger
@@ -81,12 +79,10 @@ function AuthenticatedCustomerMenu({ customer }: Readonly<{ customer: CustomerSn
         </UiSelect.Label>
         <UiSelect.Option
           value="logout"
-          closeOnSelect={false}
-          disabled={logoutCustomer.isPending}
-          onSelect={() => logoutCustomer.mutate()}
+          onSelect={showLogoutConfirmationModal}
           className="text-nice-red/80! text-xs! hover:bg-transparent!"
         >
-          {logoutCustomer.isPending ? 'در حال خروج…' : 'خروج از حساب کاربری'}
+          خروج از حساب کاربری
         </UiSelect.Option>
       </UiSelect.Content>
     </UiSelect>
