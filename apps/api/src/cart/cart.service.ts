@@ -4,10 +4,12 @@ import { persistedSpecifications } from '../catalog/product-specification.js';
 import type { PublicProductImageDto } from '../catalog/public-catalog.dto.js';
 import {
   MAX_CART_ITEM_QUANTITY,
+  type AddCartItemInput,
   type CartIndicatorResultDto,
   type CartItemResultDto,
   type CartResultDto,
 } from './cart.dto.js';
+import { CartError } from './cart.errors.js';
 import { CartRepository, type CartProjectionRecord } from './cart.repository.js';
 
 const EMPTY_CART_UPDATED_AT = new Date(0).toISOString();
@@ -56,6 +58,21 @@ export class CartService {
         items.length > 0 && items.every(({ availabilityStatus }) => availabilityStatus === 'AVAILABLE'),
       updatedAt: cart.updatedAt.toISOString(),
     };
+  }
+
+  // نتیجهٔ افزودن اتمیک را به خطای دامنه یا projection کامل و به‌روز سبد تبدیل می‌کند.
+  async addItem(customerId: string, input: AddCartItemInput): Promise<CartResultDto> {
+    const outcome = await this.repository.addItem(customerId, input);
+    if (outcome === 'VARIANT_UNAVAILABLE') {
+      throw new CartError('CART_VARIANT_UNAVAILABLE');
+    }
+    if (outcome === 'INSUFFICIENT_INVENTORY') {
+      throw new CartError('CART_INSUFFICIENT_INVENTORY');
+    }
+    if (outcome === 'QUANTITY_INVALID') {
+      throw new CartError('CART_QUANTITY_INVALID', ['quantity']);
+    }
+    return this.project(customerId);
   }
 }
 

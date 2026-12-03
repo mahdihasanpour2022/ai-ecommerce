@@ -1,6 +1,8 @@
-import { Controller, Get, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
 import {
+  ApiBody,
   ApiCookieAuth,
+  ApiHeader,
   ApiOperation,
   ApiResponse,
   ApiTags,
@@ -12,7 +14,12 @@ import { CustomerAccessGuard } from '../customer-authentication/customer-access.
 import { CurrentCustomerContext } from '../customer-authentication/customer-authentication-context.js';
 import type { CurrentCustomerAuthentication } from '../customer-authentication/customer-session.service.js';
 import { ApiSuccess } from '../http/api-response.js';
-import { CartIndicatorResultDto } from './cart.dto.js';
+import {
+  AddCartItemRequestDto,
+  CartIndicatorResultDto,
+  CartResultDto,
+  parseAddCartItemRequest,
+} from './cart.dto.js';
 import { CartError, toCartHttpException } from './cart.errors.js';
 import { CartService } from './cart.service.js';
 
@@ -44,6 +51,36 @@ export class CartController {
     @CurrentCustomerContext() authentication: CurrentCustomerAuthentication,
   ): Promise<CartIndicatorResultDto> {
     return this.handle(() => this.cart.indicator(authentication.customer.id));
+  }
+
+  @Post('items')
+  @HttpCode(200)
+  @ApiSuccess({
+    code: 'CART_ITEM_ADDED',
+    message: 'آیتم با موفقیت به سبد خرید اضافه شد.',
+    kind: 'single',
+  })
+  @ApiOperation({ summary: 'Create or increment one Variant line in the current Customer Cart' })
+  @ApiHeader({
+    name: 'X-CSRF-Token',
+    required: true,
+    description: 'Current Customer session CSRF credential.',
+  })
+  @ApiBody({ type: AddCartItemRequestDto })
+  @ApiResponse({ status: 200, type: CartResultDto })
+  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'Invalid request or quantity.' })
+  @ApiResponse({ status: 401, type: ApiErrorDto, description: 'Customer authentication failure.' })
+  @ApiResponse({ status: 403, type: ApiErrorDto, description: 'CSRF validation failure.' })
+  @ApiResponse({ status: 409, type: ApiErrorDto, description: 'Variant or inventory conflict.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure.' })
+  // هویت را فقط از نشست می‌گیرد و بدنهٔ محدودشده را به افزودن اتمیک تحویل می‌دهد.
+  addItem(
+    @CurrentCustomerContext() authentication: CurrentCustomerAuthentication,
+    @Body() body: unknown,
+  ): Promise<CartResultDto> {
+    return this.handle(() =>
+      this.cart.addItem(authentication.customer.id, parseAddCartItemRequest(body)),
+    );
   }
 
   // خطاهای شناخته‌شده را پایدار نگه می‌دارد و جزئیات خطاهای داخلی را افشا نمی‌کند.

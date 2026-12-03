@@ -2,6 +2,10 @@ import { Injectable } from '@nestjs/common';
 
 import { PrismaService } from '../database/prisma.service.js';
 import { Prisma } from '../generated/prisma/client.js';
+import {
+  MAX_CART_ITEM_QUANTITY,
+  type AddCartItemInput,
+} from './cart.dto.js';
 
 const CART_IMAGE_SELECT = {
   id: true,
@@ -53,6 +57,11 @@ const CART_SELECT = {
 } as const;
 
 export type CartProjectionRecord = Prisma.CartGetPayload<{ select: typeof CART_SELECT }>;
+export type AddCartItemOutcome =
+  | 'ADDED'
+  | 'VARIANT_UNAVAILABLE'
+  | 'INSUFFICIENT_INVENTORY'
+  | 'QUANTITY_INVALID';
 
 @Injectable()
 export class CartRepository {
@@ -73,5 +82,78 @@ export class CartRepository {
       where: { customerId },
       select: CART_SELECT,
     });
+  }
+
+  // قفل ردیف مشتری، ساخت سبد و افزایش واریانت را برای درخواست‌های هم‌زمان یکپارچه و یکتا نگه می‌دارد.
+  addItem(customerId: string, input: AddCartItemInput): Promise<AddCartItemOutcome> {
+    return this.prisma.$transaction(async (transaction) => {
+      const customers = await transaction.$queryRaw<Array<{ readonly id: string }>>`
+        SELECT id::text AS id
+        FROM customers
+        WHERE id = ${customerId}::uuid
+        FOR UPDATE
+      `;
+      if (customers[0] === undefined) throw new Error('Authenticated Customer does not exist.');
+
+      const variant = await transaction.productVariant.findUnique({
+        where: { id: input.variantId },
+        select: {
+          isActive: true,
+          product: { select: { status: true } },
+          inventory: { select: { onHandQuantity: true } },
+        },
+      });
+      if (variant === null || !variant.isActive || variant.product.status !== 'ACTIVE') {
+        return 'VARIANT_UNAVAILABLE';
+      }
+
+      const cart = await transaction.cart.findUnique({
+        where: { customerId },
+        select: { id: true },
+      });
+      const currentItem =
+        cart === null
+          ? null
+          : await transaction.cartItem.findUnique({
+              where: {
+                cartId_variantId: { cartId: cart.id, variantId: input.variantId },
+              },
+              select: { quantity: true },
+            });
+      const resultingQuantity = (currentItem?.quantity ?? 0) + input.quantity;
+      if (resultingQuantity > MAX_CART_ITEM_QUANTITY) return 'QUANTITY_INVALID';
+      if (
+        variant.inventory === null ||
+        variant.inventory.onHandQuantity < resultingQuantity
+      ) {
+        return 'INSUFFICIENT_INVENTORY';
+      }
+
+      const resolvedCart =
+        cart ??
+        (await transaction.cart.create({
+          data: { customerId },
+          select: { id: true },
+        }));
+      await transaction.cartItem.upsert({
+        where: {
+          cartId_variantId: {
+            cartId: resolvedCart.id,
+            variantId: input.variantId,
+          },
+        },
+        create: {
+          cartId: resolvedCart.id,
+          variantId: input.variantId,
+          quantity: resultingQuantity,
+        },
+        update: { quantity: resultingQuantity },
+      });
+      await transaction.cart.update({
+        where: { id: resolvedCart.id },
+        data: { updatedAt: new Date() },
+      });
+      return 'ADDED';
+    }, { maxWait: 5000, timeout: 10000 });
   }
 }
