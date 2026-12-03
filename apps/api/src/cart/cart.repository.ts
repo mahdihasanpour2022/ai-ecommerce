@@ -5,6 +5,7 @@ import { Prisma } from '../generated/prisma/client.js';
 import {
   MAX_CART_ITEM_QUANTITY,
   type AddCartItemInput,
+  type UpdateCartItemInput,
 } from './cart.dto.js';
 
 const CART_IMAGE_SELECT = {
@@ -62,6 +63,12 @@ export type AddCartItemOutcome =
   | 'VARIANT_UNAVAILABLE'
   | 'INSUFFICIENT_INVENTORY'
   | 'QUANTITY_INVALID';
+export type UpdateCartItemOutcome =
+  | 'UPDATED'
+  | 'ITEM_NOT_FOUND'
+  | 'VARIANT_UNAVAILABLE'
+  | 'INSUFFICIENT_INVENTORY';
+export type RemoveCartItemOutcome = 'REMOVED' | 'ITEM_NOT_FOUND';
 
 @Injectable()
 export class CartRepository {
@@ -155,5 +162,78 @@ export class CartRepository {
       });
       return 'ADDED';
     }, { maxWait: 5000, timeout: 10000 });
+  }
+
+  // ردیف را فقط در سبد همان مشتری پیدا می‌کند و پیش از ثبت مقدار مطلق، وضعیت فروش و موجودی را دوباره می‌سنجد.
+  updateItem(
+    customerId: string,
+    itemId: string,
+    input: UpdateCartItemInput,
+  ): Promise<UpdateCartItemOutcome> {
+    return this.prisma.$transaction(async (transaction) => {
+      const item = await transaction.cartItem.findFirst({
+        where: {
+          id: itemId,
+          cart: { is: { customerId } },
+        },
+        select: {
+          cartId: true,
+          variant: {
+            select: {
+              isActive: true,
+              product: { select: { status: true } },
+              inventory: { select: { onHandQuantity: true } },
+            },
+          },
+        },
+      });
+      if (item === null) return 'ITEM_NOT_FOUND';
+      if (!item.variant.isActive || item.variant.product.status !== 'ACTIVE') {
+        return 'VARIANT_UNAVAILABLE';
+      }
+      if (
+        item.variant.inventory === null ||
+        item.variant.inventory.onHandQuantity < input.quantity
+      ) {
+        return 'INSUFFICIENT_INVENTORY';
+      }
+
+      const updated = await transaction.cartItem.updateMany({
+        where: { id: itemId, cartId: item.cartId },
+        data: { quantity: input.quantity },
+      });
+      if (updated.count !== 1) return 'ITEM_NOT_FOUND';
+
+      await transaction.cart.update({
+        where: { id: item.cartId },
+        data: { updatedAt: new Date() },
+      });
+      return 'UPDATED';
+    });
+  }
+
+  // ردیف را در یک تراکنش فقط از سبد همان مشتری حذف می‌کند و زمان تغییر سبد را به‌روز نگه می‌دارد.
+  removeItem(customerId: string, itemId: string): Promise<RemoveCartItemOutcome> {
+    return this.prisma.$transaction(async (transaction) => {
+      const item = await transaction.cartItem.findFirst({
+        where: {
+          id: itemId,
+          cart: { is: { customerId } },
+        },
+        select: { cartId: true },
+      });
+      if (item === null) return 'ITEM_NOT_FOUND';
+
+      const deleted = await transaction.cartItem.deleteMany({
+        where: { id: itemId, cartId: item.cartId },
+      });
+      if (deleted.count !== 1) return 'ITEM_NOT_FOUND';
+
+      await transaction.cart.update({
+        where: { id: item.cartId },
+        data: { updatedAt: new Date() },
+      });
+      return 'REMOVED';
+    });
   }
 }

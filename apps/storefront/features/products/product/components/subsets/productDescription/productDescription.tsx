@@ -28,14 +28,14 @@ export const ProductDescription = ({ currentProduct, selectedVariant }: Props) =
           <Image src={yellowStar} alt="" width={16} height={16} className="h-4 w-4" />
           {/* rate  */}
           <UiSpan variant="style_8" className="">
-            3.9
+            {currentProduct.rate.rateScore}
           </UiSpan>
           <UiSpan variant="style_6" className="whitespace-nowrap">
-            {`(امتیاز 14 خریدار)`}
+            {`(امتیاز ${currentProduct.rate.rateCount} خریدار)`}
           </UiSpan>
           {/* comment count */}
           <UiButton type="button" className="mr-2" variant="style_8" size="x-small">
-            {`6 دیدگاه >`}
+            {`${currentProduct.reviews.totalItems} دیدگاه >`}
           </UiButton>
         </div>
       </div>

@@ -8,6 +8,7 @@ import {
   type CartIndicatorResultDto,
   type CartItemResultDto,
   type CartResultDto,
+  type UpdateCartItemInput,
 } from './cart.dto.js';
 import { CartError } from './cart.errors.js';
 import { CartRepository, type CartProjectionRecord } from './cart.repository.js';
@@ -71,6 +72,34 @@ export class CartService {
     }
     if (outcome === 'QUANTITY_INVALID') {
       throw new CartError('CART_QUANTITY_INVALID', ['quantity']);
+    }
+    return this.project(customerId);
+  }
+
+  // نتیجهٔ ویرایش را بدون افشای مالکیت ردیف به خطای دامنه یا نمای کامل و به‌روز سبد تبدیل می‌کند.
+  async updateItem(
+    customerId: string,
+    itemId: string,
+    input: UpdateCartItemInput,
+  ): Promise<CartResultDto> {
+    const outcome = await this.repository.updateItem(customerId, itemId, input);
+    if (outcome === 'ITEM_NOT_FOUND') {
+      throw new CartError('CART_ITEM_NOT_FOUND');
+    }
+    if (outcome === 'VARIANT_UNAVAILABLE') {
+      throw new CartError('CART_VARIANT_UNAVAILABLE');
+    }
+    if (outcome === 'INSUFFICIENT_INVENTORY') {
+      throw new CartError('CART_INSUFFICIENT_INVENTORY');
+    }
+    return this.project(customerId);
+  }
+
+  // حذف را بدون افشای مالکیت ردیف به خطای دامنه یا نمای کامل و به‌روز سبد تبدیل می‌کند.
+  async removeItem(customerId: string, itemId: string): Promise<CartResultDto> {
+    const outcome = await this.repository.removeItem(customerId, itemId);
+    if (outcome === 'ITEM_NOT_FOUND') {
+      throw new CartError('CART_ITEM_NOT_FOUND');
     }
     return this.project(customerId);
   }

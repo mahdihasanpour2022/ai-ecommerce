@@ -1,4 +1,14 @@
-import { Body, Controller, Get, HttpCode, Post, UseGuards } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  Param,
+  Patch,
+  Post,
+  UseGuards,
+} from '@nestjs/common';
 import {
   ApiBody,
   ApiCookieAuth,
@@ -19,6 +29,9 @@ import {
   CartIndicatorResultDto,
   CartResultDto,
   parseAddCartItemRequest,
+  parseCartItemId,
+  parseUpdateCartItemRequest,
+  UpdateCartItemRequestDto,
 } from './cart.dto.js';
 import { CartError, toCartHttpException } from './cart.errors.js';
 import { CartService } from './cart.service.js';
@@ -80,6 +93,85 @@ export class CartController {
   ): Promise<CartResultDto> {
     return this.handle(() =>
       this.cart.addItem(authentication.customer.id, parseAddCartItemRequest(body)),
+    );
+  }
+
+  @Patch('items/:itemId')
+  @ApiSuccess({
+    code: 'CART_ITEM_QUANTITY_UPDATED',
+    message: 'تعداد آیتم سبد خرید با موفقیت به‌روزرسانی شد.',
+    kind: 'single',
+  })
+  @ApiOperation({ summary: 'Replace one current Customer Cart line quantity' })
+  @ApiHeader({
+    name: 'X-CSRF-Token',
+    required: true,
+    description: 'Current Customer session CSRF credential.',
+  })
+  @ApiBody({ type: UpdateCartItemRequestDto })
+  @ApiResponse({ status: 200, type: CartResultDto })
+  @ApiResponse({
+    status: 400,
+    type: ApiErrorDto,
+    description: 'Invalid item identifier or quantity.',
+  })
+  @ApiResponse({
+    status: 401,
+    type: ApiErrorDto,
+    description: 'Customer authentication failure.',
+  })
+  @ApiResponse({ status: 403, type: ApiErrorDto, description: 'CSRF validation failure.' })
+  @ApiResponse({ status: 404, type: ApiErrorDto, description: 'Cart item not found.' })
+  @ApiResponse({ status: 409, type: ApiErrorDto, description: 'Variant or inventory conflict.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure.' })
+  // شناسه و بدنه را پیش از دسترسی به داده محدود می‌کند و هویت مشتری را فقط از نشست تأییدشده می‌گیرد.
+  updateItem(
+    @CurrentCustomerContext() authentication: CurrentCustomerAuthentication,
+    @Param('itemId') itemId: string,
+    @Body() body: unknown,
+  ): Promise<CartResultDto> {
+    return this.handle(() =>
+      this.cart.updateItem(
+        authentication.customer.id,
+        parseCartItemId(itemId),
+        parseUpdateCartItemRequest(body),
+      ),
+    );
+  }
+
+  @Delete('items/:itemId')
+  @ApiSuccess({
+    code: 'CART_ITEM_REMOVED',
+    message: 'آیتم با موفقیت از سبد خرید حذف شد.',
+    kind: 'single',
+  })
+  @ApiOperation({ summary: 'Remove one line from the current Customer Cart' })
+  @ApiHeader({
+    name: 'X-CSRF-Token',
+    required: true,
+    description: 'Current Customer session CSRF credential.',
+  })
+  @ApiResponse({ status: 200, type: CartResultDto })
+  @ApiResponse({
+    status: 400,
+    type: ApiErrorDto,
+    description: 'Invalid item identifier.',
+  })
+  @ApiResponse({
+    status: 401,
+    type: ApiErrorDto,
+    description: 'Customer authentication failure.',
+  })
+  @ApiResponse({ status: 403, type: ApiErrorDto, description: 'CSRF validation failure.' })
+  @ApiResponse({ status: 404, type: ApiErrorDto, description: 'Cart item not found.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure.' })
+  // شناسه را پیش از حذف اعتبارسنجی می‌کند و مالکیت ردیف را فقط از نشست مشتری تعیین می‌کند.
+  removeItem(
+    @CurrentCustomerContext() authentication: CurrentCustomerAuthentication,
+    @Param('itemId') itemId: string,
+  ): Promise<CartResultDto> {
+    return this.handle(() =>
+      this.cart.removeItem(authentication.customer.id, parseCartItemId(itemId)),
     );
   }
 
