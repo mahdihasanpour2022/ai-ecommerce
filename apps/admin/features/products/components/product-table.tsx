@@ -3,7 +3,6 @@
 import type { TableColumnsType } from 'antd';
 import { App, Table } from 'antd';
 import { useMemo, useState } from 'react';
-import { UiButton } from '../../../app/components/shared/ui-button';
 import { normalizeHttpFailure } from '../../../app/http/http-client';
 import { useGetProductColors } from '../../../hooks/shared/useGetProductColors';
 import { useGetProductSizes } from '../../../hooks/shared/useGetProductSizes';
@@ -22,6 +21,7 @@ import { ChangeProductStatusModal } from './change-product-status-modal';
 import { DeleteProductModal } from './delete-product-modal';
 import { EditProductModal } from './edit-product-modal';
 import { ProductActionMenu } from './product-action-menu';
+import { ProductSpecificationsCell } from './product-specifications-cell';
 import { ProductSpecificationsModal } from './product-specifications-modal';
 import { ProductVariantsExpandedRow } from './product-variants-expanded-row';
 import { ProductThumbnail } from './productThumbnail';
@@ -267,31 +267,16 @@ export function ProductTable({
         ),
     },
     {
-      title: 'ویژگی‌ها',
-      key: 'secondarySpecifications',
-      align: 'center',
-      render: (_value, product) => {
-        const count = Math.max(0, product.specificationCount - product.mainSpecs.length);
-        return (
-          <div className="flex items-center gap-2 whitespace-nowrap">
-            <span className="text-foreground w-full text-center!">
-              {count === 0 && 'بدون ویژگی فرعی'}
-            </span>
-            {count > 0 ? (
-              <UiButton
-                type="button"
-                size="small"
-                variant="ghost"
-                className="min-h-0 p-0"
-                aria-label={`مشاهده ویژگی‌های فرعی ${product.name}`}
-                onClick={() => setViewingSpecifications(product)}
-              >
-                برای مشاهده <span className="text-red-500">کلیک</span> کنید.
-              </UiButton>
-            ) : null}
-          </div>
-        );
-      },
+      title: 'مشخصات',
+      key: 'specifications',
+      render: (_value, product) => (
+        <ProductSpecificationsCell
+          mainSpecs={product.mainSpecs}
+          specificationCount={product.specificationCount}
+          productName={product.name}
+          onView={() => setViewingSpecifications(product)}
+        />
+      ),
     },
     {
       title: 'سایز',

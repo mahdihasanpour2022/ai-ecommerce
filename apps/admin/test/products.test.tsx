@@ -40,8 +40,9 @@ const product: Product = {
   mainSpecs: [
     { title: 'جنس پارچه', description: 'نخ پنبه' },
     { title: 'مدل', description: 'تابستانی' },
+    { title: 'فرم', description: 'آزاد' },
   ],
-  specificationCount: 3,
+  specificationCount: 4,
   rate: { rateScore: 4.5, rateCount: 12 },
   createdAt: '2026-09-16T08:00:00.000Z',
   updatedAt: '2026-09-16T08:00:00.000Z',
@@ -71,11 +72,40 @@ void test('loads and displays the protected Product summaries', async () => {
   let requestedAvailability: unknown;
 
   httpClient.defaults.adapter = async (config) => {
-    requestedPage = config.params?.page;
-    requestedPageSize = config.params?.pageSize;
-    requestedName = config.params?.name;
-    requestedTags = config.params?.tags;
-    requestedAvailability = config.params?.availability;
+    if (config.url === '/admin/catalog/products') {
+      requestedPage = config.params?.page;
+      requestedPageSize = config.params?.pageSize;
+      requestedName = config.params?.name;
+      requestedTags = config.params?.tags;
+      requestedAvailability = config.params?.availability;
+    }
+    if (config.url === `/admin/catalog/products/${productId}`) {
+      return {
+        data: {
+          statusCode: 200,
+          hasError: false,
+          message: 'جزئیات محصول دریافت شد.',
+          code: 'PRODUCT_FETCHED',
+          count: 1,
+          result: null,
+          singleResult: {
+            ...product,
+            imageVersion: 1,
+            specifications: [
+              ...product.mainSpecs,
+              { title: 'کشور سازنده', description: 'ایران' },
+            ],
+            variants: [],
+            images: [],
+          },
+          details: null,
+        },
+        status: 200,
+        statusText: 'OK',
+        headers: {},
+        config,
+      };
+    }
     return {
       data: {
         statusCode: 200,
@@ -113,8 +143,9 @@ void test('loads and displays the protected Product summaries', async () => {
             mainSpecs: [
               { title: 'جنس پارچه', description: 'نخ پنبه' },
               { title: 'مدل', description: 'تابستانی' },
+              { title: 'فرم', description: 'آزاد' },
             ],
-            specificationCount: 3,
+            specificationCount: 4,
             rate: { rateScore: 4.5, rateCount: 12 },
             createdAt: '2026-09-16T08:00:00.000Z',
             updatedAt: '2026-09-16T08:00:00.000Z',
@@ -122,7 +153,7 @@ void test('loads and displays the protected Product summaries', async () => {
         ],
         singleResult: null,
         page: 2,
-        pageSize: 15,
+        pageSize: 10,
         totalItems: 16,
         totalPages: 2,
         details: null,
@@ -157,20 +188,26 @@ void test('loads and displays the protected Product summaries', async () => {
       assert.ok(view.getByRole('columnheader', { name: 'تصویر' }));
       assert.ok(view.getByRole('rowheader', { name: /پیراهن لینن/ }));
       assert.ok(view.getByRole('columnheader', { name: 'توضیحات' }));
-      assert.ok(view.getByRole('columnheader', { name: 'ویژگی‌ها' }));
+      assert.ok(view.getByRole('columnheader', { name: 'مشخصات' }));
       assert.ok(view.getByRole('columnheader', { name: 'سایز' }));
       assert.ok(view.getByRole('columnheader', { name: 'رنگ' }));
       assert.ok(view.getByRole('columnheader', { name: 'قیمت اصلی' }));
-      assert.ok(view.getByRole('columnheader', { name: 'درصد تخفیف' }));
+      assert.ok(view.getByRole('columnheader', { name: 'تخفیف' }));
       assert.ok(view.getByRole('columnheader', { name: 'قیمت نهایی' }));
-      assert.ok(view.getByRole('cell', { name: '۱۶' }));
+      assert.ok(view.getByRole('cell', { name: '۱۱' }));
       assert.ok(view.getByText('پیراهن'));
       assert.ok(view.getByText('پیراهن سبک مناسب تابستان'));
-      assert.ok(view.getByRole('button', { name: 'مشاهده ویژگی‌های فرعی پیراهن لینن' }));
+      const specifications = view.getByLabelText('مشخصات اصلی پیراهن لینن');
+      assert.deepEqual(
+        within(specifications)
+          .getAllByRole('term')
+          .map((term) => term.textContent),
+        ['جنس پارچه:', 'مدل:', 'فرم:'],
+      );
+      assert.ok(view.getByText('۴ مشخصه'));
+      assert.ok(view.getByRole('button', { name: 'مشاهده مشخصات پیراهن لینن' }));
       assert.ok(view.getByText('M'));
       assert.ok(view.getByText('L'));
-      assert.ok(view.getByText('مشکی'));
-      assert.ok(view.getByText('سفید'));
       assert.ok(view.getByText('فعال'));
       assert.ok(view.getByText('۲ فعال از ۳'));
       assert.ok(view.getByText('۱٬۲۰۰٬۰۰۰ ریال'));
@@ -180,12 +217,23 @@ void test('loads and displays the protected Product summaries', async () => {
       assert.ok(view.getByRole('img', { name: 'تصویر پیراهن لینن' }));
     });
     assert.equal(requestedPage, 2);
-    assert.equal(requestedPageSize, 15);
+    assert.equal(requestedPageSize, 10);
     assert.equal(requestedName, 'پیراهن');
     assert.deepEqual(requestedTags, ['featured_product', 'seasonal_sale']);
     assert.equal(requestedAvailability, 'IN_STOCK');
 
     const user = userEvent.setup({ document: globalThis.document });
+    await user.click(view.getByRole('button', { name: 'مشاهده مشخصات پیراهن لینن' }));
+    const specificationsDialog = await view.findByRole('dialog', {
+      name: 'ویژگی‌های پیراهن لینن',
+    });
+    assert.ok(await within(specificationsDialog).findByText('کشور سازنده'));
+    assert.ok(within(specificationsDialog).getByText('ایران'));
+    await user.click(within(specificationsDialog).getByRole('button', { name: 'بستن' }));
+    await waitFor(() =>
+      assert.equal(view.queryByRole('dialog', { name: 'ویژگی‌های پیراهن لینن' }), null),
+    );
+
     await user.click(view.getByRole('button', { name: 'نمایش بزرگ تصویر پیراهن لینن' }));
     const preview = await view.findByRole('dialog', { name: 'تصویر محصول پیراهن لینن' });
     const previewImage = within(preview).getByRole('img', { name: 'تصویر بزرگ پیراهن لینن' });
@@ -199,6 +247,38 @@ void test('loads and displays the protected Product summaries', async () => {
   } finally {
     if (originalAdapter === undefined) delete httpClient.defaults.adapter;
     else httpClient.defaults.adapter = originalAdapter;
+    queryClient.clear();
+    cleanup();
+  }
+});
+
+void test('shows an explicit empty specifications state in the Product table', () => {
+  const queryClient = createAdminQueryClient();
+  queryClient.setQueryData(['product-options', 'sizes'], {
+    result: [],
+  });
+  queryClient.setQueryData(['product-options', 'colors'], {
+    result: [],
+  });
+
+  try {
+    const view = render(
+      <App>
+        <QueryClientProvider client={queryClient}>
+          <ProductTable
+            products={[{ ...product, mainSpecs: [], specificationCount: 0 }]}
+            page={1}
+            pageSize={15}
+            totalItems={1}
+            onPageChange={() => undefined}
+          />
+        </QueryClientProvider>
+      </App>,
+    );
+
+    assert.ok(view.getByText('بدون مشخصات'));
+    assert.equal(view.queryByRole('button', { name: `مشاهده مشخصات ${product.name}` }), null);
+  } finally {
     queryClient.clear();
     cleanup();
   }

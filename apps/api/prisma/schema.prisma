@@ -194,11 +194,40 @@ model Customer {
   updatedAt     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
   sessions      CustomerAuthSession[]
   favoriteItems CustomerFavoriteItem[]
+  cart          Cart?
   orders        Order[]
   ratings       ProductRating[]
   reviews       ProductReview[]
 
   @@map("customers")
+}
+
+/// سبد یکتای هر مشتری را بدون نگهداری داده‌های محاسباتی کاتالوگ ثبت می‌کند.
+model Cart {
+  id         String     @id(map: "carts_pkey") @default(uuid()) @db.Uuid
+  customerId String     @unique(map: "carts_customer_id_key") @map("customer_id") @db.Uuid
+  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customer   Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "carts_customer_id_fkey")
+  items      CartItem[]
+
+  @@map("carts")
+}
+
+/// هر واریانت را حداکثر در یک ردیف با کمیت مثبت در سبد نگه می‌دارد.
+model CartItem {
+  id        String         @id(map: "cart_items_pkey") @default(uuid()) @db.Uuid
+  cartId    String         @map("cart_id") @db.Uuid
+  variantId String         @map("variant_id") @db.Uuid
+  quantity  Int
+  createdAt DateTime       @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime       @updatedAt @map("updated_at") @db.Timestamptz(3)
+  cart      Cart           @relation(fields: [cartId], references: [id], onDelete: Cascade, onUpdate: NoAction, map: "cart_items_cart_id_fkey")
+  variant   ProductVariant @relation(fields: [variantId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "cart_items_variant_id_fkey")
+
+  @@unique([cartId, variantId], map: "cart_items_cart_id_variant_id_key")
+  @@index([variantId], map: "cart_items_variant_id_idx")
+  @@map("cart_items")
 }
 
 /// واقعیت پایدار چرخهٔ سفارش را برای تصمیم‌های وابسته به سابقهٔ خرید نگه می‌دارد.
@@ -496,6 +525,7 @@ model ProductVariant {
   inventory  Inventory?
   image      ProductImage?
   orderItems OrderItem[]
+  cartItems  CartItem[]
 
   @@unique([productId, sizeKey, colorKey], map: "product_variants_product_size_color_key")
   @@index([productId, isActive, id], map: "product_variants_product_active_id_idx")
