@@ -44,6 +44,31 @@ import { CartService } from './cart.service.js';
 export class CartController {
   constructor(private readonly cart: CartService) {}
 
+  @Get()
+  @ApiSuccess({
+    code: 'CART_FETCHED',
+    message: 'سبد خرید با موفقیت دریافت شد.',
+    kind: 'single',
+  })
+  @ApiOperation({ summary: 'Return the current authenticated Customer Cart' })
+  @ApiResponse({
+    status: 200,
+    type: CartResultDto,
+    description: 'Standard envelope with a flat CartResultDto in singleResult.',
+  })
+  @ApiResponse({
+    status: 401,
+    type: ApiErrorDto,
+    description: 'Customer authentication failure.',
+  })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure.' })
+  // سبد را فقط برای هویت نشست فعلی و از مسیر projection مشترک خواندن و mutation برمی‌گرداند.
+  getCart(
+    @CurrentCustomerContext() authentication: CurrentCustomerAuthentication,
+  ): Promise<CartResultDto> {
+    return this.handle(() => this.cart.project(authentication.customer.id));
+  }
+
   @Get('indicator')
   @ApiSuccess({
     code: 'CART_INDICATOR_FETCHED',
