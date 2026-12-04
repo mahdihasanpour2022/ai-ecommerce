@@ -2,10 +2,13 @@
 
 import { ApiRoutes } from '@/constants/apiRoues';
 import type { CartResponse } from '@/features/cart/interfaces/cart';
+import { reconcileCartCaches } from '@/features/cart/queries/cart-query';
 import { useRQDeleter } from '@/hooks/rq_hooks/use-rq-deleter';
+import { useQueryClient } from '@tanstack/react-query';
 
 // پاک‌سازی کامل سبد را بدون بدنه و از مسیر محافظت‌شدهٔ BFF انجام می‌دهد.
 export function useClearCart() {
+  const queryClient = useQueryClient();
   return useRQDeleter<CartResponse, void>({
     request: {
       method: 'delete',
@@ -13,6 +16,9 @@ export function useClearCart() {
       axiosConfig: {
         customerAuth: { csrf: true, refreshEligible: true },
       },
+    },
+    onSuccess(response) {
+      reconcileCartCaches(queryClient, response);
     },
   });
 }

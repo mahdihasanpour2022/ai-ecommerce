@@ -7,6 +7,7 @@ import {
   onTerminalCustomerAuthenticationLoss,
 } from '@/app/http/http-client';
 import { ApiRoutes } from '@/constants/apiRoues';
+import { cartKeys } from '@/features/cart/queries/cart-query';
 import { favoriteKeys } from '@/features/products/product/components/modals/favorite/favorite';
 import { ratingKeys } from '@/features/products/product/components/subsets/productRateComments/rating';
 import { productKeys } from '@/features/products/product/queries/product-query';
@@ -59,6 +60,7 @@ export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNod
         queryClient.removeQueries({ queryKey: favoriteKeys.all });
         queryClient.removeQueries({ queryKey: ratingKeys.all });
         queryClient.removeQueries({ queryKey: productKeys.all });
+        queryClient.removeQueries({ queryKey: cartKeys.all });
       }
       customerId.current = nextCustomer.id;
       setCustomer(nextCustomer);
@@ -76,6 +78,7 @@ export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNod
     queryClient.removeQueries({ queryKey: favoriteKeys.all });
     queryClient.removeQueries({ queryKey: ratingKeys.all });
     queryClient.removeQueries({ queryKey: productKeys.all });
+    queryClient.removeQueries({ queryKey: cartKeys.all });
     setCustomer(null);
     setStatus('anonymous');
   }, [queryClient]);
@@ -115,6 +118,7 @@ export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNod
           queryClient.removeQueries({ queryKey: favoriteKeys.all });
           queryClient.removeQueries({ queryKey: ratingKeys.all });
           queryClient.removeQueries({ queryKey: productKeys.all });
+          queryClient.removeQueries({ queryKey: cartKeys.all });
           setCustomer(null);
           setStatus('anonymous');
         } else {

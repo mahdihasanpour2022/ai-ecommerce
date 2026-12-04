@@ -2,10 +2,13 @@
 
 import { ApiRoutes } from '@/constants/apiRoues';
 import type { CartResponse, UpdateCartItemInput } from '@/features/cart/interfaces/cart';
+import { reconcileCartCaches } from '@/features/cart/queries/cart-query';
 import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
+import { useQueryClient } from '@tanstack/react-query';
 
 // تعداد مطلق ردیف مشخص‌شده را بدون ارسال شناسه در بدنه جایگزین می‌کند.
 export function useUpdateCartItem(itemId: string) {
+  const queryClient = useQueryClient();
   return useRQSender<CartResponse, UpdateCartItemInput>({
     request: {
       method: 'patch',
@@ -14,6 +17,9 @@ export function useUpdateCartItem(itemId: string) {
       axiosConfig: {
         customerAuth: { csrf: true, refreshEligible: true },
       },
+    },
+    onSuccess(response) {
+      reconcileCartCaches(queryClient, response);
     },
   });
 }
