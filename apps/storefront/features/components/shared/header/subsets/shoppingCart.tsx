@@ -1,8 +1,8 @@
 'use client';
 
 import { UiImage, UiSpan } from '@/components/shared/ui';
-import { useGetCartIndicator } from '@/features/cart/hooks/use-get-cart-indicator';
 import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
+import { useGetCartIndicator } from '@/features/products/product/components/subsets/cart/hooks/use-get-cart-indicator';
 import Cart from '@/public/assets/header/cart.webp';
 import Link from 'next/link';
 

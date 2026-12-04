@@ -1,10 +1,7 @@
+import { Cart } from '@/features/checkout/cart/components/cart';
 
 const CartPage = () => {
-  return (
-    <div>
-      
-    </div>
-  );
+  return <Cart />;
 };
 
 export default CartPage;

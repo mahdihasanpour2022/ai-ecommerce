@@ -1,0 +1,83 @@
+import { UiButton, UiHeading, UiP, UiSpan } from '@/components/shared/ui';
+import { AppRoutes } from '@/constants/appRoues';
+import { ProductCurrency } from '@/features/components/shared';
+import { CartResult } from '@/features/shared/interfaces/cart';
+import { numberFormatter } from '@/utils/numberFormatter';
+import { useRouter } from 'next/navigation';
+
+export const PaymentDetails = ({ cart }: { cart: CartResult }) => {
+  const { push } = useRouter();
+
+  const shoppingHandler = () => {
+    push(AppRoutes.checkoutShopping);
+  };
+
+  return (
+    <aside
+      className="border-border bg-surface sticky! top-4 rounded-xl border p-5 sm:p-6"
+      aria-label="خلاصه سبد خرید"
+    >
+      <UiHeading type="h2" className="border-nice-red w-fit border-b-2 pb-2 text-base">
+        جزئیات پرداخت
+      </UiHeading>
+
+      <ul className="space-y-4 pt-8 text-sm">
+        <li className="flex items-center justify-between gap-4">
+          <UiP variant="style_1" className="flex items-center justify-start gap-2">
+            <UiSpan className="text-muted" variant="style_8">
+              {`مجموع قیمت کالاها`}
+            </UiSpan>
+            <UiSpan className="text-muted" variant="style_6">
+              {`(${numberFormatter.format(cart.totalQuantity)} کالا) `}
+            </UiSpan>
+          </UiP>
+          <div className="flex items-center justify-end gap-1">
+            <UiSpan variant="style_15" className="text-foreground/70 font-bold">
+              {numberFormatter.format(cart.originalItemsTotal)}
+            </UiSpan>
+            <ProductCurrency currency={cart.currency} className="opacity-60!" />
+          </div>
+        </li>
+        <li className="bg-nice-green/10 flex items-center justify-between gap-4 rounded-sm px-1 py-2">
+          <UiSpan className="text-nice-green" variant="style_8">
+            سود شما از خرید
+          </UiSpan>
+          <div className="flex items-center justify-end gap-1">
+            <UiSpan variant="style_15" className="text-nice-green font-bold">
+              {numberFormatter.format(cart.totalDiscount)}
+            </UiSpan>
+            <ProductCurrency currency={cart.currency} className="opacity-60!" />
+          </div>
+        </li>
+        <li className="border-border flex items-center justify-between gap-4 border-t pt-4 font-bold">
+          <UiSpan className="font-bold!" variant="style_8">
+            مبلغ قابل پرداخت
+          </UiSpan>
+          <div className="flex items-center justify-end gap-1">
+            <UiSpan variant="style_15" className="font-bold">
+              {numberFormatter.format(cart.payableItemsTotal)}
+            </UiSpan>
+            <ProductCurrency currency={cart.currency} className="opacity-90!" />
+          </div>
+        </li>
+      </ul>
+
+      <UiButton
+        size="medium"
+        variant="style_5"
+        className="mt-6 w-full!"
+        disabled={!cart.isCheckoutEligible}
+        aria-label="ثبت سفارش"
+        onClick={() => shoppingHandler()}
+      >
+        ثبت سفارش
+      </UiButton>
+
+      {!cart.isCheckoutEligible ? (
+        <UiP className="text-nice-red! animate-pulse pt-6 text-xs font-bold!" variant="style_7">
+          برای ادامه، کالاهای ناموجود یا غیرفعال را از سبد حذف کنید.
+        </UiP>
+      ) : null}
+    </aside>
+  );
+};

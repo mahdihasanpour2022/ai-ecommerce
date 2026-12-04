@@ -5,8 +5,9 @@
 This specification records the implemented contract for the authenticated Customer Cart. The
 database schema and migration, all six Backend endpoints, Swagger/OpenAPI descriptions, and the
 Storefront Cart query/mutation integration now exist. The Storefront also exposes the authenticated
-Header indicator, optimistic Product add/quantity controls, and guest login handoff; the
-owner-directed `/checkout/cart` page UI remains unimplemented and outside this slice.
+Header indicator, optimistic Product add/quantity controls, and guest login handoff. The authenticated
+`/checkout/cart` page displays its complete item projection, availability, empty/error/loading states,
+and Backend-calculated totals; item mutations and Checkout actions on that page remain unimplemented.
 
 A Cart belongs only to the Customer identified by the authenticated session. The Backend never
 accepts `customerId`, prices, discounts, totals, or currency calculations from the Client. Guest
@@ -79,6 +80,7 @@ interface CartItemResult {
   readonly originalLineTotal: number;
   readonly payableLineTotal: number;
   readonly lineDiscount: number;
+  readonly currency: 'IRR';
   readonly availabilityStatus: 'AVAILABLE' | 'OUT_OF_STOCK' | 'INACTIVE';
 }
 
@@ -93,15 +95,16 @@ second Product image shape. `GET /cart/indicator` uses the standard success enve
 
 ## Authoritative calculations and availability
 
-All monetary values are exact integer amounts in the root `currency`, which is always `IRR` for
-this contract. Monetary property names therefore do not include a `Rial` suffix. The Backend owns
-the following calculations from current catalog data:
+All monetary values are exact integer amounts in `IRR`; the currency is exposed both at the Cart
+root and on every item. `unitDiscount` and `lineDiscount` are integer percentages from 0 through
+100 rather than monetary values. Monetary property names therefore do not include a `Rial` suffix.
+The Backend owns the following calculations from current catalog data:
 
 ```text
-unitDiscount = originalUnitPrice - payableUnitPrice
+unitDiscount = current Product discountPercent
 originalLineTotal = originalUnitPrice * quantity
 payableLineTotal = payableUnitPrice * quantity
-lineDiscount = originalLineTotal - payableLineTotal
+lineDiscount = current Product discountPercent
 originalItemsTotal = sum(originalLineTotal)
 payableItemsTotal = sum(payableLineTotal)
 totalDiscount = originalItemsTotal - payableItemsTotal
@@ -139,6 +142,6 @@ public Product image contract and show that every monetary field shares the root
 
 This slice does not implement Checkout, inventory reservation or decrement, stock release,
 shipping, tax, discount codes, Order creation, Payment, guest Cart persistence, guest-to-Customer
-Cart merging, or automatic addition after login. It also does not implement the `/checkout/cart`
-UI, its item controls, totals presentation, empty-state visuals, checkout actions, a mini-Cart/drawer,
-saved-for-later behavior, or Cart persistence in Zustand, Local Storage, or Session Storage.
+Cart merging, or automatic addition after login. It also does not implement `/checkout/cart` item
+controls or Checkout actions, a mini-Cart/drawer, saved-for-later behavior, or Cart persistence in
+Zustand, Local Storage, or Session Storage.

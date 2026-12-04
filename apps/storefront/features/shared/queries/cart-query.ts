@@ -1,4 +1,4 @@
-import type { CartIndicatorResponse, CartResponse } from '@/features/cart/interfaces/cart';
+import type { CartIndicatorResponse, CartResponse } from '@/features/shared/interfaces/cart';
 import type { QueryClient } from '@tanstack/react-query';
 
 const cartRootKey = ['cart'] as const;

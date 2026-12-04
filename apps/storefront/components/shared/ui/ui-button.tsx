@@ -9,7 +9,7 @@ const VARIANT_CLASSES = {
     'bg-white border-0 text-foreground/60 text-xs py-1! px-4! whitespace-nowrap leading-4 font-medium rounded-lg sm:rounded-xl',
   style_4: 'w-full h-fit z-10 over:z-20',
   style_5:
-    'w-fit bg-nice-red text-white rounded-xl text-xs font-medium transition-colors',
+    'w-fit bg-nice-red text-white rounded-xl text-sm font-medium transition-colors disabled:bg-foreground/30!',
   style_6: 'w-full h-fit z-10 over:z-20 w-fit! text-nice-red',
   style_7: 'w-full h-fit text-sm! text-foreground/70',
   style_8:

@@ -33,7 +33,13 @@ export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSelle
         </UiSpan>
       </div>
       <Seperator className="my-1!" />
-      <ProductPrice product={currentProduct} className={{ wrapper: 'mt-0!' }} />
+      <ProductPrice
+        className={{ wrapper: 'mt-0!' }}
+        final_price={currentProduct.final_price}
+        original_price={currentProduct.original_price}
+        discount={currentProduct.discount}
+        currency={currentProduct.currency}
+      />
       <ProductBestPrice />
       <Seperator className="my-1!" />
       {selectedVariant && selectedVariant.quantity <= 3 && (

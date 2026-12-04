@@ -1,8 +1,8 @@
 'use client';
 
 import { ApiRoutes } from '@/constants/apiRoues';
-import type { AddCartItemInput, CartResponse } from '@/features/cart/interfaces/cart';
-import { reconcileCartCaches } from '@/features/cart/queries/cart-query';
+import type { AddCartItemInput, CartResponse } from '@/features/shared/interfaces/cart';
+import { reconcileCartCaches } from '@/features/shared/queries/cart-query';
 import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
 import { useQueryClient } from '@tanstack/react-query';
 

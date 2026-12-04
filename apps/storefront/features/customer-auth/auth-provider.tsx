@@ -7,10 +7,10 @@ import {
   onTerminalCustomerAuthenticationLoss,
 } from '@/app/http/http-client';
 import { ApiRoutes } from '@/constants/apiRoues';
-import { cartKeys } from '@/features/cart/queries/cart-query';
 import { favoriteKeys } from '@/features/products/product/components/modals/favorite/favorite';
 import { ratingKeys } from '@/features/products/product/components/subsets/productRateComments/rating';
 import { productKeys } from '@/features/products/product/queries/product-query';
+import { cartKeys } from '@/features/shared/queries/cart-query';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';

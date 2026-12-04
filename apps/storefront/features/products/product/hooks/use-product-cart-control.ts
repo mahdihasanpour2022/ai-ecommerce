@@ -1,16 +1,13 @@
 'use client';
 
 import { normalizeHttpFailure } from '@/app/http/http-client';
-import { useAddCartItem } from '@/features/cart/hooks/use-add-cart-item';
-import { useGetCart } from '@/features/cart/hooks/use-get-cart';
-import { useRemoveCartItem } from '@/features/cart/hooks/use-remove-cart-item';
-import { useUpdateCartItem } from '@/features/cart/hooks/use-update-cart-item';
 import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
 import { showGuestShopCartModal } from '@/features/products/product/components/modals/shopCart/guest-shop-cart-modal-controller';
-import type {
-  ProductByID,
-  Variants,
-} from '@/features/products/product/interfaces/productById';
+import { useAddCartItem } from '@/features/products/product/components/subsets/cart/hooks/use-add-cart-item';
+import { useGetCart } from '@/features/products/product/components/subsets/cart/hooks/use-get-cart';
+import { useRemoveCartItem } from '@/features/products/product/components/subsets/cart/hooks/use-remove-cart-item';
+import { useUpdateCartItem } from '@/features/products/product/components/subsets/cart/hooks/use-update-cart-item';
+import type { ProductByID, Variants } from '@/features/products/product/interfaces/productById';
 import { useRef, useState } from 'react';
 import { toast } from 'sonner';
 
@@ -39,8 +36,7 @@ export function useProductCartControl({
   const selectedVariantIsValid =
     Boolean(selectedVariant?.id.trim()) &&
     currentProduct.variants.some((variant) => variant.id === selectedVariant?.id);
-  const isPending =
-    addCartItem.isPending || updateCartItem.isPending || removeCartItem.isPending;
+  const isPending = addCartItem.isPending || updateCartItem.isPending || removeCartItem.isPending;
   const optimisticQuantity =
     optimisticState?.variantId === selectedVariant?.id ? optimisticState?.quantity : null;
   const quantity = optimisticQuantity ?? cartItem?.quantity ?? 0;

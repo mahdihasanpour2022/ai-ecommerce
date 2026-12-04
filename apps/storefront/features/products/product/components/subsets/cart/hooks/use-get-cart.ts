@@ -1,8 +1,8 @@
 'use client';
 
 import { ApiRoutes } from '@/constants/apiRoues';
-import type { CartResponse } from '@/features/cart/interfaces/cart';
-import { cartKeys } from '@/features/cart/queries/cart-query';
+import type { CartResponse } from '@/features/shared/interfaces/cart';
+import { cartKeys } from '@/features/shared/queries/cart-query';
 import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
 
 // سبد کامل مشتری را فقط از مسیر احرازشدهٔ BFF دریافت می‌کند.

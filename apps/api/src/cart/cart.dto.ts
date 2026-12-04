@@ -87,8 +87,8 @@ export class CartItemResultDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    maximum: Number.MAX_SAFE_INTEGER,
-    description: 'Monetary value expressed in the root Cart currency.',
+    maximum: 100,
+    description: 'Current Product discount percentage applied to one unit.',
   })
   unitDiscount!: number;
 
@@ -111,10 +111,17 @@ export class CartItemResultDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
-    maximum: Number.MAX_SAFE_INTEGER,
-    description: 'Monetary value expressed in the root Cart currency.',
+    maximum: 100,
+    description: 'Current Product discount percentage applied to this Cart line.',
   })
   lineDiscount!: number;
+
+  @ApiProperty({
+    enum: ['IRR'],
+    example: 'IRR',
+    description: 'Currency shared by every monetary property on this Cart item.',
+  })
+  currency!: 'IRR';
 
   @ApiProperty({ enum: CART_AVAILABILITY_STATUSES })
   availabilityStatus!: CartAvailabilityStatus;

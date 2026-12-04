@@ -1,18 +1,26 @@
-import { UiImage, UiSpan } from '@/components/shared/ui';
-import { Product } from '@/interfaces/product';
-import rial from '@/public/assets/currency/rial.svg';
-import toman from '@/public/assets/currency/toman.svg';
+import { UiSpan } from '@/components/shared/ui';
+
+import { Currency } from '@/interfaces/currency';
 import clsx from 'clsx';
+import { ProductCurrency } from './productCurrency';
 
 interface Props {
-  product: Product;
+  final_price: number;
+  original_price: number;
+  discount: number;
+  currency: Currency;
   className?: {
     wrapper?: string;
   };
 }
 
-export const ProductPrice = ({ product, className }: Props) => {
-  const { final_price, original_price, discount, currency } = product;
+export const ProductPrice = ({
+  final_price,
+  original_price,
+  discount,
+  currency,
+  className,
+}: Props) => {
   return (
     <div
       className={clsx(
@@ -34,15 +42,7 @@ export const ProductPrice = ({ product, className }: Props) => {
         <UiSpan variant="style_5" className="">
           {final_price.toLocaleString()}
         </UiSpan>
-        <div className="opacity-90">
-          <UiImage
-            src={currency === 'IRR' ? rial : toman}
-            alt={currency}
-            width={300}
-            height={300}
-            className="h-4! w-4! sm:h-5! sm:w-5!"
-          />
-        </div>
+        <ProductCurrency className="opacity-90!" currency={currency} />
       </div>
     </div>
   );

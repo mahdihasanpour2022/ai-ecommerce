@@ -21,6 +21,7 @@ export interface CartItemResult {
   readonly originalLineTotal: number;
   readonly payableLineTotal: number;
   readonly lineDiscount: number;
+  readonly currency: 'IRR';
   readonly availabilityStatus: CartAvailabilityStatus;
 }
 

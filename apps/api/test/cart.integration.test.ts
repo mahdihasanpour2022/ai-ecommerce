@@ -57,6 +57,7 @@ interface CartItemResult {
   readonly originalLineTotal: number;
   readonly payableLineTotal: number;
   readonly lineDiscount: number;
+  readonly currency: 'IRR';
   readonly availabilityStatus: 'AVAILABLE' | 'OUT_OF_STOCK' | 'INACTIVE';
 }
 
@@ -474,10 +475,11 @@ void describe(
         quantity: 5,
         originalUnitPrice: 10_000,
         payableUnitPrice: 7_500,
-        unitDiscount: 2_500,
+        unitDiscount: 25,
         originalLineTotal: 50_000,
         payableLineTotal: 37_500,
-        lineDiscount: 12_500,
+        lineDiscount: 25,
+        currency: 'IRR',
         availabilityStatus: 'AVAILABLE',
       });
       assert.deepEqual(

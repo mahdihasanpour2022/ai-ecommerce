@@ -138,13 +138,11 @@ function projectItem(item: CartProjectionRecord['items'][number]): CartItemResul
     quantity,
     originalUnitPrice: safeNumber(originalUnitPrice, 'Cart original unit price'),
     payableUnitPrice: safeNumber(payableUnitPrice, 'Cart payable unit price'),
-    unitDiscount: safeNumber(
-      originalUnitPrice - payableUnitPrice,
-      'Cart unit discount',
-    ),
+    unitDiscount: product.discountPercent,
     originalLineTotal: safeNumber(originalLineTotal, 'Cart original line total'),
     payableLineTotal: safeNumber(payableLineTotal, 'Cart payable line total'),
-    lineDiscount: safeNumber(originalLineTotal - payableLineTotal, 'Cart line discount'),
+    lineDiscount: product.discountPercent,
+    currency: 'IRR',
     availabilityStatus:
       product.status !== 'ACTIVE' || !item.variant.isActive
         ? 'INACTIVE'

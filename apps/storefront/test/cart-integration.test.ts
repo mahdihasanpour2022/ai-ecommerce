@@ -1,15 +1,15 @@
+import { QueryClient } from '@tanstack/react-query';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
-import { QueryClient } from '@tanstack/react-query';
 
-import type { CartResponse } from '../features/cart/interfaces/cart';
-import { cartKeys, reconcileCartCaches } from '../features/cart/queries/cart-query';
 import {
   customerAuthDestination,
   safeReturnDestination,
 } from '../features/customer-auth/customer-auth';
+import type { CartResponse } from '../features/shared/interfaces/cart';
+import { cartKeys, reconcileCartCaches } from '../features/shared/queries/cart-query';
 
 // فایل مصرف‌کننده را مستقل از پوشه اجرای فرمان، از ریشه Storefront می‌خواند.
 function readStorefrontSource(relativePath: string): string {
@@ -91,11 +91,20 @@ void test('authenticated Product add uses the selected Variant and guards pendin
   assert.match(controlSource, /availableQuantity = selectedVariant\?\.quantity \?\? 0/u);
   assert.match(controlSource, /quantity >= availableQuantity/u);
   assert.match(controlSource, /runOptimisticMutation\(1,[\s\S]*addCartItem\.mutateAsync/u);
-  assert.match(controlSource, /runOptimisticMutation\(quantity \+ 1,[\s\S]*updateCartItem\.mutateAsync/u);
-  assert.match(controlSource, /runOptimisticMutation\(quantity - 1,[\s\S]*updateCartItem\.mutateAsync/u);
+  assert.match(
+    controlSource,
+    /runOptimisticMutation\(quantity \+ 1,[\s\S]*updateCartItem\.mutateAsync/u,
+  );
+  assert.match(
+    controlSource,
+    /runOptimisticMutation\(quantity - 1,[\s\S]*updateCartItem\.mutateAsync/u,
+  );
   assert.match(controlSource, /quantity === 1[\s\S]*removeCartItem\.mutateAsync\(\)/u);
   assert.match(sellerSource, /cartControl\.quantity === 1[\s\S]*trashIcon/u);
-  assert.match(sellerSource, /disabled=\{cartControl\.isPending \|\| cartControl\.isAtStockLimit\}/u);
+  assert.match(
+    sellerSource,
+    /disabled=\{cartControl\.isPending \|\| cartControl\.isAtStockLimit\}/u,
+  );
 });
 
 // پاسخ هر mutation باید هر دو نمای cache را بدون آغاز fetch تازه همگام کند.
@@ -134,9 +143,7 @@ void test('Cart mutations reconcile the full and indicator caches without an ind
 
 // Header باید فقط برای مشتری احراز هویت‌شده شمارنده را بگیرد و لینک دسترس‌پذیر و واکنش‌گرا بسازد.
 void test('Header indicator is authenticated-only, quantity-aware, navigable and responsive', () => {
-  const source = readStorefrontSource(
-    'features/components/shared/header/subsets/shoppingCart.tsx',
-  );
+  const source = readStorefrontSource('features/components/shared/header/subsets/shoppingCart.tsx');
 
   assert.match(source, /useGetCartIndicator\(authStatus === 'authenticated'\)/u);
   assert.match(source, /singleResult\.totalQuantity \?\? 0/u);
@@ -146,6 +153,23 @@ void test('Header indicator is authenticated-only, quantity-aware, navigable and
   assert.match(source, /aria-hidden="true"/u);
   assert.match(source, /sm:size-12/u);
   assert.match(source, /absolute -top-1 -left-2/u);
+});
+
+// صفحهٔ سبد باید همان cache کامل mutationها را مصرف کند و تمام حالت‌های پاسخ را نمایش دهد.
+void test('Cart page consumes the full cache and renders response items and totals', () => {
+  const hookSource = readStorefrontSource('features/checkout/cart/hooks/use-get-cart.ts');
+  const cartSource = readStorefrontSource('features/checkout/cart/components/cart.tsx');
+
+  assert.match(hookSource, /queryKey: cartKeys\.full/u);
+  assert.match(hookSource, /customerAuth: \{ refreshEligible: true \}/u);
+  assert.match(cartSource, /cart\.items\.map/u);
+  assert.match(cartSource, /item\.cartItemId/u);
+  assert.match(cartSource, /cart\.originalItemsTotal/u);
+  assert.match(cartSource, /cart\.payableItemsTotal/u);
+  assert.match(cartSource, /cart\.totalDiscount/u);
+  assert.match(cartSource, /isLoading/u);
+  assert.match(cartSource, /isError/u);
+  assert.match(cartSource, /cart\.items\.length === 0/u);
 });
 
 // خروج، فقدان نشست و تغییر هویت باید شاخه کامل Cart را حذف کنند تا badge نیز صفر شود.

@@ -54,7 +54,12 @@ export const CollectionProductCard = ({ product, className }: Props) => {
             {description}
           </UiSpan>
         </div>
-        <ProductPrice product={product} />
+        <ProductPrice
+          final_price={product.final_price}
+          original_price={product.original_price}
+          discount={product.discount}
+          currency={product.currency}
+        />
       </div>
     </UiButton>
   );
