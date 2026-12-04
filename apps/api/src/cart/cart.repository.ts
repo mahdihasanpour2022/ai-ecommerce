@@ -236,4 +236,25 @@ export class CartRepository {
       return 'REMOVED';
     });
   }
+
+  // همهٔ ردیف‌های سبد همان مشتری را یک‌جا حذف می‌کند و سبد خالی را بدون تغییر نگه می‌دارد.
+  clear(customerId: string): Promise<void> {
+    return this.prisma.$transaction(async (transaction) => {
+      const cart = await transaction.cart.findUnique({
+        where: { customerId },
+        select: { id: true },
+      });
+      if (cart === null) return;
+
+      const deleted = await transaction.cartItem.deleteMany({
+        where: { cartId: cart.id },
+      });
+      if (deleted.count === 0) return;
+
+      await transaction.cart.update({
+        where: { id: cart.id },
+        data: { updatedAt: new Date() },
+      });
+    });
+  }
 }

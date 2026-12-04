@@ -103,6 +103,12 @@ export class CartService {
     }
     return this.project(customerId);
   }
+
+  // پاک‌سازی اتمیک را به نمای کامل و خالی سبد برای همان مشتری تبدیل می‌کند.
+  async clear(customerId: string): Promise<CartResultDto> {
+    await this.repository.clear(customerId);
+    return this.project(customerId);
+  }
 }
 
 // هر ردیف را فقط از قیمت، تخفیف، موجودی و وضعیت فعلی کاتالوگ محاسبه می‌کند.

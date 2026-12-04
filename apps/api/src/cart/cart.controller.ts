@@ -14,6 +14,7 @@ import {
   ApiCookieAuth,
   ApiHeader,
   ApiOperation,
+  ApiParam,
   ApiResponse,
   ApiTags,
 } from '@nestjs/swagger';
@@ -52,7 +53,11 @@ export class CartController {
   @ApiOperation({
     summary: 'Return only the persisted Cart total quantity for the authenticated Customer',
   })
-  @ApiResponse({ status: 200, type: CartIndicatorResultDto })
+  @ApiResponse({
+    status: 200,
+    type: CartIndicatorResultDto,
+    description: 'Standard envelope with CartIndicatorResultDto in singleResult.',
+  })
   @ApiResponse({
     status: 401,
     type: ApiErrorDto,
@@ -80,7 +85,11 @@ export class CartController {
     description: 'Current Customer session CSRF credential.',
   })
   @ApiBody({ type: AddCartItemRequestDto })
-  @ApiResponse({ status: 200, type: CartResultDto })
+  @ApiResponse({
+    status: 200,
+    type: CartResultDto,
+    description: 'Standard envelope with a flat CartResultDto in singleResult.',
+  })
   @ApiResponse({ status: 400, type: ApiErrorDto, description: 'Invalid request or quantity.' })
   @ApiResponse({ status: 401, type: ApiErrorDto, description: 'Customer authentication failure.' })
   @ApiResponse({ status: 403, type: ApiErrorDto, description: 'CSRF validation failure.' })
@@ -103,13 +112,23 @@ export class CartController {
     kind: 'single',
   })
   @ApiOperation({ summary: 'Replace one current Customer Cart line quantity' })
+  @ApiParam({
+    name: 'itemId',
+    format: 'uuid',
+    example: '11111111-1111-4111-8111-111111111111',
+    description: 'Cart line identifier owned by the authenticated Customer.',
+  })
   @ApiHeader({
     name: 'X-CSRF-Token',
     required: true,
     description: 'Current Customer session CSRF credential.',
   })
   @ApiBody({ type: UpdateCartItemRequestDto })
-  @ApiResponse({ status: 200, type: CartResultDto })
+  @ApiResponse({
+    status: 200,
+    type: CartResultDto,
+    description: 'Standard envelope with a flat CartResultDto in singleResult.',
+  })
   @ApiResponse({
     status: 400,
     type: ApiErrorDto,
@@ -139,6 +158,38 @@ export class CartController {
     );
   }
 
+  @Delete('items')
+  @HttpCode(200)
+  @ApiSuccess({
+    code: 'CART_CLEARED',
+    message: 'سبد خرید با موفقیت خالی شد.',
+    kind: 'single',
+  })
+  @ApiOperation({ summary: 'Remove all lines from the current Customer Cart' })
+  @ApiHeader({
+    name: 'X-CSRF-Token',
+    required: true,
+    description: 'Current Customer session CSRF credential.',
+  })
+  @ApiResponse({
+    status: 200,
+    type: CartResultDto,
+    description: 'Standard envelope with a flat CartResultDto in singleResult.',
+  })
+  @ApiResponse({
+    status: 401,
+    type: ApiErrorDto,
+    description: 'Customer authentication failure.',
+  })
+  @ApiResponse({ status: 403, type: ApiErrorDto, description: 'CSRF validation failure.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure.' })
+  // هویت مشتری را فقط از نشست تأییدشده می‌گیرد و پاک‌سازی را بدون پذیرش بدنه اجرا می‌کند.
+  clear(
+    @CurrentCustomerContext() authentication: CurrentCustomerAuthentication,
+  ): Promise<CartResultDto> {
+    return this.handle(() => this.cart.clear(authentication.customer.id));
+  }
+
   @Delete('items/:itemId')
   @ApiSuccess({
     code: 'CART_ITEM_REMOVED',
@@ -146,12 +197,22 @@ export class CartController {
     kind: 'single',
   })
   @ApiOperation({ summary: 'Remove one line from the current Customer Cart' })
+  @ApiParam({
+    name: 'itemId',
+    format: 'uuid',
+    example: '11111111-1111-4111-8111-111111111111',
+    description: 'Cart line identifier owned by the authenticated Customer.',
+  })
   @ApiHeader({
     name: 'X-CSRF-Token',
     required: true,
     description: 'Current Customer session CSRF credential.',
   })
-  @ApiResponse({ status: 200, type: CartResultDto })
+  @ApiResponse({
+    status: 200,
+    type: CartResultDto,
+    description: 'Standard envelope with a flat CartResultDto in singleResult.',
+  })
   @ApiResponse({
     status: 400,
     type: ApiErrorDto,

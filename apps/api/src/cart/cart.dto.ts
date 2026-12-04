@@ -68,22 +68,52 @@ export class CartItemResultDto {
   @ApiProperty({ type: 'integer', minimum: 1, maximum: MAX_CART_ITEM_QUANTITY })
   quantity!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   originalUnitPrice!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   payableUnitPrice!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   unitDiscount!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   originalLineTotal!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   payableLineTotal!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   lineDiscount!: number;
 
   @ApiProperty({ enum: CART_AVAILABILITY_STATUSES })
@@ -100,16 +130,35 @@ export class CartResultDto {
   @ApiProperty({ type: 'integer', minimum: 0, maximum: MAX_DATABASE_INTEGER })
   totalQuantity!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   originalItemsTotal!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   payableItemsTotal!: number;
 
-  @ApiProperty({ type: 'integer', minimum: 0, maximum: Number.MAX_SAFE_INTEGER })
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
+    maximum: Number.MAX_SAFE_INTEGER,
+    description: 'Monetary value expressed in the root Cart currency.',
+  })
   totalDiscount!: number;
 
-  @ApiProperty({ enum: ['IRR'], example: 'IRR' })
+  @ApiProperty({
+    enum: ['IRR'],
+    example: 'IRR',
+    description: 'Shared currency for every monetary property in this flat Cart result.',
+  })
   currency!: 'IRR';
 
   @ApiProperty()
