@@ -43,8 +43,6 @@ export const Product = ({ productId }: ProductProps) => {
     );
   }
 
-  console.log('product-data :', data);
-
   return (
     <article
       aria-labelledby="product-title"
