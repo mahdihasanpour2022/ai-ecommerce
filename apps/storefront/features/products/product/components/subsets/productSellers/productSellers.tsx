@@ -1,13 +1,9 @@
-import { normalizeHttpFailure } from '@/app/http/http-client';
 import { Seperator } from '@/components/shared';
 import { UiButton, UiImage, UiP, UiSpan } from '@/components/shared/ui';
-import { useAddCartItem } from '@/features/cart/hooks/use-add-cart-item';
 import { ProductPrice } from '@/features/components/shared';
-import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
-import { showGuestShopCartModal } from '@/features/products/product/components/modals/shopCart/guest-shop-cart-modal-controller';
+import { useProductCartControl } from '@/features/products/product/hooks/use-product-cart-control';
 import storeIcon from '@/public/assets/product/seller/store-icon.webp';
-import { useRef } from 'react';
-import { toast } from 'sonner';
+import trashIcon from '@/public/assets/product/trash.webp';
 import { ProductByID, Variants } from '../../../interfaces/productById';
 import { ProductBestPrice } from './subsets/productBestPrice';
 import { ProductBetterPriceSuggest } from './subsets/productBetterPriceSuggest';
@@ -19,42 +15,7 @@ interface ProductSellersProps {
 }
 
 export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSellersProps) => {
-  const { status: authStatus } = useCustomerAuth();
-  const addCartItem = useAddCartItem();
-  const submissionPendingRef = useRef(false);
-  const selectedVariantIsValid =
-    Boolean(selectedVariant?.id.trim()) &&
-    currentProduct.variants.some((variant) => variant.id === selectedVariant?.id);
-  const actionDisabled =
-    authStatus === 'loading' ||
-    authStatus === 'unavailable' ||
-    !selectedVariantIsValid ||
-    selectedVariant?.isAvailable !== true ||
-    addCartItem.isPending;
-
-  // مهمان را به ورود هدایت می‌کند و واریانت معتبر را فقط یک‌بار به سبد مشتری می‌افزاید.
-  const addToCart = async () => {
-    if (actionDisabled || submissionPendingRef.current || !selectedVariant) return;
-
-    if (authStatus === 'anonymous') {
-      showGuestShopCartModal();
-      return;
-    }
-    if (authStatus !== 'authenticated') return;
-
-    submissionPendingRef.current = true;
-    try {
-      const response = await addCartItem.mutateAsync({
-        variantId: selectedVariant.id,
-        quantity: 1,
-      });
-      toast.success(response.message);
-    } catch (error) {
-      toast.error(normalizeHttpFailure(error).message);
-    } finally {
-      submissionPendingRef.current = false;
-    }
-  };
+  const cartControl = useProductCartControl({ currentProduct, selectedVariant });
 
   return (
     <aside
@@ -67,7 +28,7 @@ export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSelle
       <div className="flex items-end justify-start gap-2">
         <UiImage className="h-7! w-7! opacity-50" src={storeIcon} alt="" width={28} height={28} />
         <UiSpan className="" variant="style_6">
-          نام فروشگاه
+          فروشگاه ال ایکس
         </UiSpan>
       </div>
       <Seperator className="my-1!" />
@@ -79,16 +40,64 @@ export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSelle
           {`تنها ${currentProduct.quantity} عدد در انبار باقی مانده`}
         </UiSpan>
       )}
-      <UiButton
-        type="button"
-        className="w-full!"
-        variant="style_5"
-        disabled={actionDisabled}
-        loading={addCartItem.isPending}
-        onClick={addToCart}
-      >
-        {addCartItem.isPending ? 'در حال افزودن…' : 'افزودن به سبد خرید'}
-      </UiButton>
+      {cartControl.quantity > 0 ? (
+        <div
+          dir="ltr"
+          role="group"
+          aria-label="کنترل تعداد محصول در سبد خرید"
+          aria-busy={cartControl.isPending || undefined}
+          className="border-foreground/30 flex min-h-11 w-fit items-center justify-between gap-4 overflow-hidden rounded-xl border px-3"
+        >
+          <UiButton
+            variant="style_11"
+            size="none"
+            className="text-nice-red h-fit! rounded-none text-xl font-bold disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={cartControl.isPending}
+            aria-label={cartControl.quantity === 1 ? 'حذف محصول از سبد خرید' : 'کاهش تعداد محصول'}
+            onClick={cartControl.decrementOrRemove}
+          >
+            {cartControl.quantity === 1 ? (
+              <UiImage
+                src={trashIcon}
+                alt=""
+                width={20}
+                height={20}
+                variant="style_2"
+                className="border-foreground size-4 object-contain"
+              />
+            ) : (
+              <UiSpan aria-hidden="true" variant="style_10" className="text-foreground/50! pt-0!">
+                −
+              </UiSpan>
+            )}
+          </UiButton>
+          <UiSpan aria-live="polite" variant="style_5" className="text-foreground/50! font-bold">
+            {cartControl.quantity}
+          </UiSpan>
+          <UiButton
+            variant="style_11"
+            size="none"
+            className="text-nice-red h-fit! rounded-none text-xl font-bold disabled:cursor-not-allowed disabled:opacity-50"
+            disabled={cartControl.isPending || cartControl.isAtStockLimit}
+            aria-label="افزایش تعداد محصول"
+            onClick={cartControl.increment}
+          >
+            <UiSpan aria-hidden="true" variant="style_10" className="text-foreground/50! pt-0!">
+              +
+            </UiSpan>
+          </UiButton>
+        </div>
+      ) : (
+        <UiButton
+          type="button"
+          className="w-full!"
+          variant="style_5"
+          disabled={cartControl.actionDisabled}
+          onClick={cartControl.add}
+        >
+          افزودن به سبد خرید
+        </UiButton>
+      )}
 
       <ProductGuarantee />
       <Seperator className="my-1!" />

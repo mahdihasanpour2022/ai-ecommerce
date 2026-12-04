@@ -39,13 +39,13 @@ const cartResponse = {
 
 // مسیر مهمان باید فقط Modal ورود را باز کند و مقصد بازگشت را در مرز داخلی امن نگه دارد.
 void test('guest Product add opens only the Cart login modal with a safe return destination', () => {
-  const sellerSource = readStorefrontSource(
-    'features/products/product/components/subsets/productSellers/productSellers.tsx',
+  const controlSource = readStorefrontSource(
+    'features/products/product/hooks/use-product-cart-control.ts',
   );
   const modalSource = readStorefrontSource(
     'features/products/product/components/modals/shopCart/guest-shop-cart-modal.tsx',
   );
-  const anonymousBranch = sellerSource.match(
+  const anonymousBranch = controlSource.match(
     /if \(authStatus === 'anonymous'\) \{([\s\S]*?)\n\s*\}/u,
   )?.[1];
 
@@ -66,21 +66,35 @@ void test('guest Product add opens only the Cart login modal with a safe return 
 
 // افزودن احراز هویت‌شده باید Variant انتخابی را یک‌بار ارسال و نتیجه استاندارد را نمایش دهد.
 void test('authenticated Product add uses the selected Variant and guards pending submissions', () => {
-  const source = readStorefrontSource(
+  const sellerSource = readStorefrontSource(
     'features/products/product/components/subsets/productSellers/productSellers.tsx',
   );
-
-  assert.match(source, /currentProduct\.variants\.some\([\s\S]*variant\.id === selectedVariant\?\.id/u);
-  assert.match(source, /selectedVariant\?\.isAvailable !== true/u);
-  assert.match(source, /addCartItem\.isPending/u);
-  assert.match(source, /submissionPendingRef\.current/u);
-  assert.match(
-    source,
-    /mutateAsync\(\{ variantId: selectedVariant\.id, quantity: 1 \}\)/u,
+  const controlSource = readStorefrontSource(
+    'features/products/product/hooks/use-product-cart-control.ts',
   );
-  assert.match(source, /toast\.success\(response\.message\)/u);
-  assert.match(source, /toast\.error\(normalizeHttpFailure\(error\)\.message\)/u);
-  assert.match(source, /finally \{\s*submissionPendingRef\.current = false;/u);
+
+  assert.match(
+    controlSource,
+    /currentProduct\.variants\.some\([\s\S]*variant\.id === selectedVariant\?\.id/u,
+  );
+  assert.match(controlSource, /selectedVariant\?\.isAvailable !== true/u);
+  assert.match(controlSource, /submissionPendingRef\.current/u);
+  assert.match(
+    controlSource,
+    /addCartItem\.mutateAsync\(\{ variantId: selectedVariant\.id, quantity: 1 \}\)/u,
+  );
+  assert.match(
+    controlSource,
+    /setOptimisticState\(\{ quantity: nextQuantity, variantId: selectedVariant\.id \}\)/u,
+  );
+  assert.match(controlSource, /catch \(error\)[\s\S]*setOptimisticState\(null\)/u);
+  assert.match(controlSource, /quantity >= currentProduct\.quantity/u);
+  assert.match(controlSource, /runOptimisticMutation\(1,[\s\S]*addCartItem\.mutateAsync/u);
+  assert.match(controlSource, /runOptimisticMutation\(quantity \+ 1,[\s\S]*updateCartItem\.mutateAsync/u);
+  assert.match(controlSource, /runOptimisticMutation\(quantity - 1,[\s\S]*updateCartItem\.mutateAsync/u);
+  assert.match(controlSource, /quantity === 1[\s\S]*removeCartItem\.mutateAsync\(\)/u);
+  assert.match(sellerSource, /cartControl\.quantity === 1[\s\S]*trashIcon/u);
+  assert.match(sellerSource, /disabled=\{cartControl\.isPending \|\| cartControl\.isAtStockLimit\}/u);
 });
 
 // پاسخ هر mutation باید هر دو نمای cache را بدون آغاز fetch تازه همگام کند.
@@ -130,7 +144,7 @@ void test('Header indicator is authenticated-only, quantity-aware, navigable and
   assert.match(source, /\{totalQuantity > 0 \?/u);
   assert.match(source, /aria-hidden="true"/u);
   assert.match(source, /sm:size-12/u);
-  assert.match(source, /absolute top-0 right-0/u);
+  assert.match(source, /absolute -top-1 -left-2/u);
 });
 
 // خروج، فقدان نشست و تغییر هویت باید شاخه کامل Cart را حذف کنند تا badge نیز صفر شود.

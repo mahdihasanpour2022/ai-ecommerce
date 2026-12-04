@@ -3,7 +3,7 @@ import { HttpException } from '@nestjs/common';
 const CART_ERROR = {
   CART_INSUFFICIENT_INVENTORY: {
     statusCode: 409,
-    message: 'موجودی این تنوع محصول برای تعداد درخواستی کافی نیست.',
+    message: 'موجودی این محصول برای تعداد درخواستی کافی نیست.',
   },
   CART_ITEM_NOT_FOUND: {
     statusCode: 404,

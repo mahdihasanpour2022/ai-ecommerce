@@ -5,8 +5,8 @@
 This specification records the implemented contract for the authenticated Customer Cart. The
 database schema and migration, all six Backend endpoints, Swagger/OpenAPI descriptions, and the
 Storefront Cart query/mutation integration now exist. The Storefront also exposes the authenticated
-Header indicator, Product add action, and guest login handoff; the owner-directed `/checkout/cart`
-page UI remains unimplemented and outside this slice.
+Header indicator, optimistic Product add/quantity controls, and guest login handoff; the
+owner-directed `/checkout/cart` page UI remains unimplemented and outside this slice.
 
 A Cart belongs only to the Customer identified by the authenticated session. The Backend never
 accepts `customerId`, prices, discounts, totals, or currency calculations from the Client. Guest
@@ -136,5 +136,5 @@ public Product image contract and show that every monetary field shares the root
 This slice does not implement Checkout, inventory reservation or decrement, stock release,
 shipping, tax, discount codes, Order creation, Payment, guest Cart persistence, guest-to-Customer
 Cart merging, or automatic addition after login. It also does not implement the `/checkout/cart`
-UI, item controls, totals presentation, empty-state visuals, checkout actions, a mini-Cart/drawer,
+UI, its item controls, totals presentation, empty-state visuals, checkout actions, a mini-Cart/drawer,
 saved-for-later behavior, or Cart persistence in Zustand, Local Storage, or Session Storage.
