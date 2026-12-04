@@ -1,6 +1,7 @@
 'use client';
 
 import { UiInputTextField } from '@/components/shared/ui';
+import { AppRoutes } from '@/constants/appRoues';
 import { useInfiniteProducts } from '@/hooks/shared/use-infinite-products';
 import { Product } from '@/interfaces/product';
 import productIcon from '@/public/assets/product/product-icon.png';
@@ -132,7 +133,7 @@ const SearchProduct = () => {
           <div className="scrollbar-white h-24 overflow-y-auto">
             {searchedReslt.map((product) => (
               <Link
-                href={`/products?name=${encodeURIComponent(product.name)}`}
+                href={AppRoutes.productsByName(product.name)}
                 className="ml-4 flex list-none items-center justify-start gap-2 border-b border-white/50 py-2"
                 key={product.id}
               >

@@ -1,6 +1,7 @@
 'use client';
 
 import { UiSpan } from '@/components/shared/ui';
+import { AppRoutes } from '@/constants/appRoues';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -12,8 +13,8 @@ interface Route {
 }
 
 const routes: Route[] = [
-  { en_name: 'home', fa_name: 'صفحه اصلی', href: '/' },
-  { en_name: 'products', fa_name: 'محصولات', href: '/products' },
+  { en_name: 'home', fa_name: 'صفحه اصلی', href: AppRoutes.home },
+  { en_name: 'products', fa_name: 'محصولات', href: AppRoutes.products },
 ];
 export const NavBar = () => {
   const pathname = usePathname();

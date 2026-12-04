@@ -79,5 +79,5 @@ export function otpVerificationDestination(
   if (nextStep === 'AUTHENTICATED') return returnTo;
   return returnTo === AppRoutes.home
     ? AppRoutes.registerAuth
-    : `${AppRoutes.registerAuth}?returnTo=${encodeURIComponent(returnTo)}`;
+    : AppRoutes.registerAuthWithReturnTo(returnTo);
 }

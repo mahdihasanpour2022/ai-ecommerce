@@ -1,5 +1,7 @@
+import { AppRoutes } from './appRoues';
+
 export interface ProductCollectionConfig {
-  readonly href: `/products?tags=${string}`;
+  readonly href: string;
   readonly title: string;
   readonly description: string;
   readonly tags: string[];
@@ -7,25 +9,25 @@ export interface ProductCollectionConfig {
 
 export const PRODUCT_COLLECTIONS = {
   discounted: {
-    href: '/products?tags=discounted',
+    href: AppRoutes.productsByTags('discounted'),
     title: 'محصولات پر تخفیف',
     description: 'محصولاتی با بیشترین تخفیف را یک‌جا ببینید و انتخاب کنید.',
     tags: ['discounted'],
   },
   cap: {
-    href: '/products?tags=cap',
+    href: AppRoutes.productsByTags('cap'),
     title: 'کلاه',
     description: 'انواع کلاه های زمستانی با قیمت مناسب.',
     tags: ['cap'],
   },
   ourSuggest: {
-    href: '/products?tags=our_suggest',
+    href: AppRoutes.productsByTags('our_suggest'),
     title: 'پیشنهاد ما',
     description: 'پیشنهاد ما برای خرید مناسب.',
     tags: ['our_suggest'],
   },
   amazing: {
-    href: '/products?tags=amazing',
+    href: AppRoutes.productsByTags('amazing'),
     title: 'شگفت انگیز',
     description: 'خریدی شگفت انگیز و مناسب.',
     tags: ['amazing'],

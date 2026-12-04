@@ -1,6 +1,7 @@
 'use client';
 
 import { UiImage, UiSpan } from '@/components/shared/ui';
+import { AppRoutes } from '@/constants/appRoues';
 import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
 import { useGetCartIndicator } from '@/features/products/product/components/subsets/cart/hooks/use-get-cart-indicator';
 import Cart from '@/public/assets/header/cart.webp';
@@ -14,7 +15,7 @@ const ShoppingCart = () => {
 
   return (
     <Link
-      href="/checkout/cart"
+      href={AppRoutes.checkoutCart}
       aria-label={`سبد خرید، ${totalQuantity} کالا`}
       className="focus-visible:outline-brand hover:bg-foreground/10 relative inline-flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 sm:size-12"
     >

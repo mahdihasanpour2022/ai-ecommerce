@@ -1,5 +1,6 @@
 import { Skeleton } from '@/components/shared';
 import { UiCarousel, UiLink, UiP } from '@/components/shared/ui';
+import { AppRoutes } from '@/constants/appRoues';
 import { CollectionProductCard } from '@/features/components/shared';
 import { Category } from '@/features/products/product/interfaces/productById';
 import { useGetProducts } from '@/hooks/shared/use-get-products';
@@ -30,7 +31,7 @@ export const RelatedProducts = ({ category }: Props) => {
                   {category.name}
                 </UiP>
               </div>
-              <UiLink href={`/products?categories=${category.id}`}>مشاهده بیشتر</UiLink>
+              <UiLink href={AppRoutes.productsByCategory(category.id)}>مشاهده بیشتر</UiLink>
             </div>
             <UiCarousel
               className="h-full w-full"

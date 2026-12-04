@@ -48,7 +48,7 @@ export default function VerifyAuthPage() {
   const authDestination =
     returnTo === AppRoutes.home
       ? AppRoutes.auth
-      : `${AppRoutes.auth}?returnTo=${encodeURIComponent(returnTo)}`;
+      : AppRoutes.authWithReturnTo(returnTo);
 
   // نمایش زمان را تا وقتی مرحله معتبر OTP برقرار است از ساعت جاری به‌روز نگه می‌دارد.
   useEffect(() => {

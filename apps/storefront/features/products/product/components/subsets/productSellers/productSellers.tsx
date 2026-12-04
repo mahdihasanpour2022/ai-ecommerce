@@ -1,14 +1,14 @@
 import { Seperator } from '@/components/shared';
-import { UiButton, UiImage, UiP, UiSpan } from '@/components/shared/ui';
+import { UiImage, UiP, UiSpan } from '@/components/shared/ui';
 import { ProductPrice } from '@/features/components/shared';
-import { useProductCartControl } from '@/features/products/product/hooks/use-product-cart-control';
+
 import fire from '@/public/assets/product/fire-quantity.webp';
 import storeIcon from '@/public/assets/product/seller/store-icon.webp';
-import trashIcon from '@/public/assets/product/trash.webp';
 import { ProductByID, Variants } from '../../../interfaces/productById';
 import { ProductBestPrice } from './subsets/productBestPrice';
 import { ProductBetterPriceSuggest } from './subsets/productBetterPriceSuggest';
 import { ProductGuarantee } from './subsets/productGuarantee';
+import { QuantitySelector } from './subsets/quantitySelector';
 
 interface ProductSellersProps {
   readonly currentProduct: ProductByID;
@@ -16,8 +16,6 @@ interface ProductSellersProps {
 }
 
 export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSellersProps) => {
-  const cartControl = useProductCartControl({ currentProduct, selectedVariant });
-
   return (
     <aside
       aria-label="اطلاعات فروشنده"
@@ -50,64 +48,7 @@ export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSelle
           </UiSpan>
         </div>
       )}
-      {cartControl.quantity > 0 ? (
-        <div
-          dir="ltr"
-          role="group"
-          aria-label="کنترل تعداد محصول در سبد خرید"
-          aria-busy={cartControl.isPending || undefined}
-          className="border-foreground/30 flex min-h-11 w-fit items-center justify-between gap-4 overflow-hidden rounded-xl border px-3"
-        >
-          <UiButton
-            variant="style_11"
-            size="none"
-            className="text-nice-red h-fit! rounded-none text-xl font-bold disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={cartControl.isPending}
-            aria-label={cartControl.quantity === 1 ? 'حذف محصول از سبد خرید' : 'کاهش تعداد محصول'}
-            onClick={cartControl.decrementOrRemove}
-          >
-            {cartControl.quantity === 1 ? (
-              <UiImage
-                src={trashIcon}
-                alt=""
-                width={20}
-                height={20}
-                variant="style_2"
-                className="border-foreground size-4 object-contain"
-              />
-            ) : (
-              <UiSpan aria-hidden="true" variant="style_10" className="text-foreground/50! pt-0!">
-                −
-              </UiSpan>
-            )}
-          </UiButton>
-          <UiSpan aria-live="polite" variant="style_5" className="text-foreground/50! font-bold">
-            {cartControl.quantity}
-          </UiSpan>
-          <UiButton
-            variant="style_11"
-            size="none"
-            className="text-nice-red h-fit! rounded-none text-xl font-bold disabled:cursor-not-allowed disabled:opacity-50"
-            disabled={cartControl.isPending || cartControl.isAtStockLimit}
-            aria-label="افزایش تعداد محصول"
-            onClick={cartControl.increment}
-          >
-            <UiSpan aria-hidden="true" variant="style_10" className="text-foreground/50! pt-0!">
-              +
-            </UiSpan>
-          </UiButton>
-        </div>
-      ) : (
-        <UiButton
-          type="button"
-          className="w-full!"
-          variant="style_5"
-          disabled={cartControl.actionDisabled}
-          onClick={cartControl.add}
-        >
-          افزودن به سبد خرید
-        </UiButton>
-      )}
+      <QuantitySelector currentProduct={currentProduct} selectedVariant={selectedVariant} />
 
       <ProductGuarantee />
       <Seperator className="my-1!" />

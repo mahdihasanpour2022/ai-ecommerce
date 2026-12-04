@@ -1,8 +1,9 @@
+import { AppRoutes } from '@/constants/appRoues';
 import { getProductCollectionByTags } from '@/constants/productCollections';
 import { ProductsCollection } from '@/features/products/collections/components/collections';
 import type { Metadata } from 'next';
 
-type ProductsPageProps = PageProps<'/products'>;
+type ProductsPageProps = PageProps<typeof AppRoutes.products>;
 
 const normalizedName = (value: string | string[] | undefined): string | undefined => {
   if (typeof value !== 'string') return undefined;

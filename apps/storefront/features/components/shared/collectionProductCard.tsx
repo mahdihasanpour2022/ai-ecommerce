@@ -1,8 +1,8 @@
 'use client';
 
 import { UiButton, UiImage, UiP, UiSpan } from '@/components/shared/ui';
+import { AppRoutes } from '@/constants/appRoues';
 import { ProductPrice } from '@/features/components/shared/productPrice';
-import { getProductHref } from '@/features/products/product/product-route';
 import { Product } from '@/interfaces/product';
 import clsx from 'clsx';
 import { useRouter } from 'nextjs-toploader/app';
@@ -19,7 +19,7 @@ export const CollectionProductCard = ({ product, className }: Props) => {
   const { name, description, image, alt } = product;
 
   const navigateToSingleProduct = () => {
-    router.push(getProductHref(product.id, product.name), { scroll: true });
+    router.push(AppRoutes.product(product.id, product.name), { scroll: true });
   };
 
   return (

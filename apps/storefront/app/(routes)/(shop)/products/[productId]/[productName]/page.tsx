@@ -1,5 +1,5 @@
+import { AppRoutes } from '@/constants/appRoues';
 import { Product } from '@/features/products/product/components/product';
-import { getProductHref } from '@/features/products/product/product-route';
 import {
   PRODUCT_STALE_TIME_MS,
   productKeys,
@@ -10,7 +10,7 @@ import { dehydrate, HydrationBoundary, noop } from '@tanstack/react-query';
 import type { Metadata } from 'next';
 import { permanentRedirect } from 'next/navigation';
 
-type ProductPageProps = PageProps<'/products/[productId]/[productName]'>;
+type ProductPageProps = PageProps<typeof AppRoutes.productPattern>;
 
 const getProduct = async (productId: string) => {
   try {
@@ -44,10 +44,11 @@ const ProductPage = async ({ params }: ProductPageProps) => {
 
   const product = response?.singleResult;
   if (product) {
-    const currentHref = `/products/${productId}/${productName}`;
-    const productHref = getProductHref(productId, product.name);
+    const productHref = AppRoutes.product(productId, product.name);
 
-    if (currentHref !== productHref) permanentRedirect(productHref);
+    if (!AppRoutes.isCanonicalProductName(productName, product.name)) {
+      permanentRedirect(productHref);
+    }
   }
 
   return (

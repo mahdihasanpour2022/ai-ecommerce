@@ -1,4 +1,5 @@
 import { UiButton, UiImage, UiSpan } from '@/components/shared/ui';
+import { AppRoutes } from '@/constants/appRoues';
 
 import { Skeleton } from '@/components/shared';
 import { useGetCategories } from '@/features/home/hooks/use-get-categories';
@@ -15,7 +16,7 @@ export const Categories = () => {
 
   const handler = (categoryId: string) => {
     const nextSearchParams = new URLSearchParams({ categories: categoryId });
-    router.replace(`/products?${nextSearchParams.toString()}`, { scroll: false });
+    router.replace(AppRoutes.productsWithSearchParams(nextSearchParams), { scroll: false });
   };
 
   return (

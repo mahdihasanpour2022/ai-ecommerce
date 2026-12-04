@@ -35,7 +35,7 @@ export default function AuthPage() {
   const verifyDestination =
     returnTo === AppRoutes.home
       ? AppRoutes.verifyAuth
-      : `${AppRoutes.verifyAuth}?returnTo=${encodeURIComponent(returnTo)}`;
+      : AppRoutes.verifyAuthWithReturnTo(returnTo);
 
   // قفل حافظه‌ای مانع ارسال هم‌زمان درخواست از کلیک یا Enter تکراری می‌شود.
   const submitMobile = async ({ mobile }: MobileEntryFormValues) => {

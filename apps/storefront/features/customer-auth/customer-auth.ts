@@ -32,7 +32,7 @@ export type OtpVerificationResult =
 
 export interface CustomerRegistrationResult {
   readonly nextStep: 'AUTHENTICATED';
-  readonly redirectTo: '/';
+  readonly redirectTo: typeof AppRoutes.home;
   readonly customer: CustomerSnapshot;
 }
 
@@ -68,5 +68,5 @@ export function customerAuthDestination(value: string | null | undefined): strin
   const returnTo = safeReturnDestination(value);
   return returnTo === AppRoutes.home
     ? AppRoutes.auth
-    : `${AppRoutes.auth}?returnTo=${encodeURIComponent(returnTo)}`;
+    : AppRoutes.authWithReturnTo(returnTo);
 }

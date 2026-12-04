@@ -21,11 +21,12 @@ export function AuthFlowGuard({ children }: Readonly<{ children: ReactNode }>) {
   const flowQuery = useCustomerAuthFlow();
   const flow = flowQuery.data?.singleResult;
   const returnTo = safeReturnDestination(searchParams.get('returnTo'));
-  const destinationPath =
-    flow?.stage === 'AUTHENTICATED' ? returnTo : flow ? STAGE_ROUTES[flow.stage] : null;
+  const authDestinationPath =
+    flow && flow.stage !== 'AUTHENTICATED' ? STAGE_ROUTES[flow.stage] : null;
+  const destinationPath = flow?.stage === 'AUTHENTICATED' ? returnTo : authDestinationPath;
   const destination =
-    destinationPath !== null && flow?.stage !== 'AUTHENTICATED' && returnTo !== AppRoutes.home
-      ? `${destinationPath}?returnTo=${encodeURIComponent(returnTo)}`
+    authDestinationPath !== null && returnTo !== AppRoutes.home
+      ? AppRoutes.authFlowWithReturnTo(authDestinationPath, returnTo)
       : destinationPath;
 
   // مرحله معتبر Backend را به تنها مسیر مجاز آن canonicalize می‌کند.
