@@ -2,9 +2,11 @@
 
 ## Scope and implementation status
 
-This specification records the approved contract for the authenticated Customer Cart before schema
-or endpoint implementation begins. It is the durable boundary for the Cart persistence and HTTP
-work described below; it does not claim that those tables or endpoints already exist.
+This specification records the implemented contract for the authenticated Customer Cart. The
+database schema and migration, all six Backend endpoints, Swagger/OpenAPI descriptions, and the
+Storefront Cart query/mutation integration now exist. The Storefront also exposes the authenticated
+Header indicator, Product add action, and guest login handoff; the owner-directed `/checkout/cart`
+page UI remains unimplemented and outside this slice.
 
 A Cart belongs only to the Customer identified by the authenticated session. The Backend never
 accepts `customerId`, prices, discounts, totals, or currency calculations from the Client. Guest

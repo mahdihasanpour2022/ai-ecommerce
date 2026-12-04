@@ -44,7 +44,10 @@ export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSelle
 
     submissionPendingRef.current = true;
     try {
-      const response = await addCartItem.mutateAsync({ variantId: selectedVariant.id, quantity: 1 });
+      const response = await addCartItem.mutateAsync({
+        variantId: selectedVariant.id,
+        quantity: 1,
+      });
       toast.success(response.message);
     } catch (error) {
       toast.error(normalizeHttpFailure(error).message);
@@ -71,7 +74,11 @@ export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSelle
       <ProductPrice product={currentProduct} className={{ wrapper: 'mt-0!' }} />
       <ProductBestPrice />
       <Seperator className="my-1!" />
-
+      {currentProduct.quantity <= 3 && (
+        <UiSpan variant="style_9" className="text-nice-red pt-4">
+          {`تنها ${currentProduct.quantity} عدد در انبار باقی مانده`}
+        </UiSpan>
+      )}
       <UiButton
         type="button"
         className="w-full!"
