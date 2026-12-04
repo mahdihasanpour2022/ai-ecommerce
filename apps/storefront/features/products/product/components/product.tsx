@@ -20,8 +20,12 @@ interface ProductProps {
 export const Product = ({ productId }: ProductProps) => {
   const { data, isPending } = useGetProductById({ productId });
   const currentProduct = data?.singleResult;
+  const [selectedVariantSelection, setSelectedVariant] = useState(currentProduct?.variants[0]);
 
-const [selectedVariant,setSelectedVariant] = useState(currentProduct?.variants[0]);
+  // انتخاب دستی را فقط برای محصول جاری می‌پذیرد و در نبود آن نخستین واریانت را برمی‌گزیند.
+  const selectedVariant =
+    currentProduct?.variants.find((variant) => variant.id === selectedVariantSelection?.id) ??
+    currentProduct?.variants[0];
 
   if (isPending) {
     return (
@@ -75,7 +79,7 @@ const [selectedVariant,setSelectedVariant] = useState(currentProduct?.variants[0
           }}
         />
       </div>
-      <ProductSellers currentProduct={currentProduct} />
+      <ProductSellers currentProduct={currentProduct} selectedVariant={selectedVariant} />
     </article>
   );
 };

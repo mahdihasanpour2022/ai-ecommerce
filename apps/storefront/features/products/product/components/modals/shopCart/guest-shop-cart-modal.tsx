@@ -61,8 +61,8 @@ export function GuestShopCartModal() {
 
   return (
     <ModalWrapper
-      aria-labelledby="guest-Shop-cart-title"
-      aria-describedby="guest-Shop-cart-description"
+      aria-labelledby="guest-shop-cart-title"
+      aria-describedby="guest-shop-cart-description"
       animation="zoom"
       wrapperClassName="p-4 sm:p-6"
       contentContainerClassName="border-border bg-surface! text-foreground w-full max-w-md rounded-2xl border p-6 shadow-lg sm:p-8"
@@ -70,7 +70,7 @@ export function GuestShopCartModal() {
     >
       <div ref={contentRef} dir="rtl">
         <div className="flex items-start justify-between gap-4">
-          <UiHeading id="guest-Shop-cart-title" type="h2">
+          <UiHeading id="guest-shop-cart-title" type="h2">
             ورود به حساب کاربری
           </UiHeading>
           <UiButton
@@ -85,8 +85,8 @@ export function GuestShopCartModal() {
           </UiButton>
         </div>
         <Seperator />
-        <UiP id="guest-Shop-cart-description" className="text-muted mt-4 leading-7">
-          برای افزودن این محصول به سبد خرید ابتدا باید وارد سایت شوید.
+        <UiP id="guest-shop-cart-description" className="text-muted mt-4 leading-7">
+          برای افزودن به سبد خریدتان ابتدا باید وارد سایت شوید.
         </UiP>
         <UiButton
           ref={loginButtonRef}
