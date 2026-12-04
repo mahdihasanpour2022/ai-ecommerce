@@ -71,6 +71,14 @@ export class CartItemResultDto {
   @ApiProperty({
     type: 'integer',
     minimum: 0,
+    maximum: MAX_CART_ITEM_QUANTITY,
+    description: 'Maximum quantity currently selectable for this Cart item.',
+  })
+  maxQuantity!: number;
+
+  @ApiProperty({
+    type: 'integer',
+    minimum: 0,
     maximum: Number.MAX_SAFE_INTEGER,
     description: 'Monetary value expressed in the root Cart currency.',
   })

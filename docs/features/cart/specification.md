@@ -74,6 +74,7 @@ interface CartItemResult {
   readonly size: string | null;
   readonly specifications: Readonly<Record<string, unknown>>;
   readonly quantity: number;
+  readonly maxQuantity: number;
   readonly originalUnitPrice: number;
   readonly payableUnitPrice: number;
   readonly unitDiscount: number;
@@ -110,6 +111,7 @@ payableItemsTotal = sum(payableLineTotal)
 totalDiscount = originalItemsTotal - payableItemsTotal
 distinctItemsCount = items.length
 totalQuantity = sum(quantity)
+maxQuantity = active Product/Variant ? min(current on-hand inventory, 99) : 0
 ```
 
 `AVAILABLE` means the Product and Variant remain purchasable and current inventory satisfies the
@@ -117,6 +119,8 @@ line quantity. `OUT_OF_STOCK` means current inventory cannot satisfy that quanti
 means the Product is no longer publicly eligible or the Variant is inactive. Existing stale lines
 remain visible with their status; any unavailable line makes `isCheckoutEligible` false. This flag
 is Backend-derived Cart information and is not authorization for a future Checkout operation.
+`maxQuantity` is a current display/control ceiling only; the Backend revalidates inventory and the
+Cart quantity limit for every mutation.
 
 The Product detail quantity control uses the selected Variant's public `quantity` for its optimistic
 upper bound and disables increment when the Cart line reaches that exact value. Mutation-time

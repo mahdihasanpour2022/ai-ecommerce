@@ -15,6 +15,7 @@ export interface CartItemResult {
   readonly size: string | null;
   readonly specifications: Readonly<Record<string, unknown>>;
   readonly quantity: number;
+  readonly maxQuantity: number;
   readonly originalUnitPrice: number;
   readonly payableUnitPrice: number;
   readonly unitDiscount: number;

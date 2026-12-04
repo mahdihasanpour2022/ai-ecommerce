@@ -1,6 +1,8 @@
 import { Seperator } from '@/components/shared';
 import { UiImage, UiP, UiSpan } from '@/components/shared/ui';
 import { ProductPrice } from '@/features/components/shared';
+import { useProductCartControl } from '@/features/products/product/hooks/use-product-cart-control';
+import { QuantitySelector } from '@/features/shared/components/quantitySelector';
 
 import fire from '@/public/assets/product/fire-quantity.webp';
 import storeIcon from '@/public/assets/product/seller/store-icon.webp';
@@ -8,7 +10,6 @@ import { ProductByID, Variants } from '../../../interfaces/productById';
 import { ProductBestPrice } from './subsets/productBestPrice';
 import { ProductBetterPriceSuggest } from './subsets/productBetterPriceSuggest';
 import { ProductGuarantee } from './subsets/productGuarantee';
-import { QuantitySelector } from './subsets/quantitySelector';
 
 interface ProductSellersProps {
   readonly currentProduct: ProductByID;
@@ -16,6 +17,8 @@ interface ProductSellersProps {
 }
 
 export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSellersProps) => {
+  const cartControl = useProductCartControl({ currentProduct, selectedVariant });
+
   return (
     <aside
       aria-label="اطلاعات فروشنده"
@@ -48,7 +51,15 @@ export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSelle
           </UiSpan>
         </div>
       )}
-      <QuantitySelector currentProduct={currentProduct} selectedVariant={selectedVariant} />
+      <QuantitySelector
+        actionDisabled={cartControl.actionDisabled}
+        isAtStockLimit={cartControl.isAtStockLimit}
+        isPending={cartControl.isPending}
+        quantity={cartControl.quantity}
+        onAdd={cartControl.add}
+        onDecrementOrRemove={cartControl.decrementOrRemove}
+        onIncrement={cartControl.increment}
+      />
 
       <ProductGuarantee />
       <Seperator className="my-1!" />

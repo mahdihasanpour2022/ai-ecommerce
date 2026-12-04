@@ -1,10 +1,14 @@
 import { UiHeading, UiImage, UiSpan } from '@/components/shared/ui';
+import { useCartItemQuantityControl } from '@/features/checkout/cart/hooks/use-cart-item-quantity-control';
 import { ProductPrice } from '@/features/components/shared';
+import { QuantitySelector } from '@/features/shared/components/quantitySelector';
 import { CartAvailabilityStatus, CartItemResult } from '@/features/shared/interfaces/cart';
 import { numberFormatter } from '@/utils/numberFormatter';
+import clsx from 'clsx';
 
 export const CartItem = ({ item }: { readonly item: CartItemResult }) => {
   const isAvailable = item.availabilityStatus === 'AVAILABLE';
+  const quantityControl = useCartItemQuantityControl(item);
 
   const availabilityLabels: Readonly<Record<CartAvailabilityStatus, string>> = {
     AVAILABLE: 'موجود و آماده ارسال',
@@ -30,7 +34,7 @@ export const CartItem = ({ item }: { readonly item: CartItemResult }) => {
           )}
         </div>
       </div>
-      <div className="flex w-full flex-col flex-wrap items-start justify-between gap-3">
+      <div className="flex w-full flex-wrap items-stretch justify-between gap-1">
         <div className="min-w-0 flex-1">
           <UiHeading type="h2" className="pb-1 text-base whitespace-normal sm:text-lg">
             {item.name}
@@ -66,24 +70,31 @@ export const CartItem = ({ item }: { readonly item: CartItemResult }) => {
             <UiSpan variant="style_9" className="text-foreground/60">
               تعداد در سفارش شما:
             </UiSpan>
-            <UiSpan variant="style_9" className="text-foreground/60">
+            <UiSpan variant="style_9" className="bg-foreground/50 rounded-sm px-2 text-white">
               {numberFormatter.format(item.quantity)}
             </UiSpan>
           </div>
         </div>
-        <div className="flex w-full items-end justify-between">
-          <UiSpan
-            variant="style_12"
-            className={isAvailable ? 'text-nice-green text-sm' : 'text-danger! text-sm'}
-          >
-            {availabilityLabels[item.availabilityStatus]}
-          </UiSpan>
-          <ProductPrice
-            final_price={item.payableUnitPrice}
-            original_price={item.originalUnitPrice}
-            discount={item.unitDiscount}
-            currency={item.currency}
-          />
+        <div className="flex w-fit flex-col items-start justify-between pt-4">
+          <QuantitySelector {...quantityControl} containerClassName="mr-auto rounded-full!" />
+          <div className="flex items-end justify-end gap-5">
+            <UiSpan
+              variant="style_1"
+              className={clsx(
+                'whitespace-nowrap',
+                isAvailable ? 'text-foreground/40! text-sm' : 'text-danger! text-sm',
+              )}
+            >
+              {availabilityLabels[item.availabilityStatus]}
+            </UiSpan>
+
+            <ProductPrice
+              final_price={item.payableUnitPrice}
+              original_price={item.originalUnitPrice}
+              discount={item.unitDiscount}
+              currency={item.currency}
+            />
+          </div>
         </div>
       </div>
     </article>

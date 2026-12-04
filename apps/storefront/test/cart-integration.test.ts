@@ -72,6 +72,7 @@ void test('authenticated Product add uses the selected Variant and guards pendin
   const controlSource = readStorefrontSource(
     'features/products/product/hooks/use-product-cart-control.ts',
   );
+  const selectorSource = readStorefrontSource('features/shared/components/quantitySelector.tsx');
 
   assert.match(
     controlSource,
@@ -100,11 +101,12 @@ void test('authenticated Product add uses the selected Variant and guards pendin
     /runOptimisticMutation\(quantity - 1,[\s\S]*updateCartItem\.mutateAsync/u,
   );
   assert.match(controlSource, /quantity === 1[\s\S]*removeCartItem\.mutateAsync\(\)/u);
-  assert.match(sellerSource, /cartControl\.quantity === 1[\s\S]*trashIcon/u);
+  assert.match(selectorSource, /quantity === 1[\s\S]*trashIcon/u);
   assert.match(
-    sellerSource,
-    /disabled=\{cartControl\.isPending \|\| cartControl\.isAtStockLimit\}/u,
+    selectorSource,
+    /disabled=\{isPending \|\| isAtStockLimit\}/u,
   );
+  assert.match(sellerSource, /isAtStockLimit=\{cartControl\.isAtStockLimit\}/u);
 });
 
 // پاسخ هر mutation باید هر دو نمای cache را بدون آغاز fetch تازه همگام کند.
@@ -129,10 +131,10 @@ void test('Cart mutations reconcile the full and indicator caches without an ind
   assert.equal(indicatorRequests, 0);
 
   for (const hookPath of [
-    'features/cart/hooks/use-add-cart-item.ts',
-    'features/cart/hooks/use-update-cart-item.ts',
-    'features/cart/hooks/use-remove-cart-item.ts',
-    'features/cart/hooks/use-clear-cart.ts',
+    'features/products/product/components/subsets/cart/hooks/use-add-cart-item.ts',
+    'features/products/product/components/subsets/cart/hooks/use-update-cart-item.ts',
+    'features/products/product/components/subsets/cart/hooks/use-remove-cart-item.ts',
+    'features/products/product/components/subsets/cart/hooks/use-clear-cart.ts',
   ]) {
     assert.match(
       readStorefrontSource(hookPath),
@@ -147,7 +149,7 @@ void test('Header indicator is authenticated-only, quantity-aware, navigable and
 
   assert.match(source, /useGetCartIndicator\(authStatus === 'authenticated'\)/u);
   assert.match(source, /singleResult\.totalQuantity \?\? 0/u);
-  assert.match(source, /href="\/checkout\/cart"/u);
+  assert.match(source, /href=\{AppRoutes\.checkoutCart\}/u);
   assert.match(source, /aria-label=\{`[^`]*\$\{totalQuantity\}[^`]*`\}/u);
   assert.match(source, /\{totalQuantity > 0 \?/u);
   assert.match(source, /aria-hidden="true"/u);
@@ -159,17 +161,46 @@ void test('Header indicator is authenticated-only, quantity-aware, navigable and
 void test('Cart page consumes the full cache and renders response items and totals', () => {
   const hookSource = readStorefrontSource('features/checkout/cart/hooks/use-get-cart.ts');
   const cartSource = readStorefrontSource('features/checkout/cart/components/cart.tsx');
+  const listSource = readStorefrontSource(
+    'features/checkout/cart/components/subsets/cartList.tsx',
+  );
+  const paymentSource = readStorefrontSource(
+    'features/checkout/cart/components/subsets/paymentDetails.tsx',
+  );
 
   assert.match(hookSource, /queryKey: cartKeys\.full/u);
   assert.match(hookSource, /customerAuth: \{ refreshEligible: true \}/u);
-  assert.match(cartSource, /cart\.items\.map/u);
-  assert.match(cartSource, /item\.cartItemId/u);
-  assert.match(cartSource, /cart\.originalItemsTotal/u);
-  assert.match(cartSource, /cart\.payableItemsTotal/u);
-  assert.match(cartSource, /cart\.totalDiscount/u);
+  assert.match(listSource, /cart\.items\.map/u);
+  assert.match(listSource, /item\.cartItemId/u);
+  assert.match(paymentSource, /cart\.originalItemsTotal/u);
+  assert.match(paymentSource, /cart\.payableItemsTotal/u);
+  assert.match(paymentSource, /cart\.totalDiscount/u);
   assert.match(cartSource, /isLoading/u);
   assert.match(cartSource, /isError/u);
   assert.match(cartSource, /cart\.items\.length === 0/u);
+});
+
+void test('Cart item quantity control updates, removes, and honors the Backend ceiling', () => {
+  const itemSource = readStorefrontSource(
+    'features/checkout/cart/components/subsets/cartItem.tsx',
+  );
+  const controlSource = readStorefrontSource(
+    'features/checkout/cart/hooks/use-cart-item-quantity-control.ts',
+  );
+  const selectorSource = readStorefrontSource('features/shared/components/quantitySelector.tsx');
+  const productSellerSource = readStorefrontSource(
+    'features/products/product/components/subsets/productSellers/productSellers.tsx',
+  );
+
+  assert.match(itemSource, /useCartItemQuantityControl\(item\)/u);
+  assert.match(itemSource, /<QuantitySelector \{\.\.\.quantityControl\}[\s\S]*\/>/u);
+  assert.doesNotMatch(itemSource, /currentProduct/u);
+  assert.match(controlSource, /quantity >= item\.maxQuantity/u);
+  assert.match(controlSource, /updateCartItem\.mutateAsync/u);
+  assert.match(controlSource, /removeCartItem\.mutateAsync/u);
+  assert.match(selectorSource, /disabled=\{isPending \|\| isAtStockLimit\}/u);
+  assert.match(productSellerSource, /useProductCartControl/u);
+  assert.match(productSellerSource, /<QuantitySelector/u);
 });
 
 // خروج، فقدان نشست و تغییر هویت باید شاخه کامل Cart را حذف کنند تا badge نیز صفر شود.

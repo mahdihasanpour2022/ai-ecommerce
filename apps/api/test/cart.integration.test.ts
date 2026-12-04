@@ -51,6 +51,7 @@ interface CartItemResult {
   readonly size: string | null;
   readonly specifications: Readonly<Record<string, unknown>>;
   readonly quantity: number;
+  readonly maxQuantity: number;
   readonly originalUnitPrice: number;
   readonly payableUnitPrice: number;
   readonly unitDiscount: number;
@@ -473,6 +474,7 @@ void describe(
         size: first.size,
         specifications: first.specifications,
         quantity: 5,
+        maxQuantity: MAX_CART_ITEM_QUANTITY,
         originalUnitPrice: 10_000,
         payableUnitPrice: 7_500,
         unitDiscount: 25,
@@ -542,6 +544,7 @@ void describe(
       );
       const itemId = result.items[0]?.cartItemId;
       assert.ok(itemId);
+      assert.equal(result.items[0]?.maxQuantity, 5);
 
       const insufficientUpdate = await updateItem(credential, itemId, { quantity: 6 }).expect(409);
       assertError(insufficientUpdate, {
@@ -563,6 +566,7 @@ void describe(
       });
       result = responseBody<CartEnvelope>(await getCart(credential).expect(200)).singleResult;
       assert.equal(result.items[0]?.availabilityStatus, 'OUT_OF_STOCK');
+      assert.equal(result.items[0]?.maxQuantity, 4);
       assert.equal(result.isCheckoutEligible, false);
 
       await prisma.product.update({
@@ -571,6 +575,7 @@ void describe(
       });
       result = responseBody<CartEnvelope>(await getCart(credential).expect(200)).singleResult;
       assert.equal(result.items[0]?.availabilityStatus, 'INACTIVE');
+      assert.equal(result.items[0]?.maxQuantity, 0);
       assert.equal(result.isCheckoutEligible, false);
 
       const maximumFixture = await catalogFixture({ inventory: MAX_CART_ITEM_QUANTITY + 1 });

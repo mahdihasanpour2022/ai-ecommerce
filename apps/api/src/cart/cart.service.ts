@@ -115,6 +115,9 @@ export class CartService {
 function projectItem(item: CartProjectionRecord['items'][number]): CartItemResultDto {
   const { product } = item.variant;
   const quantity = persistedQuantity(item.quantity);
+  const isActive = product.status === 'ACTIVE' && item.variant.isActive;
+  const onHandQuantity = persistedStock(item.variant.inventory?.onHandQuantity ?? 0);
+  const maxQuantity = isActive ? Math.min(onHandQuantity, MAX_CART_ITEM_QUANTITY) : 0;
   const originalUnitPrice = persistedMoney(product.originalPriceRial, 'Product original price');
   const payableUnitPrice = discountedPrice(
     product.originalPriceRial,
@@ -136,6 +139,7 @@ function projectItem(item: CartProjectionRecord['items'][number]): CartItemResul
     size: item.variant.size,
     specifications: persistedSpecifications(product.specifications),
     quantity,
+    maxQuantity,
     originalUnitPrice: safeNumber(originalUnitPrice, 'Cart original unit price'),
     payableUnitPrice: safeNumber(payableUnitPrice, 'Cart payable unit price'),
     unitDiscount: product.discountPercent,
@@ -143,12 +147,11 @@ function projectItem(item: CartProjectionRecord['items'][number]): CartItemResul
     payableLineTotal: safeNumber(payableLineTotal, 'Cart payable line total'),
     lineDiscount: product.discountPercent,
     currency: 'IRR',
-    availabilityStatus:
-      product.status !== 'ACTIVE' || !item.variant.isActive
-        ? 'INACTIVE'
-        : item.variant.inventory === null || item.variant.inventory.onHandQuantity < quantity
-          ? 'OUT_OF_STOCK'
-          : 'AVAILABLE',
+    availabilityStatus: !isActive
+      ? 'INACTIVE'
+      : onHandQuantity < quantity
+        ? 'OUT_OF_STOCK'
+        : 'AVAILABLE',
   };
 }
 
@@ -201,6 +204,13 @@ function persistedMoney(value: bigint, field: string): bigint {
 function persistedQuantity(value: number): number {
   if (!Number.isInteger(value) || value < 1 || value > MAX_CART_ITEM_QUANTITY) {
     throw new Error('Persisted Cart quantity is invalid.');
+  }
+  return value;
+}
+
+function persistedStock(value: number): number {
+  if (!Number.isSafeInteger(value) || value < 0) {
+    throw new Error('Persisted Variant inventory is invalid.');
   }
   return value;
 }
