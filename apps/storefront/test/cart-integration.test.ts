@@ -1,0 +1,149 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { test } from 'node:test';
+import { QueryClient } from '@tanstack/react-query';
+
+import type { CartResponse } from '../features/cart/interfaces/cart';
+import { cartKeys, reconcileCartCaches } from '../features/cart/queries/cart-query';
+import {
+  customerAuthDestination,
+  safeReturnDestination,
+} from '../features/customer-auth/customer-auth';
+
+// فایل مصرف‌کننده را مستقل از پوشه اجرای فرمان، از ریشه Storefront می‌خواند.
+function readStorefrontSource(relativePath: string): string {
+  return readFileSync(resolve(__dirname, '..', '..', relativePath), 'utf8');
+}
+
+const cartResponse = {
+  statusCode: 200,
+  hasError: false,
+  message: 'سبد خرید به‌روزرسانی شد.',
+  code: 'CART_UPDATED',
+  count: 1,
+  result: null,
+  singleResult: {
+    items: [],
+    distinctItemsCount: 0,
+    totalQuantity: 3,
+    originalItemsTotal: 0,
+    payableItemsTotal: 0,
+    totalDiscount: 0,
+    currency: 'IRR',
+    isCheckoutEligible: true,
+    updatedAt: '2026-12-04T10:00:00.000Z',
+  },
+  details: null,
+} as const satisfies CartResponse;
+
+// مسیر مهمان باید فقط Modal ورود را باز کند و مقصد بازگشت را در مرز داخلی امن نگه دارد.
+void test('guest Product add opens only the Cart login modal with a safe return destination', () => {
+  const sellerSource = readStorefrontSource(
+    'features/products/product/components/subsets/productSellers/productSellers.tsx',
+  );
+  const modalSource = readStorefrontSource(
+    'features/products/product/components/modals/shopCart/guest-shop-cart-modal.tsx',
+  );
+  const anonymousBranch = sellerSource.match(
+    /if \(authStatus === 'anonymous'\) \{([\s\S]*?)\n\s*\}/u,
+  )?.[1];
+
+  assert.ok(anonymousBranch);
+  assert.match(anonymousBranch, /showGuestShopCartModal\(\)/u);
+  assert.doesNotMatch(anonymousBranch, /mutate/u);
+  assert.match(
+    modalSource,
+    /safeReturnDestination\([\s\S]*window\.location\.pathname[\s\S]*window\.location\.search[\s\S]*window\.location\.hash/u,
+  );
+  assert.match(modalSource, /router\.replace\(customerAuthDestination\(returnTo\)\)/u);
+  assert.equal(
+    customerAuthDestination(safeReturnDestination('/products/item?color=red#details')),
+    '/auth?returnTo=%2Fproducts%2Fitem%3Fcolor%3Dred%23details',
+  );
+  assert.equal(customerAuthDestination(safeReturnDestination('//attacker.example')), '/auth');
+});
+
+// افزودن احراز هویت‌شده باید Variant انتخابی را یک‌بار ارسال و نتیجه استاندارد را نمایش دهد.
+void test('authenticated Product add uses the selected Variant and guards pending submissions', () => {
+  const source = readStorefrontSource(
+    'features/products/product/components/subsets/productSellers/productSellers.tsx',
+  );
+
+  assert.match(source, /currentProduct\.variants\.some\([\s\S]*variant\.id === selectedVariant\?\.id/u);
+  assert.match(source, /selectedVariant\?\.isAvailable !== true/u);
+  assert.match(source, /addCartItem\.isPending/u);
+  assert.match(source, /submissionPendingRef\.current/u);
+  assert.match(
+    source,
+    /mutateAsync\(\{ variantId: selectedVariant\.id, quantity: 1 \}\)/u,
+  );
+  assert.match(source, /toast\.success\(response\.message\)/u);
+  assert.match(source, /toast\.error\(normalizeHttpFailure\(error\)\.message\)/u);
+  assert.match(source, /finally \{\s*submissionPendingRef\.current = false;/u);
+});
+
+// پاسخ هر mutation باید هر دو نمای cache را بدون آغاز fetch تازه همگام کند.
+void test('Cart mutations reconcile the full and indicator caches without an indicator request', () => {
+  const queryClient = new QueryClient();
+  let indicatorRequests = 0;
+  queryClient.setQueryDefaults(cartKeys.indicator, {
+    queryFn: async () => {
+      indicatorRequests += 1;
+      return cartResponse;
+    },
+  });
+
+  reconcileCartCaches(queryClient, cartResponse);
+
+  assert.deepEqual(queryClient.getQueryData(cartKeys.full), cartResponse);
+  assert.deepEqual(queryClient.getQueryData(cartKeys.indicator), {
+    ...cartResponse,
+    singleResult: { totalQuantity: 3 },
+  });
+  assert.equal(queryClient.getQueryState(cartKeys.indicator)?.fetchStatus, 'idle');
+  assert.equal(indicatorRequests, 0);
+
+  for (const hookPath of [
+    'features/cart/hooks/use-add-cart-item.ts',
+    'features/cart/hooks/use-update-cart-item.ts',
+    'features/cart/hooks/use-remove-cart-item.ts',
+    'features/cart/hooks/use-clear-cart.ts',
+  ]) {
+    assert.match(
+      readStorefrontSource(hookPath),
+      /onSuccess\(response\)[\s\S]*reconcileCartCaches\(queryClient, response\)/u,
+    );
+  }
+});
+
+// Header باید فقط برای مشتری احراز هویت‌شده شمارنده را بگیرد و لینک دسترس‌پذیر و واکنش‌گرا بسازد.
+void test('Header indicator is authenticated-only, quantity-aware, navigable and responsive', () => {
+  const source = readStorefrontSource(
+    'features/components/shared/header/subsets/shoppingCart.tsx',
+  );
+
+  assert.match(source, /useGetCartIndicator\(authStatus === 'authenticated'\)/u);
+  assert.match(source, /singleResult\.totalQuantity \?\? 0/u);
+  assert.match(source, /href="\/checkout\/cart"/u);
+  assert.match(source, /aria-label=\{`[^`]*\$\{totalQuantity\}[^`]*`\}/u);
+  assert.match(source, /\{totalQuantity > 0 \?/u);
+  assert.match(source, /aria-hidden="true"/u);
+  assert.match(source, /sm:size-12/u);
+  assert.match(source, /absolute top-0 right-0/u);
+});
+
+// خروج، فقدان نشست و تغییر هویت باید شاخه کامل Cart را حذف کنند تا badge نیز صفر شود.
+void test('logout or identity loss clears Cart data and removes the badge source', () => {
+  const authProviderSource = readStorefrontSource('features/customer-auth/auth-provider.tsx');
+  const headerSource = readStorefrontSource(
+    'features/components/shared/header/subsets/shoppingCart.tsx',
+  );
+  const cartClearCount = [
+    ...authProviderSource.matchAll(/removeQueries\(\{ queryKey: cartKeys\.all \}\)/gu),
+  ].length;
+
+  assert.equal(cartClearCount, 3);
+  assert.match(headerSource, /singleResult\.totalQuantity \?\? 0/u);
+  assert.match(headerSource, /\{totalQuantity > 0 \?/u);
+});
