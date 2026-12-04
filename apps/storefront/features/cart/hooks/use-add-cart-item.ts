@@ -1,0 +1,19 @@
+'use client';
+
+import { ApiRoutes } from '@/constants/apiRoues';
+import type { AddCartItemInput, CartResponse } from '@/features/cart/interfaces/cart';
+import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
+
+// افزودن و افزایش تعداد Variant را با CSRF نشست مشتری به مسیر مشترک mutation می‌سپارد.
+export function useAddCartItem() {
+  return useRQSender<CartResponse, AddCartItemInput>({
+    request: {
+      method: 'post',
+      url: ApiRoutes.cartItems,
+      body: ({ variantId, quantity }) => ({ variantId, quantity }),
+      axiosConfig: {
+        customerAuth: { csrf: true, refreshEligible: true },
+      },
+    },
+  });
+}
