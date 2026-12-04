@@ -44,7 +44,8 @@ export function useProductCartControl({
   const optimisticQuantity =
     optimisticState?.variantId === selectedVariant?.id ? optimisticState?.quantity : null;
   const quantity = optimisticQuantity ?? cartItem?.quantity ?? 0;
-  const isAtStockLimit = quantity >= currentProduct.quantity;
+  const availableQuantity = selectedVariant?.quantity ?? 0;
+  const isAtStockLimit = quantity >= availableQuantity;
   const interactionDisabled =
     authStatus === 'loading' ||
     authStatus === 'unavailable' ||
@@ -54,7 +55,7 @@ export function useProductCartControl({
     interactionDisabled ||
     !selectedVariantIsValid ||
     selectedVariant?.isAvailable !== true ||
-    currentProduct.quantity < 1;
+    availableQuantity < 1;
 
   async function runOptimisticMutation(
     nextQuantity: number,

@@ -73,6 +73,7 @@ interface PublicDetailBody extends PublicSummaryBody {
     readonly id: string;
     readonly size: string | null;
     readonly color: string | null;
+    readonly quantity: number;
     readonly isAvailable: boolean;
   }>;
 }
@@ -478,6 +479,8 @@ void describe(
       );
       assert.equal(detail.variants.length, 2);
       assert.ok(detail.variants.every(({ id }) => created.variantIds.includes(id)));
+      assert.equal(detail.variants.find(({ size }) => size === 'M')?.quantity, 0);
+      assert.equal(detail.variants.find(({ size }) => size === 'L')?.quantity, 4);
       assert.equal(detail.variants.find(({ size }) => size === 'M')?.isAvailable, false);
       assert.equal(detail.variants.find(({ size }) => size === 'L')?.isAvailable, true);
       assert.equal(JSON.stringify(detail).includes('sku'), false);
@@ -521,6 +524,16 @@ void describe(
       };
       assert.equal(detailSchema.properties?.specifications?.maxItems, 30);
       assert.equal(detailSchema.properties?.mainSpecs?.maxItems, 3);
+      const variantSchema = document.components.schemas.PublicProductVariantDto as {
+        readonly properties?: Record<
+          string,
+          { readonly maximum?: number; readonly minimum?: number }
+        >;
+        readonly required?: readonly string[];
+      };
+      assert.equal(variantSchema.properties?.quantity?.minimum, 0);
+      assert.equal(variantSchema.properties?.quantity?.maximum, 2_147_483_647);
+      assert.equal(variantSchema.required?.includes('quantity'), true);
       const summarySchema = document.components.schemas.PublicProductSummaryDto as {
         readonly properties?: Record<string, unknown>;
       };

@@ -115,6 +115,10 @@ means the Product is no longer publicly eligible or the Variant is inactive. Exi
 remain visible with their status; any unavailable line makes `isCheckoutEligible` false. This flag
 is Backend-derived Cart information and is not authorization for a future Checkout operation.
 
+The Product detail quantity control uses the selected Variant's public `quantity` for its optimistic
+upper bound and disables increment when the Cart line reaches that exact value. Mutation-time
+Backend inventory validation remains authoritative if stock changes after the Product detail read.
+
 ## Authentication, security, and response conventions
 
 The existing Customer access guard protects every endpoint. Existing CSRF policy protects `POST`,

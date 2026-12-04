@@ -160,7 +160,7 @@ An Active Product cannot be mutated into an invalid Active state. Removing an ac
 - Initial quantity defaults to 0; Product creation may provide a valid non-negative initial value.
 - Current `availableQuantity` equals `onHandQuantity`; no reserved quantity is persisted.
 - A Variant is publicly available only when Product is Active, Variant is active, and on-hand quantity is greater than zero.
-- Protected catalog reads include exact `onHandQuantity` and `version`. Public DTOs expose boolean `isAvailable` only.
+- Protected catalog reads include exact `onHandQuantity` and `version`. Public Product detail exposes each active Variant's exact non-negative `quantity` and derived boolean `isAvailable`, but not the Inventory version or internal field name.
 
 ### Update and concurrency
 
@@ -341,7 +341,7 @@ Public Product summary contains:
 - `minimumPriceRial`, `maximumPriceRial` across active Variants; and
 - aggregate `isAvailable`, true when any active Variant has positive on-hand quantity.
 
-Public Product summary contains the Storefront card fields `id`, `name`, `description`, the first active Variant Image as `image`, `alt`, `original_price`, derived `final_price`, `discount`, `currency`, aggregate `quantity`, and `isAvailable`, plus Category identity. Public Product detail adds the Category path, required boolean `isFavorite`, and all active Variants with `id`, boolean `isAvailable`, required Variant Image, nullable English `size` string, and nullable `color` as `{ persianColorName, englishColorName }`. `isFavorite` is `false` without a valid Customer Access session and otherwise reflects only the current Customer association. Personalized detail responses are private and non-shareable; invalid or absent optional Customer credentials do not make the public endpoint fail. The Persian Color name is nullable only when a retained Variant snapshot refers to an Option that was subsequently deleted. It omits SKU, exact per-Variant Inventory, optimistic version, lifecycle fields, timestamps, normalized comparison keys, cleanup/storage metadata, and inactive Variants.
+Public Product summary contains the Storefront card fields `id`, `name`, `description`, the first active Variant Image as `image`, `alt`, `original_price`, derived `final_price`, `discount`, `currency`, aggregate `quantity`, and `isAvailable`, plus Category identity. Public Product detail adds the Category path, required boolean `isFavorite`, and all active Variants with `id`, exact non-negative `quantity`, boolean `isAvailable`, required Variant Image, nullable English `size` string, and nullable `color` as `{ persianColorName, englishColorName }`. `isFavorite` is `false` without a valid Customer Access session and otherwise reflects only the current Customer association. Personalized detail responses are private and non-shareable; invalid or absent optional Customer credentials do not make the public endpoint fail. The Persian Color name is nullable only when a retained Variant snapshot refers to an Option that was subsequently deleted. It omits SKU, the internal `onHandQuantity` field name, optimistic version, lifecycle fields, timestamps, normalized comparison keys, cleanup/storage metadata, and inactive Variants.
 
 Public requests for Draft/Archived Products, inactive/foreign Images, or unknown IDs return the same `404` resource-not-found boundary so lifecycle/existence is not disclosed. Public Category filtering by a valid but empty Category returns an empty page; unknown Category returns `404 CATEGORY_NOT_FOUND`.
 

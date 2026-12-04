@@ -88,7 +88,8 @@ void test('authenticated Product add uses the selected Variant and guards pendin
     /setOptimisticState\(\{ quantity: nextQuantity, variantId: selectedVariant\.id \}\)/u,
   );
   assert.match(controlSource, /catch \(error\)[\s\S]*setOptimisticState\(null\)/u);
-  assert.match(controlSource, /quantity >= currentProduct\.quantity/u);
+  assert.match(controlSource, /availableQuantity = selectedVariant\?\.quantity \?\? 0/u);
+  assert.match(controlSource, /quantity >= availableQuantity/u);
   assert.match(controlSource, /runOptimisticMutation\(1,[\s\S]*addCartItem\.mutateAsync/u);
   assert.match(controlSource, /runOptimisticMutation\(quantity \+ 1,[\s\S]*updateCartItem\.mutateAsync/u);
   assert.match(controlSource, /runOptimisticMutation\(quantity - 1,[\s\S]*updateCartItem\.mutateAsync/u);

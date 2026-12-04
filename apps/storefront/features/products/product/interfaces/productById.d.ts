@@ -21,6 +21,7 @@ export interface Variants {
   readonly id: string;
   readonly size: string | null;
   readonly color: Colors | null;
+  readonly quantity: number;
   readonly isAvailable: boolean;
   readonly image: Image | null;
 }

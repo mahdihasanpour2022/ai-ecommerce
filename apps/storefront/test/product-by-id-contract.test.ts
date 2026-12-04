@@ -50,7 +50,16 @@ void test('includes rating and array-shaped specifications in the Product contra
         { title: 'پلی استر', description: '10 درصد' },
       ],
       categoryPath: [],
-      variants: [],
+      variants: [
+        {
+          id: '44444444-4444-4444-8444-444444444444',
+          size: 'medium',
+          color: null,
+          quantity: 2,
+          isAvailable: true,
+          image: null,
+        },
+      ],
     },
     details: null,
   } as const satisfies ProductResponse;
@@ -61,4 +70,5 @@ void test('includes rating and array-shaped specifications in the Product contra
   ]);
   assert.deepEqual(response.singleResult.rate, { rateScore: 4.5, rateCount: 2 });
   assert.equal(response.singleResult.reviews.items[0]?.rating, 4);
+  assert.equal(response.singleResult.variants[0]?.quantity, 2);
 });

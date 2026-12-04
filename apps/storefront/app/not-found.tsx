@@ -1,10 +1,8 @@
 'use client';
 
 import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
-import { useRouter } from 'next/router';
 
 const PublicNotFound = () => {
-  const { reload } = useRouter();
   return (
     <div className="flex h-screen w-full items-center justify-center gap-0">
       <div className="flex h-fit w-fit flex-col items-center justify-center gap-4">
@@ -20,7 +18,11 @@ const PublicNotFound = () => {
         >
           متاسفانه صفحه ای که به دنبال آن بودید یافت نشد!
         </UiP>
-        <UiButton className="w-full text-base" variant="style_5" onClick={reload}>
+        <UiButton
+          className="w-full text-base"
+          variant="style_5"
+          onClick={() => window.location.reload()}
+        >
           تلاش مجدد
         </UiButton>
       </div>

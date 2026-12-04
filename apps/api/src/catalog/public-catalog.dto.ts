@@ -138,6 +138,9 @@ export class PublicProductVariantDto {
   @ApiProperty({ type: () => PublicProductColorNameDto, nullable: true })
   color!: PublicProductColorNameDto | null;
 
+  @ApiProperty({ minimum: 0, maximum: MAX_DATABASE_INTEGER })
+  quantity!: number;
+
   @ApiProperty()
   isAvailable!: boolean;
 

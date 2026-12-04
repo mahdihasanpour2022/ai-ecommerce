@@ -206,6 +206,7 @@ function publicVariant(
             persianColorName: colorOption?.['persian-color-name'] ?? null,
             englishColorName: colorOption?.['english-color-name'] ?? variant.color,
           },
+    quantity: safeQuantity(BigInt(variant.inventory.onHandQuantity)),
     isAvailable: variant.inventory.onHandQuantity > 0,
     image:
       variant.image === null && legacyImage === undefined
