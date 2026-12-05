@@ -2,14 +2,14 @@
 
 import { Seperator } from '@/components/shared';
 import { UiButton, UiHeading, UiP } from '@/components/shared/ui';
-import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
+import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { hideLogoutConfirmationModal } from '@/features/customer-auth/components/modals/logout-confirmation/logout-confirmation-modal-controller';
 import { useLogoutCustomer } from '@/features/customer-auth/use-customer-auth';
 import { useEffect, useRef } from 'react';
 import { ModalWrapper } from 'reoverlay';
 
 export function LogoutConfirmationModal() {
-  const { status } = useCustomerAuth();
+  const status = useCustomerAuthStore((state) => state.status);
   const logoutCustomer = useLogoutCustomer();
   const contentRef = useRef<HTMLDivElement>(null);
   const cancelButtonRef = useRef<HTMLButtonElement>(null);

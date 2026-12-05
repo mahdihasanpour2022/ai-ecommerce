@@ -2,13 +2,13 @@
 
 import { UiImage, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
-import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
+import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { useGetCartIndicator } from '@/features/products/product/components/subsets/cart/hooks/use-get-cart-indicator';
 import Cart from '@/public/assets/header/cart.webp';
 import Link from 'next/link';
 
 const ShoppingCart = () => {
-  const { status: authStatus } = useCustomerAuth();
+  const authStatus = useCustomerAuthStore((state) => state.status);
   // شمارندهٔ سبک سبد را فقط پس از تأیید هویت مشتری دریافت می‌کند.
   const indicator = useGetCartIndicator(authStatus === 'authenticated');
   const totalQuantity = indicator.data?.singleResult.totalQuantity ?? 0;

@@ -12,6 +12,14 @@ export function normalizeMobileDigits(value: string): string {
     .replace(/[٠-٩]/gu, (digit) => String(ARABIC_DIGITS.indexOf(digit)));
 }
 
+// شماره canonical ایران را برای نمایش محلی به قالب 09 تبدیل می‌کند و مقدار ناشناخته را دست‌نخورده نگه می‌دارد.
+export function formatIranianMobileForDisplay(value: string): string {
+  const normalizedMobile = normalizeMobileDigits(value);
+  if (/^\+989\d{9}$/u.test(normalizedMobile)) return `0${normalizedMobile.slice(3)}`;
+  if (/^00989\d{9}$/u.test(normalizedMobile)) return `0${normalizedMobile.slice(4)}`;
+  return normalizedMobile;
+}
+
 // schema ورودی‌های رایج شماره ایران را می‌پذیرد و نوع payload نهایی را تولید می‌کند.
 export const mobileEntrySchema = z.object({
   mobile: z

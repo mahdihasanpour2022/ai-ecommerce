@@ -2,7 +2,7 @@
 
 import { Seperator } from '@/components/shared';
 import { UiButton, UiHeading, UiImage, UiInputTextarea, UiP, UiSpan } from '@/components/shared/ui';
-import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
+import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import {
   USER_COMMENT_MAX_LENGTH,
   userCommentSchema,
@@ -26,7 +26,8 @@ import { toast } from 'sonner';
 
 // پنجره ثبت دیدگاه، focus اولیه، گردش keyboard و بازگشت focus را مدیریت می‌کند.
 export function UserCommentModal({ product }: UserCommentModalProps) {
-  const { customer, status: authStatus } = useCustomerAuth();
+  const customer = useCustomerAuthStore((state) => state.customer);
+  const authStatus = useCustomerAuthStore((state) => state.status);
   const reviewMutation = useSubmitReview(product.id);
   const contentRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);

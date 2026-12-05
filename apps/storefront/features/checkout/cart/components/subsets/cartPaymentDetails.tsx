@@ -5,7 +5,7 @@ import { CartResult } from '@/features/shared/interfaces/cart';
 import { numberFormatter } from '@/utils/numberFormatter';
 import { useRouter } from 'next/navigation';
 
-export const PaymentDetails = ({ cart }: { cart: CartResult }) => {
+export const CartPaymentDetails = ({ cart }: { cart: CartResult }) => {
   const { push } = useRouter();
 
   const shoppingHandler = () => {

@@ -2,15 +2,10 @@
 
 import { UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
+import { Route } from '@/interfaces/route';
 import clsx from 'clsx';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-
-interface Route {
-  en_name: string;
-  fa_name: string;
-  href: string;
-}
 
 const routes: Route[] = [
   { en_name: 'home', fa_name: 'صفحه اصلی', href: AppRoutes.home },

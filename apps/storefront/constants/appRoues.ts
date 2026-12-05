@@ -22,24 +22,21 @@ const paths = {
   products: '/products',
   productByIdPattern: '/products/[productId]',
   productPattern: '/products/[productId]/[productName]',
+  profile: '/profile',
+  profileAddresses:'/profile/addresses'
 } as const;
 
-type AuthRoute = (typeof paths)[keyof Pick<
-  typeof paths,
-  'auth' | 'verifyAuth' | 'registerAuth'
->];
+type AuthRoute = (typeof paths)[keyof Pick<typeof paths, 'auth' | 'verifyAuth' | 'registerAuth'>];
 
 export const AppRoutes = {
   ...paths,
-  productById: (productId: string) =>
-    `${paths.products}/${encodeURIComponent(productId)}`,
+  productById: (productId: string) => `${paths.products}/${encodeURIComponent(productId)}`,
   product: (productId: string, productName: string) =>
     `${paths.products}/${encodeURIComponent(productId)}/${encodeURIComponent(productName.trim())}`,
   isCanonicalProductName: (productNameSegment: string, productName: string) =>
     normalizedProductName(productNameSegment) === normalizedProductName(productName),
   productsByName: (name: string) => withQuery(paths.products, { name }),
-  productsByCategory: (categoryId: string) =>
-    withQuery(paths.products, { categories: categoryId }),
+  productsByCategory: (categoryId: string) => withQuery(paths.products, { categories: categoryId }),
   productsByTags: (tags: string) => withQuery(paths.products, { tags }),
   productsWithSearchParams: (searchParams: URLSearchParams) => {
     const query = searchParams.toString();

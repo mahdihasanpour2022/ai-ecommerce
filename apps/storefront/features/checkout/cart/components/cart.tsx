@@ -4,7 +4,7 @@ import { Skeleton } from '@/components/shared';
 import { UiHeading, UiSpan } from '@/components/shared/ui';
 import { useGetCart } from '@/features/checkout/cart/hooks/use-get-cart';
 import { CartList } from './subsets/cartList';
-import { PaymentDetails } from './subsets/paymentDetails';
+import { CartPaymentDetails } from './subsets/cartPaymentDetails';
 
 export const Cart = () => {
   const { data, error, isError, isLoading } = useGetCart();
@@ -52,7 +52,7 @@ export const Cart = () => {
     <section className="mx-auto w-full max-w-7xl px-6 pt-16 pb-5 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36">
       <div className="relative grid gap-5 lg:grid-cols-3 lg:items-start">
         <CartList cart={cart} />
-        <PaymentDetails cart={cart} />
+        <CartPaymentDetails cart={cart} />
       </div>
     </section>
   );

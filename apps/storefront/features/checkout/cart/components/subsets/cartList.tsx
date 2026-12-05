@@ -5,7 +5,7 @@ import { CartItem } from './cartItem';
 
 export const CartList = ({ cart }: { cart: CartResult }) => {
   return (
-    <div className="border-border bg-surface rounded-xl border p-4 sm:p-6 lg:col-span-2">
+    <aside className="border-border bg-surface rounded-xl border p-4 sm:p-6 lg:col-span-2">
       <div className="border-border mb-5 flex items-center gap-3 border-b pb-5">
         <UiHeading
           variant="style_1"
@@ -22,6 +22,6 @@ export const CartList = ({ cart }: { cart: CartResult }) => {
           <CartItem key={item.cartItemId} item={item} />
         ))}
       </div>
-    </div>
+    </aside>
   );
 };

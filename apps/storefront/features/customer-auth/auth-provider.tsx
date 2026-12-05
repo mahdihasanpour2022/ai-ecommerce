@@ -13,17 +13,24 @@ import { productKeys } from '@/features/products/product/queries/product-query';
 import { cartKeys } from '@/features/shared/queries/cart-query';
 import { useQueryClient } from '@tanstack/react-query';
 import type { ReactNode } from 'react';
-import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect } from 'react';
+import { create } from 'zustand';
 import type { CustomerAuthResponse, CustomerSnapshot } from './customer-auth';
 import { customerQueryKeys } from './customer-auth';
+import { formatIranianMobileForDisplay } from './mobile-entry';
 
 type CustomerAuthStatus = 'anonymous' | 'authenticated' | 'loading' | 'unavailable';
 
-interface CustomerAuthContextValue {
+interface CustomerAuthState {
   readonly customer: CustomerSnapshot | null;
+  readonly mobileDisplay: string | null;
   readonly status: CustomerAuthStatus;
-  readonly acceptCustomer: (customer: CustomerSnapshot) => void;
-  readonly clearCustomer: () => void;
+}
+
+interface CustomerAuthStore extends CustomerAuthState {
+  readonly setAuthenticated: (customer: CustomerSnapshot) => void;
+  readonly setAnonymous: () => void;
+  readonly setUnavailable: () => void;
 }
 
 interface BootstrapResult {
@@ -31,8 +38,27 @@ interface BootstrapResult {
   readonly csrfToken?: string;
 }
 
-const CustomerAuthContext = createContext<CustomerAuthContextValue | null>(null);
 let bootstrapPromise: Promise<CustomerSnapshot> | null = null;
+
+// snapshot غیرحساس نشست را فقط در حافظه نگه می‌دارد و اشتراک انتخابی state را فراهم می‌کند.
+const customerAuthStore = create<CustomerAuthStore>()((set) => ({
+  customer: null,
+  mobileDisplay: null,
+  status: 'loading',
+  setAuthenticated: (customer) =>
+    set({
+      customer,
+      mobileDisplay: formatIranianMobileForDisplay(customer.mobile),
+      status: 'authenticated',
+    }),
+  setAnonymous: () => set({ customer: null, mobileDisplay: null, status: 'anonymous' }),
+  setUnavailable: () => set({ status: 'unavailable' }),
+}));
+
+// مصرف‌کننده را فقط به بخش انتخاب‌شده از state احراز هویت مشترک می‌کند.
+export function useCustomerAuthStore<T>(selector: (state: CustomerAuthState) => T): T {
+  return customerAuthStore(selector);
+}
 
 // Bootstrap هم‌زمان را بین mountهای مرورگر مشترک نگه می‌دارد تا نشست دوبار نچرخد.
 function bootstrapCustomer(): Promise<CustomerSnapshot> {
@@ -45,43 +71,49 @@ function bootstrapCustomer(): Promise<CustomerSnapshot> {
   return bootstrapPromise;
 }
 
-// snapshot نشست مشتری را در حافظه نگه می‌دارد و هیچ credentialی را persist نمی‌کند.
-export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNode }>) {
+// تغییر هویت را با پاک‌سازی cacheهای وابسته هماهنگ می‌کند و هیچ credentialی را ذخیره نمی‌کند.
+export function useCustomerAuthActions() {
   const queryClient = useQueryClient();
-  const customerId = useRef<string | null>(null);
-  const [customer, setCustomer] = useState<CustomerSnapshot | null>(null);
-  const [status, setStatus] = useState<CustomerAuthStatus>('loading');
+  const setAuthenticated = customerAuthStore((state) => state.setAuthenticated);
+  const setAnonymous = customerAuthStore((state) => state.setAnonymous);
 
   // نشست تازه را می‌پذیرد و cache جزئیات محصول را با هویت معتبر جاری همگام می‌کند.
   const acceptCustomer = useCallback(
     (nextCustomer: CustomerSnapshot) => {
-      if (customerId.current !== null && customerId.current !== nextCustomer.id) {
+      const currentCustomerId = customerAuthStore.getState().customer?.id;
+      if (currentCustomerId !== undefined && currentCustomerId !== nextCustomer.id) {
         queryClient.removeQueries({ queryKey: customerQueryKeys.all });
         queryClient.removeQueries({ queryKey: favoriteKeys.all });
         queryClient.removeQueries({ queryKey: ratingKeys.all });
         queryClient.removeQueries({ queryKey: productKeys.all });
         queryClient.removeQueries({ queryKey: cartKeys.all });
       }
-      customerId.current = nextCustomer.id;
-      setCustomer(nextCustomer);
-      setStatus('authenticated');
+      setAuthenticated(nextCustomer);
       void queryClient.invalidateQueries({ queryKey: productKeys.all });
     },
-    [queryClient],
+    [queryClient, setAuthenticated],
   );
 
   // با پایان قطعی نشست، cacheهای مشتری و جزئیات شخصی‌سازی‌شده محصول را پاک می‌کند.
   const clearCustomer = useCallback(() => {
-    customerId.current = null;
     queryClient.removeQueries({ queryKey: customerQueryKeys.all });
     queryClient.removeQueries({ queryKey: customerQueryKeys.flow });
     queryClient.removeQueries({ queryKey: favoriteKeys.all });
     queryClient.removeQueries({ queryKey: ratingKeys.all });
     queryClient.removeQueries({ queryKey: productKeys.all });
     queryClient.removeQueries({ queryKey: cartKeys.all });
-    setCustomer(null);
-    setStatus('anonymous');
-  }, [queryClient]);
+    setAnonymous();
+  }, [queryClient, setAnonymous]);
+
+  return { acceptCustomer, clearCustomer } as const;
+}
+
+// Bootstrap و رخدادهای transport را به state حافظه‌ای و cacheهای وابسته متصل نگه می‌دارد.
+export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNode }>) {
+  const queryClient = useQueryClient();
+  const setAnonymous = customerAuthStore((state) => state.setAnonymous);
+  const setUnavailable = customerAuthStore((state) => state.setUnavailable);
+  const { acceptCustomer, clearCustomer } = useCustomerAuthActions();
 
   useEffect(() => onTerminalCustomerAuthenticationLoss(clearCustomer), [clearCustomer]);
 
@@ -113,33 +145,21 @@ export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNod
             'REFRESH_TOKEN_REUSED',
           ].includes(error.code)
         ) {
-          customerId.current = null;
           queryClient.removeQueries({ queryKey: customerQueryKeys.all });
           queryClient.removeQueries({ queryKey: favoriteKeys.all });
           queryClient.removeQueries({ queryKey: ratingKeys.all });
           queryClient.removeQueries({ queryKey: productKeys.all });
           queryClient.removeQueries({ queryKey: cartKeys.all });
-          setCustomer(null);
-          setStatus('anonymous');
+          setAnonymous();
         } else {
-          setStatus('unavailable');
+          setUnavailable();
         }
       },
     );
     return () => {
       active = false;
     };
-  }, [acceptCustomer, queryClient]);
+  }, [acceptCustomer, queryClient, setAnonymous, setUnavailable]);
 
-  return (
-    <CustomerAuthContext.Provider value={{ customer, status, acceptCustomer, clearCustomer }}>
-      {children}
-    </CustomerAuthContext.Provider>
-  );
-}
-
-export function useCustomerAuth(): CustomerAuthContextValue {
-  const context = useContext(CustomerAuthContext);
-  if (!context) throw new Error('useCustomerAuth must be used within CustomerAuthProvider.');
-  return context;
+  return children;
 }

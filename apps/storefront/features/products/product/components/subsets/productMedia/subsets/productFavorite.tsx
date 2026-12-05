@@ -1,5 +1,5 @@
 import { UiButton, UiImage } from '@/components/shared/ui';
-import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
+import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { showGuestFavoriteModal } from '@/features/products/product/components/modals/favorite/guest-favorite-modal-controller';
 import { useAddFavorite, useRemoveFavorite } from '@/features/products/product/hooks/use-favorite';
 import { ProductByID } from '@/features/products/product/interfaces/productById';
@@ -16,7 +16,7 @@ interface Props {
 }
 
 export const ProductFavorite = ({ productId, currentProduct }: Props) => {
-  const { status: authStatus } = useCustomerAuth();
+  const authStatus = useCustomerAuthStore((state) => state.status);
   const addFavorite = useAddFavorite(productId);
   const removeFavorite = useRemoveFavorite(productId);
 

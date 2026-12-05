@@ -4,7 +4,7 @@ interface IconProps extends SVGProps<SVGSVGElement> {
   direction?: 'left' | 'right';
 }
 
-export const ChevronLeftIcon = ({ direction = 'left', ...props }: IconProps) => (
+export const ChevronIcon = ({ direction = 'left', ...props }: IconProps) => (
   <svg
     viewBox="0 0 24 24"
     fill="none"

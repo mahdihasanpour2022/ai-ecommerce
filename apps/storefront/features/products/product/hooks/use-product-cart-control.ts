@@ -1,7 +1,7 @@
 'use client';
 
 import { normalizeHttpFailure } from '@/app/http/http-client';
-import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
+import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { showGuestShopCartModal } from '@/features/products/product/components/modals/shopCart/guest-shop-cart-modal-controller';
 import { useAddCartItem } from '@/features/products/product/components/subsets/cart/hooks/use-add-cart-item';
 import { useGetCart } from '@/features/products/product/components/subsets/cart/hooks/use-get-cart';
@@ -20,7 +20,7 @@ export function useProductCartControl({
   currentProduct,
   selectedVariant,
 }: ProductCartControlInput) {
-  const { status: authStatus } = useCustomerAuth();
+  const authStatus = useCustomerAuthStore((state) => state.status);
   const cart = useGetCart(authStatus === 'authenticated');
   const addCartItem = useAddCartItem();
   const cartItem = cart.data?.singleResult.items.find(

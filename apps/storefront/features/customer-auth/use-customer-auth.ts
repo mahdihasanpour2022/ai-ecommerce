@@ -5,7 +5,7 @@ import { ApiRoutes } from '@/constants/apiRoues';
 import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
 import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCustomerAuth } from './auth-provider';
+import { useCustomerAuthActions } from './auth-provider';
 import type {
   CustomerAuthFlow,
   CustomerAuthResponse,
@@ -58,7 +58,7 @@ export function useRequestCustomerOtp() {
 // پس از تأیید، فقط snapshot مشتری یا تغییر مرحله را با state محلی هماهنگ می‌کند.
 export function useVerifyCustomerOtp() {
   const queryClient = useQueryClient();
-  const { acceptCustomer } = useCustomerAuth();
+  const { acceptCustomer } = useCustomerAuthActions();
   return useRQSender<CustomerAuthResponse<OtpVerificationResult>, { readonly code: string }>({
     request: {
       method: 'post',
@@ -83,7 +83,7 @@ export function useVerifyCustomerOtp() {
 // ثبت‌نام موفق را بدون دریافت grant یا credential به نشست حافظه‌ای منتقل می‌کند.
 export function useRegisterCustomer() {
   const queryClient = useQueryClient();
-  const { acceptCustomer } = useCustomerAuth();
+  const { acceptCustomer } = useCustomerAuthActions();
   return useRQSender<
     CustomerAuthResponse<CustomerRegistrationResult>,
     { readonly firstName: string; readonly lastName: string }
@@ -108,7 +108,7 @@ export function useRegisterCustomer() {
 
 // Logout را با CSRF نشست جاری ارسال و داده‌های حوزه مشتری را پاک می‌کند.
 export function useLogoutCustomer() {
-  const { clearCustomer } = useCustomerAuth();
+  const { clearCustomer } = useCustomerAuthActions();
   return useRQSender<ApiResponse<null, null, null>, void>({
     request: {
       method: 'post',

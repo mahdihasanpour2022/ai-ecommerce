@@ -1,15 +1,16 @@
 'use client';
 
 import { Skeleton } from '@/components/shared';
+import { ChevronIcon } from '@/components/shared/icons/chevron-icon';
 import { UiButton, UiSelect, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
-import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
-import type { CustomerSnapshot } from '@/features/customer-auth/customer-auth';
+import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { showLogoutConfirmationModal } from '@/features/customer-auth/components/modals/logout-confirmation/logout-confirmation-modal-controller';
+import type { CustomerSnapshot } from '@/features/customer-auth/customer-auth';
 import loginIcon from '@/public/assets/login/login-icon.png';
 import profileUsericon from '@/public/assets/login/profile-user-icon.webp';
 import Image from 'next/image';
-import { useRouter } from 'nextjs-toploader/app';
+import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 
 const CUSTOMER_ICON_SIZES = '(min-width: 640px) 24px, 20px';
@@ -53,6 +54,8 @@ function UnavailableAccount() {
 }
 
 function AuthenticatedCustomerMenu({ customer }: Readonly<{ customer: CustomerSnapshot }>) {
+  const { push } = useRouter();
+
   return (
     <UiSelect className="w-full">
       <UiSelect.Trigger
@@ -75,7 +78,16 @@ function AuthenticatedCustomerMenu({ customer }: Readonly<{ customer: CustomerSn
       </UiSelect.Trigger>
       <UiSelect.Content>
         <UiSelect.Label className="truncate">
-          {customer.firstName} {customer.lastName}
+          <UiButton
+            variant="style_2"
+            className="flex w-full items-center justify-between gap-1 px-0!"
+            onClick={() => push(AppRoutes.profile)}
+          >
+            <UiSpan variant="style_2" className="">
+              {customer.firstName} {customer.lastName}
+            </UiSpan>
+            <ChevronIcon className="h-4 w-4" direction="left" />
+          </UiButton>
         </UiSelect.Label>
         <UiSelect.Option
           value="logout"
@@ -90,7 +102,8 @@ function AuthenticatedCustomerMenu({ customer }: Readonly<{ customer: CustomerSn
 }
 
 const LoginSignup = () => {
-  const { status, customer } = useCustomerAuth();
+  const status = useCustomerAuthStore((state) => state.status);
+  const customer = useCustomerAuthStore((state) => state.customer);
   let content = <Skeleton className="h-11 w-full rounded-xl" />;
 
   if (status === 'anonymous') content = <AnonymousLogin />;

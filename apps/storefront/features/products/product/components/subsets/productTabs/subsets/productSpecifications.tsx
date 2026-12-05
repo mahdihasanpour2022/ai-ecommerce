@@ -1,4 +1,4 @@
-import { ChevronLeftIcon } from '@/components/shared/icons/chevron-icon';
+import { ChevronIcon } from '@/components/shared/icons/chevron-icon';
 import { UiButton, UiSpan } from '@/components/shared/ui';
 import { ProductSpecification } from '@/features/products/product/interfaces/productById';
 import { useId, useState } from 'react';
@@ -65,7 +65,7 @@ export const ProductSpecifications = ({ specifications }: Props) => {
         <UiSpan variant="style_2" className="text-nice-blue text-sm font-normal">
           {showAllSpecs ? 'بستن' : 'مشاهده بیشتر'}
         </UiSpan>
-        <ChevronLeftIcon
+        <ChevronIcon
           className={`text-nice-blue size-4 transition-transform duration-500 motion-reduce:transition-none ${
             showAllSpecs ? '-rotate-90' : 'rotate-0'
           }`}

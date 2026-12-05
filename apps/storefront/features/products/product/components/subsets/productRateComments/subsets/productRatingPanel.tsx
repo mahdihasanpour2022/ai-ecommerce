@@ -1,5 +1,5 @@
 import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
-import { useCustomerAuth } from '@/features/customer-auth/auth-provider';
+import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { showGuestCommentModal } from '@/features/products/product/components/modals/comment/guest-comment-modal-controller';
 import {
   showUserCommentModal,
@@ -23,7 +23,7 @@ interface ProductRatingPanelProps {
 }
 
 export const ProductRatingPanel = ({ product, rate }: ProductRatingPanelProps) => {
-  const { status: authStatus } = useCustomerAuth();
+  const authStatus = useCustomerAuthStore((state) => state.status);
   const eligibility = useRatingEligibility(product.id, authStatus === 'authenticated');
   const ratingMutation = useSubmitRating(product.id);
   const eligibilityState = eligibility.data?.singleResult;
