@@ -1,7 +1,5 @@
-import { Profile } from '@/features/(profile)/profile/components/profile';
-
 const ProfilePage = () => {
-  return <Profile />;
+  return;
 };
 
 export default ProfilePage;

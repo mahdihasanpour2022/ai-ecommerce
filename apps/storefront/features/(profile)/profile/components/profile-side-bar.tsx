@@ -1,3 +1,5 @@
+'use client';
+
 import { UiImage, UiP, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
@@ -45,12 +47,12 @@ export const ProfileSideBar = () => {
             key={route.en_name}
             href={route.href}
             aria-current={pathname === route.href ? 'page' : undefined}
-            className="border-foreground/10 flex w-full items-center justify-start gap-2 border-t"
+            className="border-foreground/10 flex w-full items-center justify-start gap-2 border-t pt-3"
           >
             <UiImage
               src={route.icon_src}
               alt={route.alt}
-              className="h-7! w-7!"
+              className="h-6! w-6!"
               width={350}
               height={350}
               variant="style_1"
@@ -58,8 +60,8 @@ export const ProfileSideBar = () => {
             <UiP
               variant="style_1"
               className={clsx(
-                'w-full! pt-3 text-sm! leading-4 font-bold!',
-                pathname === route.href ? 'text-nice-red/90' : 'text-foreground/60!',
+                'w-full! text-sm! leading-4 font-medium',
+                pathname === route.href ? 'text-foreground/70! font-bold!' : 'text-foreground/60!',
               )}
             >
               {route.fa_name}
