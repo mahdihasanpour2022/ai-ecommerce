@@ -5,6 +5,10 @@ const CUSTOMER_ADDRESS_ERROR = {
     statusCode: 400,
     message: 'اطلاعات آدرس معتبر نیست.',
   },
+  ADDRESS_LIMIT_REACHED: {
+    statusCode: 409,
+    message: 'حداکثر سه آدرس قابل ثبت است.',
+  },
 } as const;
 
 export type CustomerAddressErrorCode = keyof typeof CUSTOMER_ADDRESS_ERROR;

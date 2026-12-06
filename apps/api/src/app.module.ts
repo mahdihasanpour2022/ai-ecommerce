@@ -6,8 +6,10 @@ import { CatalogModule } from './catalog/catalog.module.js';
 import { ConfigurationModule } from './config/configuration.module.js';
 import type { ApiEnvironment } from './config/environment.js';
 import { CustomerAuthenticationModule } from './customer-authentication/customer-authentication.module.js';
+import { CustomerAddressModule } from './customer-address/customer-address.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { FavoriteModule } from './favorite/favorite.module.js';
+import { LocationModule } from './location/location.module.js';
 import { OrderModule } from './order/order.module.js';
 import { RatingModule } from './rating/rating.module.js';
 import { ReviewModule } from './review/review.module.js';
@@ -22,9 +24,11 @@ export class AppModule {
         DatabaseModule,
         AuthenticationModule,
         CustomerAuthenticationModule,
+        CustomerAddressModule,
         CatalogModule,
         CartModule,
         FavoriteModule,
+        LocationModule,
         OrderModule,
         RatingModule,
         ReviewModule,
