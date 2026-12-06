@@ -1,5 +1,9 @@
 const ProfilePage = () => {
-  return;
+  return (
+    <div className="">
+      <span className="">here is profile</span>
+    </div>
+  );
 };
 
 export default ProfilePage;

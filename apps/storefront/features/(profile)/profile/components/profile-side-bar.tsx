@@ -1,14 +1,15 @@
 'use client';
 
-import { UiImage, UiP, UiSpan } from '@/components/shared/ui';
+import { UiButton, UiImage, UiP, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { Route } from '@/interfaces/route';
+import accountInformationicon from '@/public/assets/login/profile-user-icon.webp';
 import addressIcon from '@/public/assets/profile/address-icon.webp';
 import clsx from 'clsx';
 import { StaticImageData } from 'next/image';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 interface ProfileRoute extends Route {
   icon_src: StaticImageData;
@@ -23,23 +24,35 @@ const profileRoutes: ProfileRoute[] = [
     icon_src: addressIcon,
     alt: 'address-icon',
   },
+  {
+    fa_name: 'اطلاعات حساب کاربری',
+    en_name: '/',
+    href: AppRoutes.profile,
+    icon_src: accountInformationicon,
+    alt: 'account-information-icon',
+  },
 ];
 
 export const ProfileSideBar = () => {
+  const { push } = useRouter();
   const pathname = usePathname();
   const customer = useCustomerAuthStore((state) => state.customer);
   const mobileDisplay = useCustomerAuthStore((state) => state.mobileDisplay);
 
   return (
     <aside className="border-foreground/10 grid-cols-1 rounded-xl border p-4">
-      <div className="flex w-full items-center justify-between gap-1 pb-3">
+      <UiButton
+        variant="style_2"
+        className="flex w-full items-center justify-between gap-1 pb-3"
+        onClick={() => push(AppRoutes.profile)}
+      >
         <UiSpan variant="style_1" className="font-bold!">
           {customer?.firstName} {customer?.lastName}
         </UiSpan>
         <UiSpan variant="style_7" className="font-bold!">
           {mobileDisplay}
         </UiSpan>
-      </div>
+      </UiButton>
 
       <div className="flex flex-col items-start justify-center gap-1 py-4">
         {profileRoutes.map((route) => (
@@ -61,7 +74,7 @@ export const ProfileSideBar = () => {
               variant="style_1"
               className={clsx(
                 'w-full! text-sm! leading-4 font-medium',
-                pathname === route.href ? 'text-foreground/70! font-bold!' : 'text-foreground/60!',
+                pathname === route.href ? 'text-nice-red/80 font-bold!' : 'text-foreground/60!',
               )}
             >
               {route.fa_name}

@@ -1,7 +1,8 @@
 generator client {
-  provider     = "prisma-client"
-  output       = "../src/generated/prisma"
-  moduleFormat = "cjs"
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  moduleFormat        = "cjs"
+  importFileExtension = "ts"
 }
 
 datasource db {
@@ -198,8 +199,53 @@ model Customer {
   orders        Order[]
   ratings       ProductRating[]
   reviews       ProductReview[]
+  addresses     CustomerAddress[]
 
   @@map("customers")
+}
+
+/// استان‌های نسخه‌بندی‌شدهٔ ایران را مستقل از سرویس‌های زمان اجرا نگه می‌دارد.
+model Province {
+  id        String   @id(map: "provinces_pkey") @db.Uuid
+  name      String   @unique(map: "provinces_name_key") @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  cities    City[]
+
+  @@map("provinces")
+}
+
+/// هر شهر مرجع را به دقیقاً یک استان متصل و برای انتخاب وابسته قابل واکشی می‌کند.
+model City {
+  id         String            @id(map: "cities_pkey") @db.Uuid
+  provinceId String            @map("province_id") @db.Uuid
+  name       String            @db.VarChar(100)
+  createdAt  DateTime          @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt  DateTime          @updatedAt @map("updated_at") @db.Timestamptz(3)
+  province   Province          @relation(fields: [provinceId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "cities_province_id_fkey")
+  addresses  CustomerAddress[]
+
+  @@index([provinceId, name, id], map: "cities_province_name_id_idx")
+  @@map("cities")
+}
+
+/// نشانی‌های پایدار هر مشتری را با شهر مرجع و سیاست نگه‌داری فعلی داده‌های مشتری متصل می‌کند.
+model CustomerAddress {
+  id          String   @id(map: "customer_addresses_pkey") @default(uuid()) @db.Uuid
+  customerId  String   @map("customer_id") @db.Uuid
+  cityId      String   @map("city_id") @db.Uuid
+  title       String   @db.VarChar(80)
+  addressLine String   @map("address_line") @db.VarChar(500)
+  plaque      String   @db.VarChar(20)
+  unit        String?  @db.VarChar(20)
+  postalCode  String   @map("postal_code") @db.VarChar(10)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "customer_addresses_customer_id_fkey")
+  city        City     @relation(fields: [cityId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "customer_addresses_city_id_fkey")
+
+  @@index([customerId], map: "customer_addresses_customer_id_idx")
+  @@map("customer_addresses")
 }
 
 /// سبد یکتای هر مشتری را بدون نگهداری داده‌های محاسباتی کاتالوگ ثبت می‌کند.
