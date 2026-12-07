@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, UseGuards } from '@nestjs/common';
-import { ApiCookieAuth, ApiExtension, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
+import { ApiBody, ApiCookieAuth, ApiExtension, ApiHeader, ApiOperation, ApiParam, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { safeInternalHttpException } from '../authentication/authentication-http.js';
 import { ApiErrorDto } from '../authentication/login.dto.js';
@@ -7,7 +7,13 @@ import { CustomerAccessGuard } from '../customer-authentication/customer-access.
 import { CurrentCustomerContext } from '../customer-authentication/customer-authentication-context.js';
 import type { CurrentCustomerAuthentication } from '../customer-authentication/customer-session.service.js';
 import { ApiSuccess } from '../http/api-response.js';
-import { CustomerAddressResponseDto, parseCreateCustomerAddressRequest, parseUpdateCustomerAddressRequest } from './customer-address.dto.js';
+import {
+  CreateCustomerAddressRequestDto,
+  CustomerAddressResponseDto,
+  parseCreateCustomerAddressRequest,
+  parseUpdateCustomerAddressRequest,
+  UpdateCustomerAddressRequestDto,
+} from './customer-address.dto.js';
 import { CustomerAddressError, toCustomerAddressHttpException } from './customer-address.errors.js';
 import { CustomerAddressService } from './customer-address.service.js';
 
@@ -33,9 +39,10 @@ export class CustomerAddressController {
   @ApiExtension('x-api-response-kind', 'single')
   @ApiSuccess({ code: 'CUSTOMER_ADDRESS_CREATED', message: 'آدرس با موفقیت ثبت شد.', kind: 'single' })
   @ApiOperation({ summary: 'Create an address for the authenticated customer' })
+  @ApiBody({ type: CreateCustomerAddressRequestDto })
   @ApiHeader({ name: 'X-CSRF-Token', required: true })
   @ApiResponse({ status: 201, type: CustomerAddressResponseDto })
-  @ApiResponse({ status: 400, type: ApiErrorDto })
+  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'VALIDATION_FAILED or LOCATION_MISMATCH.' })
   @ApiResponse({ status: 401, type: ApiErrorDto })
   @ApiResponse({ status: 403, type: ApiErrorDto })
   @ApiResponse({ status: 409, type: ApiErrorDto, description: 'سقف سه آدرس برای این مشتری پر شده است.' })
@@ -49,12 +56,13 @@ export class CustomerAddressController {
   @ApiSuccess({ code: 'CUSTOMER_ADDRESS_UPDATED', message: 'آدرس با موفقیت ویرایش شد.', kind: 'single' })
   @ApiOperation({ summary: 'Update an address belonging to the authenticated customer' })
   @ApiParam({ name: 'addressId', format: 'uuid' })
+  @ApiBody({ type: UpdateCustomerAddressRequestDto })
   @ApiHeader({ name: 'X-CSRF-Token', required: true })
   @ApiResponse({ status: 200, type: CustomerAddressResponseDto })
-  @ApiResponse({ status: 400, type: ApiErrorDto })
+  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'BAD_REQUEST for an invalid UUID, VALIDATION_FAILED, or LOCATION_MISMATCH.' })
   @ApiResponse({ status: 401, type: ApiErrorDto })
   @ApiResponse({ status: 403, type: ApiErrorDto })
-  @ApiResponse({ status: 404, type: ApiErrorDto })
+  @ApiResponse({ status: 404, type: ApiErrorDto, description: 'ADDRESS_NOT_FOUND.' })
   @ApiResponse({ status: 500, type: ApiErrorDto })
   update(@CurrentCustomerContext() auth: CurrentCustomerAuthentication, @Param('addressId', new ParseUUIDPipe({ version: '4' })) addressId: string, @Body() body: unknown): Promise<CustomerAddressResponseDto> {
     return this.handle(() => this.addresses.update(auth.customer.id, addressId, parseUpdateCustomerAddressRequest(body)));
@@ -67,10 +75,10 @@ export class CustomerAddressController {
   @ApiParam({ name: 'addressId', format: 'uuid' })
   @ApiHeader({ name: 'X-CSRF-Token', required: true })
   @ApiResponse({ status: 200 })
-  @ApiResponse({ status: 400, type: ApiErrorDto })
+  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'BAD_REQUEST: invalid address UUID.' })
   @ApiResponse({ status: 401, type: ApiErrorDto })
   @ApiResponse({ status: 403, type: ApiErrorDto })
-  @ApiResponse({ status: 404, type: ApiErrorDto })
+  @ApiResponse({ status: 404, type: ApiErrorDto, description: 'ADDRESS_NOT_FOUND.' })
   @ApiResponse({ status: 500, type: ApiErrorDto })
   remove(@CurrentCustomerContext() auth: CurrentCustomerAuthentication, @Param('addressId', new ParseUUIDPipe({ version: '4' })) addressId: string): Promise<void> {
     return this.handle(() => this.addresses.remove(auth.customer.id, addressId));

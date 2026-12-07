@@ -25,7 +25,7 @@ export class LocationController {
   @ApiOperation({ summary: 'List cities belonging to a province for customer address forms' })
   @ApiQuery({ name: 'provinceId', required: true, format: 'uuid' })
   @ApiResponse({ status: 200, type: LocationOptionDto, isArray: true })
-  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'VALIDATION_FAILED.' })
+  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'BAD_REQUEST: invalid province UUID.' })
   @ApiResponse({ status: 500, type: ApiErrorDto })
   listCities(
     @Query('provinceId', new ParseUUIDPipe({ version: '4' })) provinceId: string,
