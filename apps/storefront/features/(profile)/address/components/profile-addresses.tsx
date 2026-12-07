@@ -9,6 +9,7 @@ import {
   showCreateCustomerAddressModal,
   showEditCustomerAddressModal,
 } from './customer-address-modal-controller';
+import { showDeleteCustomerAddressModal } from './delete-customer-address-modal-controller';
 
 // اطلاعات ضروری آدرس را بدون شکستن چیدمان موبایل و با کنترل ویرایش قابل دسترس نمایش می‌دهد.
 function CustomerAddressCard({ address }: { readonly address: CustomerAddress }) {
@@ -18,21 +19,29 @@ function CustomerAddressCard({ address }: { readonly address: CustomerAddress })
         <h2 className="text-foreground min-w-0 text-base font-bold wrap-break-word sm:text-lg">
           {address.title}
         </h2>
-        <svg
-          role="img"
+        <UiButton
+          type="button"
+          variant="style_2"
+          size="icon"
+          className="text-nice-red hover:bg-nice-red/10 focus-visible:outline-nice-red w-fit! shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2"
           aria-label={`حذف آدرس ${address.title}`}
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.8"
-          className="text-nice-red size-6 shrink-0"
+          onClick={() => showDeleteCustomerAddressModal(address)}
         >
-          <path
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"
-          />
-        </svg>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.8"
+            className="size-6"
+          >
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v5m4-5v5"
+            />
+          </svg>
+        </UiButton>
       </div>
 
       <dl className="text-foreground/70 grid min-w-0 gap-3 text-sm leading-7">
