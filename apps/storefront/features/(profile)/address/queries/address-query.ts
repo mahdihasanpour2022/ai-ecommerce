@@ -4,3 +4,7 @@ export const addressKeys = {
   all: addressRootKey,
   list: () => [...addressRootKey, 'list'] as const,
 };
+
+export const addressMutationKeys = {
+  create: () => [...addressRootKey, 'create'] as const,
+};

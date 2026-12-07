@@ -1,38 +1,45 @@
+import { toEnglishDigits } from '@/utils/toEnglishDigits';
 import { z } from 'zod';
 
-const requiredText = (label: string) =>
-  z.string().trim().min(1, `${label} الزامی است.`);
+// متن‌های آدرس را پیش از ارسال trim و با محدودیت قرارداد Backend اعتبارسنجی می‌کند.
+const requiredText = (label: string, maximum: number) =>
+  z.string().trim().min(1, `${label} الزامی است.`).max(maximum, `${label} بیش از حد مجاز است.`);
 
-// قالب کدپستی را مطابق قرارداد ورودی آدرس محدود می‌کند.
-const postalCode = requiredText('کدپستی').regex(/^\d{10}$/, 'کدپستی باید ۱۰ رقم باشد.');
+// شناسه مکان را فقط در قالب UUID پذیرفته‌شده Backend قبول می‌کند.
+const locationId = (label: string) =>
+  requiredText(label, 36).regex(
+    /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
+    `${label} معتبر نیست.`,
+  );
+
+// ارقام محلی کدپستی را به مقدار پایدار ASCII تبدیل می‌کند.
+const postalCode = requiredText('کدپستی', 10)
+  .transform(toEnglishDigits)
+  .pipe(z.string().regex(/^\d{10}$/, 'کدپستی باید ۱۰ رقم باشد.'));
+
+// مقدار خالی واحد را حذف و مقدار واردشده را مانند سایر متن‌ها محدود می‌کند.
+const optionalUnit = z
+  .union([z.literal(''), requiredText('واحد', 20)])
+  .transform((value) => value || undefined)
+  .optional();
 
 export const customerAddressCreateSchema = z.object({
-  title: requiredText('عنوان'),
-  provinceId: requiredText('استان'),
-  cityId: requiredText('شهر'),
-  addressLine: requiredText('نشانی'),
-  plaque: requiredText('پلاک'),
+  title: requiredText('عنوان', 80),
+  provinceId: locationId('استان'),
+  cityId: locationId('شهر'),
+  addressLine: requiredText('نشانی', 500),
+  plaque: requiredText('پلاک', 20),
   postalCode,
-  unit: z.string().optional(),
+  unit: optionalUnit,
 });
 
-export const customerAddressUpdateSchema = customerAddressCreateSchema.partial().extend({
-  title: z.string().trim().min(1, 'عنوان نمی‌تواند خالی باشد.').optional(),
-  provinceId: z.string().trim().min(1, 'استان نمی‌تواند خالی باشد.').optional(),
-  cityId: z.string().trim().min(1, 'شهر نمی‌تواند خالی باشد.').optional(),
-  addressLine: z.string().trim().min(1, 'نشانی نمی‌تواند خالی باشد.').optional(),
-  plaque: z.string().trim().min(1, 'پلاک نمی‌تواند خالی باشد.').optional(),
-  postalCode: z.string().trim().min(1, 'کدپستی نمی‌تواند خالی باشد.').regex(/^\d{10}$/, 'کدپستی باید ۱۰ رقم باشد.').optional(),
-  unit: z.string().optional(),
-});
+// ویرایش را partial نگه می‌دارد اما payload خالی را عبور نمی‌دهد.
+export const customerAddressUpdateSchema = customerAddressCreateSchema
+  .partial()
+  .refine((values) => Object.values(values).some((value) => value !== undefined), {
+    message: 'حداقل یک فیلد باید تغییر کند.',
+  });
 
-export type CustomerAddressFormValues = z.infer<typeof customerAddressCreateSchema>;
-export type CustomerAddressFormInput = {
-  title: string;
-  provinceId: string;
-  cityId: string;
-  addressLine: string;
-  plaque: string;
-  postalCode: string;
-  unit?: string;
-};
+export type CustomerAddressFormInput = z.input<typeof customerAddressCreateSchema>;
+export type CustomerAddressFormValues = z.output<typeof customerAddressCreateSchema>;
+export type CustomerAddressUpdateFormValues = z.output<typeof customerAddressUpdateSchema>;

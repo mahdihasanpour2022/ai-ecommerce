@@ -8,14 +8,15 @@ import { useGetProvinces } from '../hooks/use-get-provinces';
 import type { CustomerAddress } from '../interfaces/customer-address';
 import {
   customerAddressCreateSchema,
+  customerAddressUpdateSchema,
   type CustomerAddressFormInput,
-  type CustomerAddressFormValues,
+  type CustomerAddressUpdateFormValues,
 } from '../schemas/customer-address-schema';
 
 interface CustomerAddressFormProps {
   readonly address?: CustomerAddress;
   readonly pending?: boolean;
-  readonly onSubmit: (values: CustomerAddressFormValues) => void | Promise<void>;
+  readonly onSubmit: (values: CustomerAddressUpdateFormValues) => void | Promise<void>;
 }
 
 // فرم مشترک آدرس را برای ایجاد و ویرایش با اعتبارسنجی زنده فراهم می‌کند.
@@ -25,8 +26,12 @@ export function CustomerAddressForm({
   onSubmit,
 }: CustomerAddressFormProps) {
   const provincesQuery = useGetProvinces();
-  const form = useForm<CustomerAddressFormInput, unknown, CustomerAddressFormValues>({
-    resolver: zodResolver(customerAddressCreateSchema),
+  const form = useForm<
+    CustomerAddressFormInput,
+    unknown,
+    CustomerAddressUpdateFormValues
+  >({
+    resolver: zodResolver(address ? customerAddressUpdateSchema : customerAddressCreateSchema),
     mode: 'onChange',
     defaultValues: address
       ? {
@@ -51,17 +56,27 @@ export function CustomerAddressForm({
   const provinceId = useWatch({ control: form.control, name: 'provinceId' }) ?? '';
   const citiesQuery = useGetCities(provinceId);
   const errors = form.formState.errors;
+  const submitting = pending || form.formState.isSubmitting;
 
-  // داده‌های فرم را پس از اعتبارسنجی به قرارداد خروجی schema تحویل می‌دهد.
-  const submitForm = form.handleSubmit((values) => onSubmit(values));
+  // ارسال را تا پایان درخواست قبلی تک‌مرحله‌ای نگه می‌دارد.
+  const submitForm = form.handleSubmit(async (values) => {
+    if (submitting) return;
+    await onSubmit(values);
+  });
 
   return (
-    <form noValidate onSubmit={submitForm} className="grid w-full grid-cols-1 gap-5 md:grid-cols-2">
+    <form
+      noValidate
+      aria-busy={submitting}
+      onSubmit={submitForm}
+      className="grid w-full grid-cols-1 gap-5 md:grid-cols-2"
+    >
       <UiInputTextField
         id="address-title"
         label="عنوان آدرس"
         type="text"
         required
+        disabled={submitting}
         errorMessage={errors.title?.message}
         {...form.register('title')}
       />
@@ -80,7 +95,9 @@ export function CustomerAddressForm({
               استان *
             </label>
             <UiSelect.Trigger
+              ref={field.ref}
               id="province-select"
+              disabled={submitting}
               onBlur={field.onBlur}
               aria-invalid={Boolean(errors.provinceId)}
               aria-describedby={errors.provinceId ? 'province-error' : undefined}
@@ -113,8 +130,9 @@ export function CustomerAddressForm({
               شهر *
             </label>
             <UiSelect.Trigger
+              ref={field.ref}
               id="city-select"
-              disabled={!provinceId}
+              disabled={!provinceId || submitting}
               onBlur={field.onBlur}
               aria-invalid={Boolean(errors.cityId)}
               aria-describedby={errors.cityId ? 'city-error' : undefined}
@@ -141,6 +159,7 @@ export function CustomerAddressForm({
         id="address-line"
         label="نشانی"
         required
+        disabled={submitting}
         errorMessage={errors.addressLine?.message}
         {...form.register('addressLine')}
       />
@@ -149,6 +168,7 @@ export function CustomerAddressForm({
         label="پلاک"
         type="text"
         required
+        disabled={submitting}
         errorMessage={errors.plaque?.message}
         {...form.register('plaque')}
       />
@@ -158,6 +178,7 @@ export function CustomerAddressForm({
         type="text"
         inputMode="numeric"
         required
+        disabled={submitting}
         errorMessage={errors.postalCode?.message}
         {...form.register('postalCode')}
       />
@@ -165,26 +186,17 @@ export function CustomerAddressForm({
         id="address-unit"
         label="واحد"
         type="text"
+        disabled={submitting}
         errorMessage={errors.unit?.message}
         {...form.register('unit')}
       />
       <UiButton
         type="submit"
-        disabled={!form.formState.isValid || pending}
-        aria-busy={pending}
+        loading={submitting}
+        disabled={submitting}
         className="min-h-11 disabled:cursor-not-allowed disabled:opacity-50"
       >
-        {pending ? (
-          <>
-            <span
-              className="me-2 inline-block size-4 animate-spin rounded-full border-2 border-current border-e-transparent"
-              aria-hidden="true"
-            />
-            در حال ثبت…
-          </>
-        ) : (
-          'ثبت آدرس'
-        )}
+        {submitting ? 'در حال ثبت…' : address ? 'ویرایش آدرس' : 'ثبت آدرس'}
       </UiButton>
     </form>
   );
