@@ -3,46 +3,18 @@
 import { UiButton, UiHeading } from '@/components/shared/ui';
 import { useEffect, useRef } from 'react';
 import { ModalWrapper } from 'reoverlay';
+import {
+  toCreateCustomerAddressPayload,
+  toUpdateCustomerAddressPayload,
+} from '../customer-address-payload';
 import { useCreateCustomerAddress } from '../hooks/use-create-customer-address';
 import { useUpdateCustomerAddress } from '../hooks/use-update-customer-address';
-import type { CustomerAddressInput, CustomerAddressUpdate } from '../interfaces/customer-address';
-import {
-  customerAddressCreateSchema,
-  type CustomerAddressUpdateFormValues,
-} from '../schemas/customer-address-schema';
+import type { CustomerAddressUpdateFormValues } from '../schemas/customer-address-schema';
 import { CustomerAddressForm } from './customer-address-form';
 import {
   hideCustomerAddressModal,
   type CustomerAddressModalProps,
 } from './customer-address-modal-controller';
-
-// خروجی schema ثبت را بدون property اختیاریِ undefined به قرارداد درخواست تبدیل می‌کند.
-function toCreatePayload(values: CustomerAddressUpdateFormValues): CustomerAddressInput {
-  const parsedValues = customerAddressCreateSchema.parse(values);
-
-  return {
-    title: parsedValues.title,
-    provinceId: parsedValues.provinceId,
-    cityId: parsedValues.cityId,
-    addressLine: parsedValues.addressLine,
-    plaque: parsedValues.plaque,
-    postalCode: parsedValues.postalCode,
-    ...(parsedValues.unit === undefined ? {} : { unit: parsedValues.unit }),
-  };
-}
-
-// فقط فیلدهای تعریف‌شده را وارد payload ویرایش می‌کند تا معنای optional دقیق بماند.
-function toUpdatePayload(values: CustomerAddressUpdateFormValues): CustomerAddressUpdate {
-  return {
-    ...(values.title === undefined ? {} : { title: values.title }),
-    ...(values.provinceId === undefined ? {} : { provinceId: values.provinceId }),
-    ...(values.cityId === undefined ? {} : { cityId: values.cityId }),
-    ...(values.addressLine === undefined ? {} : { addressLine: values.addressLine }),
-    ...(values.plaque === undefined ? {} : { plaque: values.plaque }),
-    ...(values.postalCode === undefined ? {} : { postalCode: values.postalCode }),
-    ...(values.unit === undefined ? {} : { unit: values.unit }),
-  };
-}
 
 // مودال مشترک، چرخه ثبت و ویرایش را با حفظ داده‌های فرم در خطا مدیریت می‌کند.
 export function CustomerAddressModal({ address }: CustomerAddressModalProps) {
@@ -93,10 +65,10 @@ export function CustomerAddressModal({ address }: CustomerAddressModalProps) {
       if (address) {
         await updateAddress.mutateAsync({
           addressId: address.id,
-          input: toUpdatePayload(values),
+          input: toUpdateCustomerAddressPayload(values),
         });
       } else {
-        await createAddress.mutateAsync(toCreatePayload(values));
+        await createAddress.mutateAsync(toCreateCustomerAddressPayload(values));
       }
       hideCustomerAddressModal();
     } catch {

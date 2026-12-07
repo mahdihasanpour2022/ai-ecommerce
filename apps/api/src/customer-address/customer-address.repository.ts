@@ -37,7 +37,9 @@ export class CustomerAddressRepository {
   // قفل تراکنشی مالک، شمارش و درج را در برابر ثبت هم‌زمان سریالی می‌کند.
   createWithinLimit(customerId: string, input: CreateCustomerAddressInput) {
     return this.prisma.$transaction(async (transaction) => {
-      await transaction.$queryRaw`SELECT pg_advisory_xact_lock(hashtextextended(${customerId}, 0))`;
+      await transaction.$queryRaw`
+        SELECT pg_advisory_xact_lock(hashtextextended(${customerId}, 0))::text AS lock_result
+      `;
       const count = await transaction.customerAddress.count({ where: { customerId } });
       if (count >= 3) return null;
       return transaction.customerAddress.create({
@@ -48,7 +50,7 @@ export class CustomerAddressRepository {
           addressLine: input.addressLine,
           plaque: input.plaque,
           postalCode: input.postalCode,
-          unit: input.unit,
+          ...(input.unit === undefined ? {} : { unit: input.unit }),
         },
         select: ADDRESS_SELECT,
       });

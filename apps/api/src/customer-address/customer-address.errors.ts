@@ -5,6 +5,14 @@ const CUSTOMER_ADDRESS_ERROR = {
     statusCode: 400,
     message: 'اطلاعات آدرس معتبر نیست.',
   },
+  LOCATION_MISMATCH: {
+    statusCode: 400,
+    message: 'شهر انتخاب‌شده متعلق به استان انتخاب‌شده نیست.',
+  },
+  ADDRESS_NOT_FOUND: {
+    statusCode: 404,
+    message: 'آدرس مورد نظر یافت نشد.',
+  },
   ADDRESS_LIMIT_REACHED: {
     statusCode: 409,
     message: 'حداکثر سه آدرس قابل ثبت است.',

@@ -1,0 +1,95 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import test from 'node:test';
+
+// فایل مصرف‌کننده را مستقل از پوشه اجرای فرمان، از ریشه Storefront می‌خواند.
+function readStorefrontSource(relativePath: string): string {
+  return readFileSync(resolve(__dirname, '..', '..', relativePath), 'utf8');
+}
+
+void test('فیلدهای اصلی الزامی و واحد اختیاری است', () => {
+  const schemaSource = readStorefrontSource(
+    'features/(profile)/address/schemas/customer-address-schema.ts',
+  );
+
+  for (const field of ['title', 'provinceId', 'cityId', 'addressLine', 'plaque'] as const) {
+    assert.match(schemaSource, new RegExp(`${field}: (?:requiredText|locationId)\\(`, 'u'));
+  }
+  assert.match(schemaSource, /postalCode,/u);
+  assert.match(schemaSource, /unit: optionalUnit/u);
+  assert.match(schemaSource, /\.transform\(\(value\) => value \|\| undefined\)[\s\S]*\.optional\(\)/u);
+});
+
+void test('کدپستی نامعتبر را پیش از ارسال رد می‌کند', () => {
+  const schemaSource = readStorefrontSource(
+    'features/(profile)/address/schemas/customer-address-schema.ts',
+  );
+
+  assert.match(schemaSource, /\.transform\(toEnglishDigits\)/u);
+  assert.match(schemaSource, /regex\(\/\^\\d\{10\}\$\//u);
+});
+
+void test('payload ثبت و ویرایش فقط مقادیر معتبر قرارداد را نگه می‌دارد', () => {
+  const payloadSource = readStorefrontSource(
+    'features/(profile)/address/customer-address-payload.ts',
+  );
+
+  assert.match(payloadSource, /customerAddressCreateSchema\.parse\(values\)/u);
+  for (const field of [
+    'title',
+    'provinceId',
+    'cityId',
+    'addressLine',
+    'plaque',
+    'postalCode',
+  ] as const) {
+    assert.match(payloadSource, new RegExp(`${field}: parsedValues\\.${field}`, 'u'));
+    assert.match(
+      payloadSource,
+      new RegExp(`values\\.${field} === undefined \\? \\{\\} : \\{ ${field}: values\\.${field} \\}`),
+    );
+  }
+  assert.match(payloadSource, /parsedValues\.unit === undefined \? \{\} : \{ unit: parsedValues\.unit \}/u);
+  assert.match(payloadSource, /values\.unit === undefined \? \{\} : \{ unit: values\.unit \}/u);
+});
+
+void test('تغییر استان، شهر قبلی را reset می‌کند', () => {
+  const formSource = readStorefrontSource(
+    'features/(profile)/address/components/customer-address-form.tsx',
+  );
+
+  assert.match(
+    formSource,
+    /onValueChange=\{\(value\) => \{[\s\S]*field\.onChange\(value\);[\s\S]*form\.setValue\('cityId', '', \{ shouldValidate: true, shouldDirty: true \}\)/u,
+  );
+});
+
+void test('جریان اصلی مودال‌ها فقط پس از موفقیت می‌بندد و لیست را invalidate می‌کند', () => {
+  const registrySource = readStorefrontSource(
+    'features/(profile)/address/components/modal-registry.ts',
+  );
+  const formModalSource = readStorefrontSource(
+    'features/(profile)/address/components/customer-address-modal.tsx',
+  );
+  const deleteModalSource = readStorefrontSource(
+    'features/(profile)/address/components/delete-customer-address-modal.tsx',
+  );
+  const createHookSource = readStorefrontSource(
+    'features/(profile)/address/hooks/use-create-customer-address.ts',
+  );
+  const deleteHookSource = readStorefrontSource(
+    'features/(profile)/address/hooks/use-delete-customer-address.ts',
+  );
+  const senderSource = readStorefrontSource('hooks/rq_hooks/use-rq-sender.ts');
+
+  assert.match(registrySource, /CustomerAddressModal/u);
+  assert.match(registrySource, /DeleteCustomerAddressModal/u);
+  assert.match(formModalSource, /await (?:updateAddress|createAddress)\.mutateAsync/u);
+  assert.match(formModalSource, /hideCustomerAddressModal\(\);[\s\S]*catch/u);
+  assert.match(deleteModalSource, /if \(deletionPending\) return;/u);
+  assert.match(deleteModalSource, /await deleteAddress\.mutateAsync\(address\.id\);[\s\S]*hideDeleteCustomerAddressModal\(\);[\s\S]*catch/u);
+  assert.match(createHookSource, /invalidateQueryKeys: \[addressKeys\.list\(\)\]/u);
+  assert.match(deleteHookSource, /invalidateQueryKeys: \[addressKeys\.list\(\)\]/u);
+  assert.match(senderSource, /await Promise\.all\([\s\S]*queryClient\.invalidateQueries/u);
+});
