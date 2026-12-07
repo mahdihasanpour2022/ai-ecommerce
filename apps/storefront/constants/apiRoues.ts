@@ -17,6 +17,14 @@ export const ApiRoutes = {
     `/rating/${encodeURIComponent(productId)}/eligibility`,
   review: (productId: string) => `/review/${encodeURIComponent(productId)}`,
   banner_content: (bannerId: string) => `/catalog/banners/${encodeURIComponent(bannerId)}/content`,
+  locations: {
+    provinces: '/locations/provinces',
+    cities: '/locations/cities',
+  },
+  customerAddresses: {
+    list: '/customer-addresses',
+    item: (addressId: string) => `/customer-addresses/${encodeURIComponent(addressId)}`,
+  },
   customerAuth: {
     bootstrap: '/customer-auth/bootstrap',
     flow: '/customer-auth/flow',
