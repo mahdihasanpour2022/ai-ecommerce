@@ -1,5 +1,5 @@
+import type { CustomerAddress } from '@/features/(profile)/address/interfaces/customer-address';
 import { Reoverlay } from 'reoverlay';
-import type { CustomerAddress } from '../interfaces/customer-address';
 
 export const CUSTOMER_ADDRESS_MODAL_NAME = 'CustomerAddressModal';
 

@@ -31,13 +31,13 @@ Create accepts only `title`, `provinceId`, `cityId`, `addressLine`, `plaque`, `p
 
 | Field | Implemented contract |
 | --- | --- |
-| `title` | Plain text, trimmed/normalized by the shared plain-text boundary, 1–80 code points |
-| `provinceId` | Canonical UUID |
-| `cityId` | Canonical UUID whose city belongs to the effective province |
+| `title` | Persian letters, Persian/Arabic/ASCII digits, and internal spaces only, trimmed/normalized, 1–80 code points |
+| `provinceId` | Stable canonical UUID v5 from the versioned location dataset |
+| `cityId` | Stable canonical UUID v5 whose city belongs to the effective province |
 | `addressLine` | Plain text, 1–500 code points |
-| `plaque` | Plain text, 1–20 code points |
-| `postalCode` | Exactly 10 digits after Persian/Arabic digits are normalized to ASCII |
-| `unit` | Optional plain text, 1–20 code points when present |
+| `plaque` | Digits only, 1–20 digits after Persian/Arabic digits are normalized to ASCII |
+| `postalCode` | Exactly 10 digits after Persian/Arabic digits are normalized to ASCII; format validation does not prove that the code is assigned |
+| `unit` | Optional digits only, 1–20 digits after Persian/Arabic digits are normalized to ASCII |
 
 Update cannot clear `unit` with `null` or an empty string. If only one of `provinceId` or `cityId` changes, the Backend validates it against the other value already stored on the owned address.
 
@@ -74,7 +74,7 @@ Stable UUIDs and upserts make the seed repeatable: rerunning it updates names an
 
 ## Storefront behavior
 
-The Persian RTL page implements loading, failure, empty, and populated states; create/edit and delete confirmation modals; awaited list invalidation after successful mutations; and safe Toast messages. Creation is disabled after three loaded addresses. The form keeps persistent labels and linked errors, resets City when Province changes, prevents duplicate pending submissions, and preserves entered values after a failed mutation.
+The Persian RTL page implements loading, failure, empty, and populated states; create/edit and delete confirmation modals; awaited list invalidation after successful mutations; and safe Toast messages. Creation is disabled after three loaded addresses. The form keeps persistent labels and linked errors, resets City when Province changes, prevents duplicate pending submissions, and preserves entered values after an ordinary failed mutation. On submit, the shared plain-text security validator rejects common executable/XSS signatures in the address line before any request, clears the form, reports a Persian error, and focuses the address field; Backend validation remains authoritative.
 
 The page uses the existing Tailwind light/dark tokens and responsive address cards. Final owner usability approval remains separate from automated validation and this contract review.
 

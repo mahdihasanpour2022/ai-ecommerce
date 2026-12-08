@@ -13,21 +13,38 @@ void test('فیلدهای اصلی الزامی و واحد اختیاری اس�
     'features/(profile)/address/schemas/customer-address-schema.ts',
   );
 
-  for (const field of ['title', 'provinceId', 'cityId', 'addressLine', 'plaque'] as const) {
+  for (const field of ['provinceId', 'cityId', 'addressLine'] as const) {
     assert.match(schemaSource, new RegExp(`${field}: (?:requiredText|locationId)\\(`, 'u'));
   }
+  assert.match(schemaSource, /title,/u);
+  assert.match(schemaSource, /plaque: numericText\('پلاک', 20\)/u);
   assert.match(schemaSource, /postalCode,/u);
   assert.match(schemaSource, /unit: optionalUnit/u);
   assert.match(schemaSource, /\.transform\(\(value\) => value \|\| undefined\)[\s\S]*\.optional\(\)/u);
 });
 
-void test('کدپستی نامعتبر را پیش از ارسال رد می‌کند', () => {
+void test('عنوان، پلاک، واحد و کدپستی را با قرارداد محلی پیش از ارسال محدود می‌کند', () => {
   const schemaSource = readStorefrontSource(
     'features/(profile)/address/schemas/customer-address-schema.ts',
   );
 
+  assert.match(schemaSource, /PERSIAN_TITLE_PATTERN/u);
+  assert.match(schemaSource, /عنوان آدرس فقط می‌تواند شامل حروف فارسی، عدد و فاصله باشد/u);
+  assert.match(schemaSource, /numericText\('پلاک', 20\)/u);
+  assert.match(schemaSource, /numericText\('واحد', 20\)/u);
   assert.match(schemaSource, /\.transform\(toEnglishDigits\)/u);
-  assert.match(schemaSource, /regex\(\/\^\\d\{10\}\$\//u);
+  assert.match(schemaSource, /regex\(\/\^\[0-9\]\{10\}\$\/u/u);
+});
+
+void test('نشانی مشکوک را پیش از درخواست رد و همه ورودی‌ها را خالی می‌کند', () => {
+  const formSource = readStorefrontSource(
+    'features/(profile)/address/components/customer-address-form.tsx',
+  );
+
+  assert.match(formSource, /validatePlainText\(form\.getValues\('addressLine'\)\)/u);
+  assert.match(formSource, /form\.reset\(EMPTY_ADDRESS_FORM_VALUES\)/u);
+  assert.match(formSource, /toast\.error\('نشانی شامل محتوای غیرمجاز است\.'\)/u);
+  assert.match(formSource, /form\.setFocus\('addressLine'\)/u);
 });
 
 void test('payload ثبت و ویرایش فقط مقادیر معتبر قرارداد را نگه می‌دارد', () => {
@@ -70,7 +87,7 @@ void test('جریان اصلی مودال‌ها فقط پس از موفقیت �
     'features/(profile)/address/components/modal-registry.ts',
   );
   const formModalSource = readStorefrontSource(
-    'features/(profile)/address/components/customer-address-modal.tsx',
+    'features/(profile)/address/components/modals/customer-address-modal.tsx',
   );
   const deleteModalSource = readStorefrontSource(
     'features/(profile)/address/components/delete-customer-address-modal.tsx',

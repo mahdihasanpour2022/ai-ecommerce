@@ -1,4 +1,4 @@
-import { Controller, Get, ParseUUIDPipe, Query } from '@nestjs/common';
+import { BadRequestException, Controller, Get, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiOperation, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
 
 import { ApiErrorDto } from '../authentication/login.dto.js';
@@ -28,7 +28,18 @@ export class LocationController {
   @ApiResponse({ status: 400, type: ApiErrorDto, description: 'BAD_REQUEST: invalid province UUID.' })
   @ApiResponse({ status: 500, type: ApiErrorDto })
   listCities(
-    @Query('provinceId', new ParseUUIDPipe({ version: '4' })) provinceId: string,
+    @Query(
+      'provinceId',
+      new ParseUUIDPipe({
+        version: '5',
+        exceptionFactory: () =>
+          new BadRequestException({
+            code: 'BAD_REQUEST',
+            message: 'شناسه استان معتبر نیست.',
+          }),
+      }),
+    )
+    provinceId: string,
   ): ReturnType<LocationService['listCities']> {
     return this.locations.listCities(provinceId);
   }

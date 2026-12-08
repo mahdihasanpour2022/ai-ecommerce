@@ -25,6 +25,7 @@ const TERMINAL_AUTH_CODES = new Set([
 ]);
 const terminalAuthenticationListeners = new Set<() => void>();
 const refreshedAuthenticationListeners = new Set<() => void>();
+const PERSIAN_TEXT_PATTERN = /[\u0600-\u06ff]/u;
 
 export interface CustomerAuthRequestPolicy {
   readonly csrf?: boolean;
@@ -52,6 +53,10 @@ function fallbackFailureMessage(kind: HttpFailureKind): string {
   return 'انجام درخواست ممکن نشد. لطفاً دوباره تلاش کنید.';
 }
 
+function safeFailureMessage(kind: HttpFailureKind, message: string | null): string {
+  return message && PERSIAN_TEXT_PATTERN.test(message) ? message : fallbackFailureMessage(kind);
+}
+
 export class StorefrontHttpError extends Error {
   constructor(
     readonly kind: HttpFailureKind,
@@ -61,7 +66,7 @@ export class StorefrontHttpError extends Error {
     readonly details: readonly string[] = [],
     message: string | null = null,
   ) {
-    super(message ?? fallbackFailureMessage(kind));
+    super(safeFailureMessage(kind, message));
     this.name = 'StorefrontHttpError';
   }
 }

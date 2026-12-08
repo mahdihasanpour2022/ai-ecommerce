@@ -40,7 +40,7 @@ export const ProfileSideBar = () => {
   const mobileDisplay = useCustomerAuthStore((state) => state.mobileDisplay);
 
   return (
-    <aside className="border-foreground/10 grid-cols-1 rounded-xl border p-4">
+    <aside className="border-foreground/10 h-fit grid-cols-1 rounded-xl border p-4">
       <UiButton
         variant="style_2"
         className="flex w-full items-center justify-between gap-1 pb-3"

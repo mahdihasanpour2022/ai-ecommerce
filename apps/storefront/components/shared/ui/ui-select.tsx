@@ -5,6 +5,7 @@ import type {
   ButtonHTMLAttributes,
   HTMLAttributes,
   KeyboardEvent,
+  LabelHTMLAttributes,
   MutableRefObject,
   ReactNode,
   Ref,
@@ -135,7 +136,7 @@ const UiSelectTrigger = forwardRef<HTMLButtonElement, UiSelectTriggerProps>(
         aria-expanded={open}
         aria-haspopup="listbox"
         className={clsx(
-          'focus-visible:outline-brand cursor-pointer focus-visible:outline-3 focus-visible:outline-offset-2',
+          'focus-visible:outline-brand text-foreground/60 disabled:text-foreground/20! cursor-pointer text-xs focus-visible:outline-3 focus-visible:outline-offset-2',
           className,
         )}
         onClick={(event) => {
@@ -191,7 +192,7 @@ const UiSelectContent = forwardRef<HTMLDivElement, UiSelectContentProps>(functio
       role="listbox"
       aria-labelledby={triggerId}
       className={clsx(
-        'bg-background border-foreground/15 absolute inset-e-0 z-50 mt-2 w-44 overflow-hidden rounded-xl border p-1 shadow-lg',
+        'bg-background border-foreground/15 absolute inset-e-0 z-50 mt-1 max-h-60 w-44 overflow-y-auto rounded-r-lg border p-1 shadow-lg',
         className,
       )}
       onKeyDown={(event) => {
@@ -220,22 +221,33 @@ const UiSelectContent = forwardRef<HTMLDivElement, UiSelectContentProps>(functio
   );
 });
 
-export type UiSelectLabelProps = HTMLAttributes<HTMLDivElement>;
+const LABEL_VARIANT = {
+  style_1:
+    'bg-white absolute! -top-2 right-2 h-fit w-fit translate-y-0 bg-background px-2 text-xs text-foreground/70 z-10',
+  style_2: '',
+} as const;
 
-const UiSelectLabel = forwardRef<HTMLDivElement, UiSelectLabelProps>(function UiSelectLabel(
-  { className, ...attributes },
+export type UiSelectLabelProps = LabelHTMLAttributes<HTMLLabelElement> & {
+  readonly label_variant?: keyof typeof LABEL_VARIANT;
+  readonly required?: boolean;
+};
+
+const UiSelectLabel = forwardRef<HTMLLabelElement, UiSelectLabelProps>(function UiSelectLabel(
+  { children, className, label_variant = 'style_1', required = false, ...attributes },
   ref,
 ) {
+  const { triggerId } = useUiSelect();
+
   return (
-    <div
+    <label
       ref={ref}
-      role="presentation"
-      className={clsx(
-        'text-foreground/60 border-foreground/10 border-b px-3 py-2 text-xs',
-        className,
-      )}
+      htmlFor={triggerId}
+      className={clsx(LABEL_VARIANT[label_variant], className)}
       {...attributes}
-    />
+    >
+      {children}
+      {required ? <span className="text-nice-red"> *</span> : null}
+    </label>
   );
 });
 
@@ -265,7 +277,7 @@ const UiSelectOption = forwardRef<HTMLButtonElement, UiSelectOptionProps>(functi
       aria-selected={selectedValue === value}
       disabled={disabled}
       className={clsx(
-        'hover:bg-foreground/5 focus-visible:bg-foreground/10 focus-visible:outline-brand flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-right text-sm focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50',
+        'hover:bg-foreground/5 focus-visible:bg-foreground/10 text-foreground/50 focus-visible:outline-brand flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-right text-xs focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50',
         className,
       )}
       onClick={(event) => {

@@ -12,6 +12,9 @@ export const CUSTOMER_ADDRESS_LOCATION_NAME_MAX_LENGTH = 100;
 
 const CANONICAL_UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
+const PERSIAN_TITLE_PATTERN =
+  /^[0-9\u0621-\u063a\u0641-\u064a\u0660-\u0669\u0671-\u06d3\u06f0-\u06ff]+(?: [0-9\u0621-\u063a\u0641-\u064a\u0660-\u0669\u0671-\u06d3\u06f0-\u06ff]+)*$/u;
+const NUMERIC_TEXT_PATTERN = /^[0-9]+$/u;
 const POSTAL_CODE_PATTERN = /^[0-9]{10}$/u;
 const ADDRESS_FIELDS = [
   'title',
@@ -37,7 +40,12 @@ export interface CreateCustomerAddressInput {
 export type UpdateCustomerAddressInput = Partial<CreateCustomerAddressInput>;
 
 export class CreateCustomerAddressRequestDto {
-  @ApiProperty({ minLength: 1, maxLength: CUSTOMER_ADDRESS_TITLE_MAX_LENGTH, example: 'خانه' })
+  @ApiProperty({
+    minLength: 1,
+    maxLength: CUSTOMER_ADDRESS_TITLE_MAX_LENGTH,
+    pattern: PERSIAN_TITLE_PATTERN.source,
+    example: 'خانه',
+  })
   title!: string;
 
   @ApiProperty({ format: 'uuid' })
@@ -53,7 +61,12 @@ export class CreateCustomerAddressRequestDto {
   })
   addressLine!: string;
 
-  @ApiProperty({ minLength: 1, maxLength: CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH, example: '۱۲' })
+  @ApiProperty({
+    minLength: 1,
+    maxLength: CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH,
+    pattern: NUMERIC_TEXT_PATTERN.source,
+    example: '12',
+  })
   plaque!: string;
 
   @ApiProperty({
@@ -64,12 +77,21 @@ export class CreateCustomerAddressRequestDto {
   })
   postalCode!: string;
 
-  @ApiPropertyOptional({ minLength: 1, maxLength: CUSTOMER_ADDRESS_UNIT_MAX_LENGTH, example: '۳' })
+  @ApiPropertyOptional({
+    minLength: 1,
+    maxLength: CUSTOMER_ADDRESS_UNIT_MAX_LENGTH,
+    pattern: NUMERIC_TEXT_PATTERN.source,
+    example: '3',
+  })
   unit?: string;
 }
 
 export class UpdateCustomerAddressRequestDto {
-  @ApiPropertyOptional({ minLength: 1, maxLength: CUSTOMER_ADDRESS_TITLE_MAX_LENGTH })
+  @ApiPropertyOptional({
+    minLength: 1,
+    maxLength: CUSTOMER_ADDRESS_TITLE_MAX_LENGTH,
+    pattern: PERSIAN_TITLE_PATTERN.source,
+  })
   title?: string;
 
   @ApiPropertyOptional({ format: 'uuid' })
@@ -81,7 +103,11 @@ export class UpdateCustomerAddressRequestDto {
   @ApiPropertyOptional({ minLength: 1, maxLength: CUSTOMER_ADDRESS_LINE_MAX_LENGTH })
   addressLine?: string;
 
-  @ApiPropertyOptional({ minLength: 1, maxLength: CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH })
+  @ApiPropertyOptional({
+    minLength: 1,
+    maxLength: CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH,
+    pattern: NUMERIC_TEXT_PATTERN.source,
+  })
   plaque?: string;
 
   @ApiPropertyOptional({
@@ -91,7 +117,11 @@ export class UpdateCustomerAddressRequestDto {
   })
   postalCode?: string;
 
-  @ApiPropertyOptional({ minLength: 1, maxLength: CUSTOMER_ADDRESS_UNIT_MAX_LENGTH })
+  @ApiPropertyOptional({
+    minLength: 1,
+    maxLength: CUSTOMER_ADDRESS_UNIT_MAX_LENGTH,
+    pattern: NUMERIC_TEXT_PATTERN.source,
+  })
   unit?: string;
 }
 
@@ -148,14 +178,14 @@ export function parseCreateCustomerAddressRequest(body: unknown): CreateCustomer
   if (!REQUIRED_ADDRESS_FIELDS.every((field) => field in record)) fail();
 
   return {
-    title: plainText(record.title, CUSTOMER_ADDRESS_TITLE_MAX_LENGTH, 'title'),
+    title: persianTitle(record.title),
     provinceId: uuid(record.provinceId, 'provinceId'),
     cityId: uuid(record.cityId, 'cityId'),
     addressLine: plainText(record.addressLine, CUSTOMER_ADDRESS_LINE_MAX_LENGTH, 'addressLine'),
-    plaque: plainText(record.plaque, CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH, 'plaque'),
+    plaque: numericText(record.plaque, CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH, 'plaque'),
     postalCode: postalCode(record.postalCode),
     ...('unit' in record
-      ? { unit: plainText(record.unit, CUSTOMER_ADDRESS_UNIT_MAX_LENGTH, 'unit') }
+      ? { unit: numericText(record.unit, CUSTOMER_ADDRESS_UNIT_MAX_LENGTH, 'unit') }
       : {}),
   };
 }
@@ -167,7 +197,7 @@ export function parseUpdateCustomerAddressRequest(body: unknown): UpdateCustomer
 
   return {
     ...('title' in record
-      ? { title: plainText(record.title, CUSTOMER_ADDRESS_TITLE_MAX_LENGTH, 'title') }
+      ? { title: persianTitle(record.title) }
       : {}),
     ...('provinceId' in record ? { provinceId: uuid(record.provinceId, 'provinceId') } : {}),
     ...('cityId' in record ? { cityId: uuid(record.cityId, 'cityId') } : {}),
@@ -181,11 +211,11 @@ export function parseUpdateCustomerAddressRequest(body: unknown): UpdateCustomer
         }
       : {}),
     ...('plaque' in record
-      ? { plaque: plainText(record.plaque, CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH, 'plaque') }
+      ? { plaque: numericText(record.plaque, CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH, 'plaque') }
       : {}),
     ...('postalCode' in record ? { postalCode: postalCode(record.postalCode) } : {}),
     ...('unit' in record
-      ? { unit: plainText(record.unit, CUSTOMER_ADDRESS_UNIT_MAX_LENGTH, 'unit') }
+      ? { unit: numericText(record.unit, CUSTOMER_ADDRESS_UNIT_MAX_LENGTH, 'unit') }
       : {}),
   };
 }
@@ -212,6 +242,18 @@ function plainText(value: unknown, maximum: number, field: string): string {
   return result.value;
 }
 
+function persianTitle(value: unknown): string {
+  const normalized = plainText(value, CUSTOMER_ADDRESS_TITLE_MAX_LENGTH, 'title');
+  if (!PERSIAN_TITLE_PATTERN.test(normalized)) fail(['title']);
+  return normalized;
+}
+
+function numericText(value: unknown, maximum: number, field: string): string {
+  const normalized = normalizeDigits(plainText(value, maximum, field));
+  if (!NUMERIC_TEXT_PATTERN.test(normalized)) fail([field]);
+  return normalized;
+}
+
 // شناسه‌های استان و شهر را فقط در قالب UUID استاندارد وارد قرارداد دامنه می‌کند.
 function uuid(value: unknown, field: string): string {
   if (typeof value !== 'string' || !CANONICAL_UUID_PATTERN.test(value)) fail([field]);
@@ -221,13 +263,15 @@ function uuid(value: unknown, field: string): string {
 // ارقام فارسی و عربی کدپستی را به نمایش ASCII پایدار برای ذخیره‌سازی و مقایسه تبدیل می‌کند.
 function postalCode(value: unknown): string {
   if (typeof value !== 'string') fail(['postalCode']);
-  const normalized = value
-    .normalize('NFKC')
-    .trim()
-    .replace(/[۰-۹]/gu, (digit) => String(digit.codePointAt(0)! - 0x06f0))
-    .replace(/[٠-٩]/gu, (digit) => String(digit.codePointAt(0)! - 0x0660));
+  const normalized = normalizeDigits(value.normalize('NFKC').trim());
   if (!POSTAL_CODE_PATTERN.test(normalized)) fail(['postalCode']);
   return normalized;
+}
+
+function normalizeDigits(value: string): string {
+  return value
+    .replace(/[۰-۹]/gu, (digit) => String(digit.codePointAt(0)! - 0x06f0))
+    .replace(/[٠-٩]/gu, (digit) => String(digit.codePointAt(0)! - 0x0660));
 }
 
 function fail(details: readonly string[] = []): never {

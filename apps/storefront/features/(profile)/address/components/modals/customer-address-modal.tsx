@@ -6,15 +6,16 @@ import { ModalWrapper } from 'reoverlay';
 import {
   toCreateCustomerAddressPayload,
   toUpdateCustomerAddressPayload,
-} from '../customer-address-payload';
-import { useCreateCustomerAddress } from '../hooks/use-create-customer-address';
-import { useUpdateCustomerAddress } from '../hooks/use-update-customer-address';
-import type { CustomerAddressUpdateFormValues } from '../schemas/customer-address-schema';
-import { CustomerAddressForm } from './customer-address-form';
+} from '../../customer-address-payload';
+import { useCreateCustomerAddress } from '../../hooks/use-create-customer-address';
+import { useUpdateCustomerAddress } from '../../hooks/use-update-customer-address';
+import type { CustomerAddressUpdateFormValues } from '../../schemas/customer-address-schema';
+import { CustomerAddressForm } from '../customer-address-form';
 import {
   hideCustomerAddressModal,
   type CustomerAddressModalProps,
 } from './customer-address-modal-controller';
+import { Seperator } from '@/components/shared';
 
 // مودال مشترک، چرخه ثبت و ویرایش را با حفظ داده‌های فرم در خطا مدیریت می‌کند.
 export function CustomerAddressModal({ address }: CustomerAddressModalProps) {
@@ -93,14 +94,14 @@ export function CustomerAddressModal({ address }: CustomerAddressModalProps) {
     >
       <div ref={contentRef} dir="rtl">
         <div className="mb-5 flex items-center justify-between gap-4">
-          <UiHeading id="customer-address-modal-title" type="h2">
+          <UiHeading variant="style_1" id="customer-address-modal-title" type="h2">
             {title}
           </UiHeading>
           <UiButton
             type="button"
             variant="style_2"
             size="icon"
-            className="hover:bg-foreground/10 focus-visible:outline-brand w-fit! shrink-0 rounded-lg text-xl focus-visible:outline-2 focus-visible:outline-offset-2"
+            className=" focus-visible:outline-brand w-fit! shrink-0 rounded-lg text-xl focus-visible:outline-2 focus-visible:outline-offset-2"
             aria-label="بستن پنجره آدرس"
             disabled={pending}
             onClick={closeModal}
@@ -108,6 +109,7 @@ export function CustomerAddressModal({ address }: CustomerAddressModalProps) {
             ×
           </UiButton>
         </div>
+        <Seperator  />
         <CustomerAddressForm
           {...(address === undefined ? {} : { address })}
           pending={pending}

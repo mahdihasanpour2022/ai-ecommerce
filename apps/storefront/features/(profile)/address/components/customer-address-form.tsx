@@ -1,8 +1,11 @@
 'use client';
 
 import { UiButton, UiInputTextField, UiInputTextarea, UiSelect } from '@/components/shared/ui';
+import { validatePlainText } from '@e-commerce/plain-text-security';
 import { zodResolver } from '@hookform/resolvers/zod';
+import type { FormEvent } from 'react';
 import { Controller, useForm, useWatch } from 'react-hook-form';
+import { toast } from 'sonner';
 import { useGetCities } from '../hooks/use-get-cities';
 import { useGetProvinces } from '../hooks/use-get-provinces';
 import type { CustomerAddress } from '../interfaces/customer-address';
@@ -19,6 +22,16 @@ interface CustomerAddressFormProps {
   readonly onSubmit: (values: CustomerAddressUpdateFormValues) => void | Promise<void>;
 }
 
+const EMPTY_ADDRESS_FORM_VALUES: CustomerAddressFormInput = {
+  title: '',
+  provinceId: '',
+  cityId: '',
+  addressLine: '',
+  plaque: '',
+  postalCode: '',
+  unit: '',
+};
+
 // فرم مشترک آدرس را برای ایجاد و ویرایش با اعتبارسنجی زنده فراهم می‌کند.
 export function CustomerAddressForm({
   address,
@@ -26,11 +39,7 @@ export function CustomerAddressForm({
   onSubmit,
 }: CustomerAddressFormProps) {
   const provincesQuery = useGetProvinces();
-  const form = useForm<
-    CustomerAddressFormInput,
-    unknown,
-    CustomerAddressUpdateFormValues
-  >({
+  const form = useForm<CustomerAddressFormInput, unknown, CustomerAddressUpdateFormValues>({
     resolver: zodResolver(address ? customerAddressUpdateSchema : customerAddressCreateSchema),
     mode: 'onChange',
     defaultValues: address
@@ -44,13 +53,7 @@ export function CustomerAddressForm({
           unit: address.unit ?? '',
         }
       : {
-          title: '',
-          provinceId: '',
-          cityId: '',
-          addressLine: '',
-          plaque: '',
-          postalCode: '',
-          unit: '',
+          ...EMPTY_ADDRESS_FORM_VALUES,
         },
   });
   const provinceId = useWatch({ control: form.control, name: 'provinceId' }) ?? '';
@@ -59,22 +62,33 @@ export function CustomerAddressForm({
   const submitting = pending || form.formState.isSubmitting;
 
   // ارسال را تا پایان درخواست قبلی تک‌مرحله‌ای نگه می‌دارد.
-  const submitForm = form.handleSubmit(async (values) => {
+  const submitForm = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
     if (submitting) return;
-    await onSubmit(values);
-  });
+    const securityResult = validatePlainText(form.getValues('addressLine'));
+    if (!securityResult.valid) {
+      form.reset(EMPTY_ADDRESS_FORM_VALUES);
+      toast.error('نشانی شامل محتوای غیرمجاز است.');
+      form.setFocus('addressLine');
+      return;
+    }
+    await form.handleSubmit((values) =>
+      onSubmit({ ...values, addressLine: securityResult.value }),
+    )(event);
+  };
 
   return (
     <form
       noValidate
       aria-busy={submitting}
       onSubmit={submitForm}
-      className="grid w-full grid-cols-1 gap-5 md:grid-cols-2"
+      className="grid w-full grid-cols-1 gap-5 pt-4 md:grid-cols-4"
     >
       <UiInputTextField
         id="address-title"
         label="عنوان آدرس"
         type="text"
+        containerClassName="col-span-4!"
         required
         disabled={submitting}
         errorMessage={errors.title?.message}
@@ -86,22 +100,22 @@ export function CustomerAddressForm({
         render={({ field }) => (
           <UiSelect
             value={field.value}
+            className="col-span-4 md:col-span-2!"
             onValueChange={(value) => {
               field.onChange(value);
               form.setValue('cityId', '', { shouldValidate: true, shouldDirty: true });
             }}
           >
-            <label className="mb-2 block text-sm" htmlFor="province-select">
-              استان *
-            </label>
+            <UiSelect.Label label_variant="style_1" required>
+              استان
+            </UiSelect.Label>
             <UiSelect.Trigger
               ref={field.ref}
-              id="province-select"
               disabled={submitting}
               onBlur={field.onBlur}
               aria-invalid={Boolean(errors.provinceId)}
               aria-describedby={errors.provinceId ? 'province-error' : undefined}
-              className="border-foreground/20 bg-background text-foreground min-h-11 w-full rounded-lg border px-3 text-right"
+              className="border-foreground/20 bg-background min-h-11 w-full rounded-lg border px-3 text-right"
             >
               {provincesQuery.data?.result.find((item) => item.id === field.value)?.name ??
                 'انتخاب استان'}
@@ -125,20 +139,24 @@ export function CustomerAddressForm({
         control={form.control}
         name="cityId"
         render={({ field }) => (
-          <UiSelect value={field.value} onValueChange={field.onChange}>
-            <label className="mb-2 block text-sm" htmlFor="city-select">
-              شهر *
-            </label>
+          <UiSelect
+            value={field.value}
+            onValueChange={field.onChange}
+            className="col-span-4 md:col-span-2!"
+          >
+            <UiSelect.Label label_variant="style_1" required>
+              شهر
+            </UiSelect.Label>
             <UiSelect.Trigger
               ref={field.ref}
-              id="city-select"
               disabled={!provinceId || submitting}
               onBlur={field.onBlur}
               aria-invalid={Boolean(errors.cityId)}
               aria-describedby={errors.cityId ? 'city-error' : undefined}
-              className="border-foreground/20 bg-background text-foreground min-h-11 w-full rounded-lg border px-3 text-right disabled:opacity-50"
+              className="border-foreground/20 bg-background min-h-11 w-full rounded-lg border px-3 text-right"
             >
-              {citiesQuery.data?.result.find((item) => item.id === field.value)?.name ?? 'انتخاب شهر'}
+              {citiesQuery.data?.result.find((item) => item.id === field.value)?.name ??
+                'انتخاب شهر'}
             </UiSelect.Trigger>
             <UiSelect.Content>
               {citiesQuery.data?.result.map((city) => (
@@ -160,6 +178,7 @@ export function CustomerAddressForm({
         label="نشانی"
         required
         disabled={submitting}
+        containerClassName="col-span-4!"
         errorMessage={errors.addressLine?.message}
         {...form.register('addressLine')}
       />
@@ -167,10 +186,22 @@ export function CustomerAddressForm({
         id="address-plaque"
         label="پلاک"
         type="text"
+        inputMode="numeric"
         required
         disabled={submitting}
+        containerClassName="col-span-4 md:col-span-1"
         errorMessage={errors.plaque?.message}
         {...form.register('plaque')}
+      />
+      <UiInputTextField
+        id="address-unit"
+        label="واحد"
+        type="text"
+        inputMode="numeric"
+        disabled={submitting}
+        containerClassName="col-span-4 md:col-span-1"
+        errorMessage={errors.unit?.message}
+        {...form.register('unit')}
       />
       <UiInputTextField
         id="address-postal-code"
@@ -178,23 +209,18 @@ export function CustomerAddressForm({
         type="text"
         inputMode="numeric"
         required
+        containerClassName="col-span-4 md:col-span-2"
         disabled={submitting}
         errorMessage={errors.postalCode?.message}
         {...form.register('postalCode')}
-      />
-      <UiInputTextField
-        id="address-unit"
-        label="واحد"
-        type="text"
-        disabled={submitting}
-        errorMessage={errors.unit?.message}
-        {...form.register('unit')}
       />
       <UiButton
         type="submit"
         loading={submitting}
         disabled={submitting}
-        className="min-h-11 disabled:cursor-not-allowed disabled:opacity-50"
+        variant="style_5"
+        size="medium"
+        className="col-span-4! min-h-11 w-full disabled:cursor-not-allowed disabled:opacity-50"
       >
         {submitting ? 'در حال ثبت…' : address ? 'ویرایش آدرس' : 'ثبت آدرس'}
       </UiButton>

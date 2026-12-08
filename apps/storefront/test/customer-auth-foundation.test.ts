@@ -13,11 +13,11 @@ import {
   safeReturnDestination,
 } from '../features/customer-auth/customer-auth';
 
-function errorEnvelope(status: number, code: string) {
+function errorEnvelope(status: number, code: string, message = 'خطای آزمون.') {
   return {
     statusCode: status,
     hasError: true,
-    message: 'خطای آزمون.',
+    message,
     code,
     count: 0,
     result: null,
@@ -26,9 +26,14 @@ function errorEnvelope(status: number, code: string) {
   };
 }
 
-function throwHttp(config: InternalAxiosRequestConfig, status: number, code: string): never {
+function throwHttp(
+  config: InternalAxiosRequestConfig,
+  status: number,
+  code: string,
+  message?: string,
+): never {
   throw new axios.AxiosError('HTTP failure', 'ERR_BAD_RESPONSE', config, undefined, {
-    data: errorEnvelope(status, code),
+    data: errorEnvelope(status, code, message),
     status,
     statusText: 'Error',
     headers: {},
@@ -51,6 +56,21 @@ void test('builds an auth destination from an encoded safe return path', () => {
     '/auth?returnTo=%2Fproducts%2Fitem%3Fcolor%3Dred%23details',
   );
   assert.equal(customerAuthDestination('https://attacker.example'), '/auth');
+});
+
+void test('replaces a non-Persian Backend error message before Storefront display', async () => {
+  const client = createHttpClient({
+    adapter: async (config) => {
+      throwHttp(config, 400, 'BAD_REQUEST', 'Validation failed (uuid v 4 is expected)');
+    },
+  });
+
+  await assert.rejects(
+    client.get('/locations/cities'),
+    (error: unknown) =>
+      error instanceof StorefrontHttpError &&
+      error.message === 'انجام درخواست ممکن نشد. لطفاً دوباره تلاش کنید.',
+  );
 });
 
 void test('shares one Refresh and replays each eligible request exactly once', async () => {
