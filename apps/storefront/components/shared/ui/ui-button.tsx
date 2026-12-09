@@ -18,6 +18,7 @@ const VARIANT_CLASSES = {
   style_10:
     'w-fit bg-transparent rounded-xl text-xs font-medium hover:bg-foreground/10 transition-colors border-nice-red border text-nice-red hover:bg-transparent! disabled:border-border disabled:text-foreground/30',
   style_11: '',
+  style_12: 'disabled:text-foreground/40! w-full h-fit z-10 over:z-20 w-fit! text-nice-red',
 } as const;
 
 const SIZE_CLASSES = {

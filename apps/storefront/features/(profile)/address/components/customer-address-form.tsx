@@ -187,6 +187,7 @@ export function CustomerAddressForm({
         label="پلاک"
         type="text"
         inputMode="numeric"
+        maxLength={5}
         required
         disabled={submitting}
         containerClassName="col-span-4 md:col-span-1"
@@ -198,6 +199,7 @@ export function CustomerAddressForm({
         label="واحد"
         type="text"
         inputMode="numeric"
+        maxLength={5}
         disabled={submitting}
         containerClassName="col-span-4 md:col-span-1"
         errorMessage={errors.unit?.message}

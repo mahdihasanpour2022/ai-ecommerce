@@ -32,7 +32,7 @@ const postalCode = requiredText('کدپستی', 10)
 
 // مقدار خالی واحد را حذف و مقدار واردشده را مانند سایر متن‌ها محدود می‌کند.
 const optionalUnit = z
-  .union([z.literal(''), numericText('واحد', 20)])
+  .union([z.literal(''), numericText('واحد', 5)])
   .transform((value) => value || undefined)
   .optional();
 
@@ -41,7 +41,7 @@ export const customerAddressCreateSchema = z.object({
   provinceId: locationId('استان'),
   cityId: locationId('شهر'),
   addressLine: requiredText('نشانی', 500),
-  plaque: numericText('پلاک', 20),
+  plaque: numericText('پلاک', 5),
   postalCode,
   unit: optionalUnit,
 });

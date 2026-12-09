@@ -30,17 +30,24 @@ export const ProfileAddresses = () => {
         >
           آدرس‌های من
         </UiHeading>
-        <UiButton
-          type="button"
-          size="medium"
-          variant="style_6"
-          className="w-full! font-bold sm:w-fit!"
-          disabled={addressLimitReached || createPending}
-          loading={createPending}
-          onClick={showCreateCustomerAddressModal}
-        >
-          ثبت آدرس جدید
-        </UiButton>
+        <div className="flex flex-col items-end justify-start gap-0">
+          <UiButton
+            type="button"
+            size="medium"
+            variant="style_12"
+            className="w-full! font-bold sm:w-fit!"
+            disabled={addressLimitReached || createPending}
+            loading={createPending}
+            onClick={showCreateCustomerAddressModal}
+          >
+            ثبت آدرس جدید
+          </UiButton>
+          {addressLimitReached && (
+            <UiSpan variant="style_6" className="pl-4">
+              حداکثر 3 آدرس میتوانید ثبت کنید.
+            </UiSpan>
+          )}
+        </div>
       </div>
       <Seperator />
 
