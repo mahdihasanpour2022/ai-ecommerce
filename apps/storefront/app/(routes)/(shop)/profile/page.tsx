@@ -1,8 +1,8 @@
+import { AccountInformation } from "@/features/(profile)/account-information/components/account-information";
+
 const ProfilePage = () => {
   return (
-    <div className="">
-      <span className="">here is profile</span>
-    </div>
+   <AccountInformation />
   );
 };
 

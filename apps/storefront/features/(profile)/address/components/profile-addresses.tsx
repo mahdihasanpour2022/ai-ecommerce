@@ -52,12 +52,12 @@ export const ProfileAddresses = () => {
       <Seperator />
 
       {addressesQuery.isLoading ? (
-        <div role="status" aria-live="polite" className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+        <div role="status" aria-live="polite" className="grid grid-cols-1 gap-8">
           <UiSpan variant="style_1" className="sr-only">
             در حال دریافت آدرس‌ها
           </UiSpan>
           {Array.from({ length: 2 }, (_, index) => (
-            <Skeleton className="h-24 w-full" key={`profile-address-loading-${index}`} />
+            <Skeleton className="h-32 w-full" key={`profile-address-loading-${index}`} />
           ))}
         </div>
       ) : null}

@@ -20,7 +20,7 @@ interface ProfileRoute extends Route {
 const profileRoutes: ProfileRoute[] = [
   {
     fa_name: 'اطلاعات حساب کاربری',
-    en_name: '/',
+    en_name: 'account-information',
     href: AppRoutes.profile,
     icon_src: accountInformationicon,
     alt: 'account-information-icon',
@@ -34,7 +34,7 @@ const profileRoutes: ProfileRoute[] = [
   },
   {
     fa_name: 'لیست علاقمندی های من',
-    en_name: '/',
+    en_name: 'favorites',
     href: AppRoutes.profileFavorites,
     icon_src: emptyHeart,
     alt: 'favorite-heart-icon',
