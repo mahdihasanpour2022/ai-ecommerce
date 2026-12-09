@@ -1,6 +1,6 @@
 'use client';
 
-import { Skeleton } from '@/components/shared';
+import { Seperator, Skeleton } from '@/components/shared';
 import { ChevronIcon } from '@/components/shared/icons/chevron-icon';
 import { UiButton, UiSelect, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
@@ -77,18 +77,17 @@ function AuthenticatedCustomerMenu({ customer }: Readonly<{ customer: CustomerSn
         </svg>
       </UiSelect.Trigger>
       <UiSelect.Content>
-        <UiSelect.Label className="truncate">
-          <UiButton
-            variant="style_2"
-            className="flex w-full items-center justify-between gap-1 px-0!"
-            onClick={() => push(AppRoutes.profile)}
-          >
-            <UiSpan variant="style_2" className="">
-              {customer.firstName} {customer.lastName}
-            </UiSpan>
-            <ChevronIcon className="h-4 w-4" direction="left" />
-          </UiButton>
-        </UiSelect.Label>
+        <UiSelect.Option
+          value="profile"
+          onSelect={() => push(AppRoutes.profile)}
+          className="flex w-full items-center justify-between gap-1"
+        >
+          <UiSpan variant="style_2" className="py-1">
+            {customer.firstName} {customer.lastName}
+          </UiSpan>
+          <ChevronIcon className="text-foreground/50! h-4 w-4" direction="left" />
+        </UiSelect.Option>
+        <Seperator className="my-0!" />
         <UiSelect.Option
           value="logout"
           onSelect={showLogoutConfirmationModal}

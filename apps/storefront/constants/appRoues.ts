@@ -23,7 +23,8 @@ const paths = {
   productByIdPattern: '/products/[productId]',
   productPattern: '/products/[productId]/[productName]',
   profile: '/profile',
-  profileAddresses:'/profile/addresses'
+  profileAddresses:'/profile/addresses',
+  profileFavorites:'/profile/favorites'
 } as const;
 
 type AuthRoute = (typeof paths)[keyof Pick<typeof paths, 'auth' | 'verifyAuth' | 'registerAuth'>];

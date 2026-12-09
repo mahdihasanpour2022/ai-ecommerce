@@ -6,6 +6,7 @@ import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { Route } from '@/interfaces/route';
 import accountInformationicon from '@/public/assets/login/profile-user-icon.webp';
 import addressIcon from '@/public/assets/profile/address-icon.webp';
+import emptyHeart from '@/public/assets/profile/empty-heart-icon.webp';
 import clsx from 'clsx';
 import { StaticImageData } from 'next/image';
 import Link from 'next/link';
@@ -18,6 +19,13 @@ interface ProfileRoute extends Route {
 
 const profileRoutes: ProfileRoute[] = [
   {
+    fa_name: 'اطلاعات حساب کاربری',
+    en_name: '/',
+    href: AppRoutes.profile,
+    icon_src: accountInformationicon,
+    alt: 'account-information-icon',
+  },
+  {
     fa_name: 'آدرس ها',
     en_name: 'addresses',
     href: AppRoutes.profileAddresses,
@@ -25,11 +33,11 @@ const profileRoutes: ProfileRoute[] = [
     alt: 'address-icon',
   },
   {
-    fa_name: 'اطلاعات حساب کاربری',
+    fa_name: 'لیست علاقمندی های من',
     en_name: '/',
-    href: AppRoutes.profile,
-    icon_src: accountInformationicon,
-    alt: 'account-information-icon',
+    href: AppRoutes.profileFavorites,
+    icon_src: emptyHeart,
+    alt: 'favorite-heart-icon',
   },
 ];
 
@@ -43,7 +51,7 @@ export const ProfileSideBar = () => {
     <aside className="border-foreground/10 h-fit grid-cols-1 rounded-xl border p-4">
       <UiButton
         variant="style_2"
-        className="flex w-full items-center justify-between gap-1 pb-3"
+        className="flex w-full items-center justify-between gap-1 pb-3 md:pb-1! h-fit! md:flex-col lg:flex-row"
         onClick={() => push(AppRoutes.profile)}
       >
         <UiSpan variant="style_1" className="font-bold!">

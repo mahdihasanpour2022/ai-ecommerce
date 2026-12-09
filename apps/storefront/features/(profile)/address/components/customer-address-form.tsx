@@ -120,7 +120,7 @@ export function CustomerAddressForm({
               {provincesQuery.data?.result.find((item) => item.id === field.value)?.name ??
                 'انتخاب استان'}
             </UiSelect.Trigger>
-            <UiSelect.Content>
+            <UiSelect.Content className='rounded-r-lg! rounded-l-none!'>
               {provincesQuery.data?.result.map((province) => (
                 <UiSelect.Option key={province.id} value={province.id}>
                   {province.name}
@@ -158,7 +158,7 @@ export function CustomerAddressForm({
               {citiesQuery.data?.result.find((item) => item.id === field.value)?.name ??
                 'انتخاب شهر'}
             </UiSelect.Trigger>
-            <UiSelect.Content>
+            <UiSelect.Content className='rounded-r-lg! rounded-l-none!'>
               {citiesQuery.data?.result.map((city) => (
                 <UiSelect.Option key={city.id} value={city.id}>
                   {city.name}

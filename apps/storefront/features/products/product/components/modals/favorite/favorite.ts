@@ -1,4 +1,4 @@
-import type { PaginatedApiResponse, ApiResponse } from '@/app/http/api-response';
+import type { ApiResponse, PaginatedApiResponse } from '@/app/http/api-response';
 import type { ProductByID } from '@/features/products/product/interfaces/productById';
 import type { Product } from '@/interfaces/product';
 
@@ -10,16 +10,6 @@ export interface FavoriteMutationResult {
 export type FavoriteListResponse = PaginatedApiResponse<readonly Product[]>;
 export type FavoriteMutationResponse = ApiResponse<null, FavoriteMutationResult, null>;
 export type FavoriteProductResponse = ApiResponse<null, ProductByID, null>;
-
-const favoriteRootKey = ['favorite'] as const;
-
-export const favoriteKeys = {
-  all: favoriteRootKey,
-  lists: () => [...favoriteRootKey, 'list'] as const,
-  list: (page: number, pageSize: number) =>
-    [...favoriteRootKey, 'list', { page, pageSize }] as const,
-  product: (productId: string) => [...favoriteRootKey, 'product', productId] as const,
-};
 
 const activeFavoriteRequests = new Map<string, Promise<unknown>>();
 

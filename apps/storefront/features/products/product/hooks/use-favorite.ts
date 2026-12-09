@@ -2,7 +2,17 @@
 
 import type { StorefrontHttpError } from '@/app/http/http-client';
 import { ApiRoutes } from '@/constants/apiRoues';
+import type {
+  FavoriteListResponse,
+  FavoriteMutationResponse,
+  FavoriteProductResponse,
+} from '@/features/products/product/components/modals/favorite/favorite';
+import {
+  runFavoriteSingleFlight,
+  withFavoriteStatus,
+} from '@/features/products/product/components/modals/favorite/favorite';
 import { productKeys } from '@/features/products/product/queries/product-query';
+import { favoriteKeys } from '@/features/shared/queries/favorite-query';
 import { useRQDeleter } from '@/hooks/rq_hooks/use-rq-deleter';
 import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
 import type { RQSenderOptions } from '@/hooks/rq_hooks/use-rq-sender';
@@ -10,16 +20,6 @@ import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
 import type { UseMutationResult } from '@tanstack/react-query';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback } from 'react';
-import type {
-  FavoriteListResponse,
-  FavoriteMutationResponse,
-  FavoriteProductResponse,
-} from '@/features/products/product/components/modals/favorite/favorite';
-import {
-  favoriteKeys,
-  runFavoriteSingleFlight,
-  withFavoriteStatus,
-} from '@/features/products/product/components/modals/favorite/favorite';
 
 interface FavoriteListParams {
   readonly page?: number;

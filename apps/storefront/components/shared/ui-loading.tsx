@@ -5,10 +5,14 @@ import type { HTMLAttributes } from 'react';
 export interface UiLoadingProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   readonly message?: string;
   readonly fullscreen?: boolean;
+  readonly spinnerClassName?: string;
+  readonly textClassName?: string;
 }
 
 export function UiLoading({
   className,
+  spinnerClassName,
+  textClassName,
   message = 'لطفا منتظر بمانید...',
   fullscreen = false,
   ...attributes
@@ -18,7 +22,7 @@ export function UiLoading({
       {...attributes}
       className={clsx(
         'flex min-h-60 flex-col items-center justify-center gap-2 p-5 text-center sm:p-10',
-        fullscreen && 'min-h-dvh bg-background',
+        fullscreen && 'bg-background min-h-dvh',
         className,
       )}
       role="status"
@@ -26,14 +30,19 @@ export function UiLoading({
       aria-busy="true"
     >
       <Image
-        className="h-auto w-10 sm:w-10"
+        className={clsx('h-auto w-10 sm:w-10', spinnerClassName)}
         src="/admin-loader.svg"
         width={72}
         height={72}
         alt=""
         priority={fullscreen}
       />
-      <p className="m-0 max-w-lg text-sm font-semibold leading-8 text-muted opacity-50 sm:text-xs">
+      <p
+        className={clsx(
+          'text-muted m-0 max-w-lg text-sm leading-8 font-semibold opacity-50 sm:text-xs',
+          textClassName,
+        )}
+      >
         {message}
       </p>
     </div>

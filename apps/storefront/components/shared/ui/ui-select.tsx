@@ -192,7 +192,7 @@ const UiSelectContent = forwardRef<HTMLDivElement, UiSelectContentProps>(functio
       role="listbox"
       aria-labelledby={triggerId}
       className={clsx(
-        'bg-background border-foreground/15 absolute inset-e-0 z-50 mt-1 max-h-60 w-44 overflow-y-auto rounded-r-lg border p-1 shadow-lg',
+        'bg-background border-foreground/15 absolute inset-e-0 z-50 mt-1 max-h-60 w-44 overflow-y-auto rounded-lg border p-1 shadow-lg',
         className,
       )}
       onKeyDown={(event) => {
