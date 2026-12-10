@@ -51,6 +51,23 @@ export class CustomerAddressController {
     return this.handle(() => this.addresses.create(auth.customer.id, parseCreateCustomerAddressRequest(body)));
   }
 
+  @Patch(':addressId/default')
+  @ApiExtension('x-api-response-kind', 'single')
+  @ApiSuccess({ code: 'CUSTOMER_ADDRESS_DEFAULT_UPDATED', message: 'آدرس پیش‌فرض با موفقیت تغییر کرد.', kind: 'single' })
+  @ApiOperation({ summary: 'Set an owned address as the authenticated customer default' })
+  @ApiParam({ name: 'addressId', format: 'uuid' })
+  @ApiHeader({ name: 'X-CSRF-Token', required: true })
+  @ApiResponse({ status: 200, type: CustomerAddressResponseDto })
+  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'BAD_REQUEST: invalid address UUID.' })
+  @ApiResponse({ status: 401, type: ApiErrorDto })
+  @ApiResponse({ status: 403, type: ApiErrorDto })
+  @ApiResponse({ status: 404, type: ApiErrorDto, description: 'ADDRESS_NOT_FOUND.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto })
+  // انتخاب پیش‌فرض را فقط از مسیر احراز‌شده و محافظت‌شده با CSRF به دامنه می‌سپارد.
+  setDefault(@CurrentCustomerContext() auth: CurrentCustomerAuthentication, @Param('addressId', new ParseUUIDPipe({ version: '4' })) addressId: string): Promise<CustomerAddressResponseDto> {
+    return this.handle(() => this.addresses.setDefault(auth.customer.id, addressId));
+  }
+
   @Patch(':addressId')
   @ApiExtension('x-api-response-kind', 'single')
   @ApiSuccess({ code: 'CUSTOMER_ADDRESS_UPDATED', message: 'آدرس با موفقیت ویرایش شد.', kind: 'single' })
@@ -79,6 +96,7 @@ export class CustomerAddressController {
   @ApiResponse({ status: 401, type: ApiErrorDto })
   @ApiResponse({ status: 403, type: ApiErrorDto })
   @ApiResponse({ status: 404, type: ApiErrorDto, description: 'ADDRESS_NOT_FOUND.' })
+  @ApiResponse({ status: 409, type: ApiErrorDto, description: 'DEFAULT_ADDRESS_CANNOT_BE_DELETED.' })
   @ApiResponse({ status: 500, type: ApiErrorDto })
   remove(@CurrentCustomerContext() auth: CurrentCustomerAuthentication, @Param('addressId', new ParseUUIDPipe({ version: '4' })) addressId: string): Promise<void> {
     return this.handle(() => this.addresses.remove(auth.customer.id, addressId));

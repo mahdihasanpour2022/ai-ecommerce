@@ -234,6 +234,7 @@ model CustomerAddress {
   id          String   @id(map: "customer_addresses_pkey") @default(uuid()) @db.Uuid
   customerId  String   @map("customer_id") @db.Uuid
   cityId      String   @map("city_id") @db.Uuid
+  isDefault   Boolean  @default(false) @map("is_default")
   title       String   @db.VarChar(80)
   addressLine String   @map("address_line") @db.VarChar(500)
   plaque      String   @db.VarChar(20)

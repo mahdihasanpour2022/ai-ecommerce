@@ -85,7 +85,11 @@ void describe(
     // خطای دامنه را بدون وابستگی به متن پیام با code پایدار می‌سنجد.
     async function assertAddressError(
       work: Promise<unknown>,
-      code: 'ADDRESS_LIMIT_REACHED' | 'ADDRESS_NOT_FOUND' | 'LOCATION_MISMATCH',
+      code:
+        | 'ADDRESS_LIMIT_REACHED'
+        | 'ADDRESS_NOT_FOUND'
+        | 'DEFAULT_ADDRESS_CANNOT_BE_DELETED'
+        | 'LOCATION_MISMATCH',
     ): Promise<void> {
       await assert.rejects(work, (error: unknown) => {
         assert.ok(error instanceof CustomerAddressError);
@@ -128,7 +132,34 @@ void describe(
         addresses.remove(otherCustomerId, created.id),
         'ADDRESS_NOT_FOUND',
       );
+      await assertAddressError(
+        addresses.setDefault(otherCustomerId, created.id),
+        'ADDRESS_NOT_FOUND',
+      );
       assert.equal((await addresses.list(ownerId))[0]?.title, 'خانه');
+    });
+
+    void test('فقط یک آدرس را پیش‌فرض نگه می‌دارد و حذف آن را رد می‌کند', async () => {
+      const customerId = await createCustomer();
+      const first = await addresses.create(customerId, input('خانه'));
+      const second = await addresses.create(customerId, input('محل کار'));
+
+      assert.equal(first.isDefault, true);
+      assert.equal(second.isDefault, false);
+      assert.equal(
+        first.fullAddress,
+        `استان ${provinceId}، شهر ${cityId}، خیابان ولیعصر، کوچه بهار، پلاک ۱۲، کدپستی 1234567890`,
+      );
+
+      await addresses.setDefault(customerId, second.id);
+      const selectedAddresses = await addresses.list(customerId);
+      assert.equal(selectedAddresses.filter(({ isDefault }) => isDefault).length, 1);
+      assert.equal(selectedAddresses.find(({ id }) => id === second.id)?.isDefault, true);
+      await assertAddressError(
+        addresses.remove(customerId, second.id),
+        'DEFAULT_ADDRESS_CANNOT_BE_DELETED',
+      );
+      await addresses.remove(customerId, first.id);
     });
 
     void test('تطابق شهر و استان را در ثبت و ویرایش اعتبارسنجی می‌کند', async () => {
@@ -158,7 +189,7 @@ void describe(
         addresses.create(customerId, input('اضافی')),
         'ADDRESS_LIMIT_REACHED',
       );
-      await addresses.remove(customerId, created[0]!.id);
+      await addresses.remove(customerId, created[1]!.id);
       await addresses.create(customerId, input('جایگزین'));
       assert.equal((await addresses.list(customerId)).length, 3);
     });

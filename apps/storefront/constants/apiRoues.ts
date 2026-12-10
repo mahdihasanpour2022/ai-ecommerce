@@ -24,6 +24,8 @@ export const ApiRoutes = {
   customerAddresses: {
     list: '/customer-addresses',
     item: (addressId: string) => `/customer-addresses/${encodeURIComponent(addressId)}`,
+    setDefault: (addressId: string) =>
+      `/customer-addresses/${encodeURIComponent(addressId)}/default`,
   },
   customerAuth: {
     bootstrap: '/customer-auth/bootstrap',

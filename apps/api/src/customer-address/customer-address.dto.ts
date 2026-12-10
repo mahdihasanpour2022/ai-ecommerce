@@ -9,6 +9,7 @@ export const CUSTOMER_ADDRESS_PLAQUE_MAX_LENGTH = 20;
 export const CUSTOMER_ADDRESS_UNIT_MAX_LENGTH = 20;
 export const CUSTOMER_ADDRESS_POSTAL_CODE_LENGTH = 10;
 export const CUSTOMER_ADDRESS_LOCATION_NAME_MAX_LENGTH = 100;
+export const CUSTOMER_ADDRESS_FULL_ADDRESS_MAX_LENGTH = 800;
 
 const CANONICAL_UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/u;
@@ -143,6 +144,12 @@ export class CustomerAddressResponseDto {
 
   @ApiProperty({ minLength: 1, maxLength: CUSTOMER_ADDRESS_LOCATION_NAME_MAX_LENGTH })
   cityName!: string;
+
+  @ApiProperty()
+  isDefault!: boolean;
+
+  @ApiProperty({ minLength: 1, maxLength: CUSTOMER_ADDRESS_FULL_ADDRESS_MAX_LENGTH })
+  fullAddress!: string;
 
   @ApiProperty({ minLength: 1, maxLength: CUSTOMER_ADDRESS_LINE_MAX_LENGTH })
   addressLine!: string;

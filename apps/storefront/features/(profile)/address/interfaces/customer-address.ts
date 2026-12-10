@@ -12,6 +12,8 @@ export interface CustomerAddress {
   readonly provinceName: string;
   readonly cityId: string;
   readonly cityName: string;
+  readonly isDefault: boolean;
+  readonly fullAddress: string;
   readonly addressLine: string;
   readonly plaque: string;
   readonly postalCode: string;

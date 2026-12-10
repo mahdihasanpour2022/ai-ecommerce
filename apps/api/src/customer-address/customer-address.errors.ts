@@ -17,6 +17,10 @@ const CUSTOMER_ADDRESS_ERROR = {
     statusCode: 409,
     message: 'حداکثر سه آدرس قابل ثبت است.',
   },
+  DEFAULT_ADDRESS_CANNOT_BE_DELETED: {
+    statusCode: 409,
+    message: 'آدرس پیش‌فرض قابل حذف نیست. ابتدا آدرس دیگری را پیش‌فرض کنید.',
+  },
 } as const;
 
 export type CustomerAddressErrorCode = keyof typeof CUSTOMER_ADDRESS_ERROR;

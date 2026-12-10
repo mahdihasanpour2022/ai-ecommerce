@@ -7,4 +7,5 @@ export const addressKeys = {
 
 export const addressMutationKeys = {
   create: () => [...addressRootKey, 'create'] as const,
+  setDefault: () => [...addressRootKey, 'set-default'] as const,
 };

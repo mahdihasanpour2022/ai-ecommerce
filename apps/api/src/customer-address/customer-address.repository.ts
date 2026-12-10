@@ -7,6 +7,7 @@ const ADDRESS_SELECT = {
   id: true,
   title: true,
   cityId: true,
+  isDefault: true,
   addressLine: true,
   plaque: true,
   unit: true,
@@ -46,6 +47,7 @@ export class CustomerAddressRepository {
         data: {
           customerId,
           cityId: input.cityId,
+          isDefault: count === 0,
           title: input.title,
           addressLine: input.addressLine,
           plaque: input.plaque,
@@ -79,7 +81,48 @@ export class CustomerAddressRepository {
     });
   }
 
-  delete(customerId: string, addressId: string) {
-    return this.prisma.customerAddress.deleteMany({ where: { id: addressId, customerId } });
+  // قفل مالک، جابه‌جایی پیش‌فرض را اتمیک و در برابر درخواست‌های هم‌زمان ایمن نگه می‌دارد.
+  setDefault(customerId: string, addressId: string) {
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw`
+        SELECT pg_advisory_xact_lock(hashtextextended(${customerId}, 0))::text AS lock_result
+      `;
+      const selected = await transaction.customerAddress.findFirst({
+        where: { id: addressId, customerId },
+        select: { id: true, isDefault: true },
+      });
+      if (selected === null) return null;
+      if (!selected.isDefault) {
+        await transaction.customerAddress.updateMany({
+          where: { customerId, isDefault: true },
+          data: { isDefault: false },
+        });
+        await transaction.customerAddress.update({
+          where: { id: addressId, customerId },
+          data: { isDefault: true },
+        });
+      }
+      return transaction.customerAddress.findFirstOrThrow({
+        where: { id: addressId, customerId },
+        select: ADDRESS_SELECT,
+      });
+    });
+  }
+
+  // حذف را با قفل مالک انجام می‌دهد تا آدرس پیش‌فرض در رقابت با انتخاب یا ثبت قابل حذف نباشد.
+  deleteNonDefault(customerId: string, addressId: string) {
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw`
+        SELECT pg_advisory_xact_lock(hashtextextended(${customerId}, 0))::text AS lock_result
+      `;
+      const address = await transaction.customerAddress.findFirst({
+        where: { id: addressId, customerId },
+        select: { isDefault: true },
+      });
+      if (address === null) return 'not-found' as const;
+      if (address.isDefault) return 'default' as const;
+      await transaction.customerAddress.delete({ where: { id: addressId, customerId } });
+      return 'deleted' as const;
+    });
   }
 }

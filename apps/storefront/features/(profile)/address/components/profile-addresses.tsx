@@ -5,13 +5,15 @@ import { UiButton, UiHeading, UiP, UiSpan } from '@/components/shared/ui';
 import { useIsMutating } from '@tanstack/react-query';
 
 import { useGetCustomerAddresses } from '@/features/shared/hooks/use-get-customer-addresses';
+import { CustomerAddressCard } from '../../../shared/components/customer-address-card';
+import { useSetDefaultCustomerAddress } from '../hooks/use-set-default-customer-address';
 import { addressMutationKeys } from '../queries/address-query';
 import { showCreateCustomerAddressModal } from './modals/customer-address-modal-controller';
-import { CustomerAddressCard } from '../../../shared/components/customer-address-card';
 
 // وضعیت‌های دریافت فهرست را مستقل نمایش می‌دهد و ثبت را فقط تا سقف سه آدرس فعال نگه می‌دارد.
 export const ProfileAddresses = () => {
   const addressesQuery = useGetCustomerAddresses();
+  const setDefaultAddress = useSetDefaultCustomerAddress();
   const createRequestCount = useIsMutating({ mutationKey: addressMutationKeys.create() });
   const addresses = addressesQuery.data?.result ?? [];
   const addressLimitReached = addresses.length >= 3;
@@ -21,6 +23,7 @@ export const ProfileAddresses = () => {
     <section
       className="flex min-w-0 flex-col gap-5"
       aria-labelledby="customer-addresses-title h-fit"
+      aria-busy={setDefaultAddress.isPending || undefined}
     >
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <UiHeading
@@ -94,8 +97,23 @@ export const ProfileAddresses = () => {
 
       {addressesQuery.isSuccess && addresses.length > 0 ? (
         <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+          <div className="flex flex-col items-start justify-start gap-0">
+            <UiSpan variant="style_1" className="">
+              با کلیک روی هر ادرس ، آن ادرس بعنوان ادرس پیش فرض شما ثبت میشود.
+            </UiSpan>
+            <UiSpan variant="style_1" className="animate-pulse">
+              {' '}
+              ارسال ها به آدرس پیش فرض انجام خواهد شد.
+            </UiSpan>
+          </div>
           {addresses.map((address) => (
-            <CustomerAddressCard key={address.id} address={address} />
+            <CustomerAddressCard
+              key={address.id}
+              address={address}
+              defaultSelectionPending={setDefaultAddress.isPending}
+              onSelectDefault={(addressId) => setDefaultAddress.mutate(addressId)}
+              showActions
+            />
           ))}
         </div>
       ) : null}

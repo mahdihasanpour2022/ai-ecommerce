@@ -110,3 +110,20 @@ void test('جریان اصلی مودال‌ها فقط پس از موفقیت �
   assert.match(deleteHookSource, /invalidateQueryKeys: \[addressKeys\.list\(\)\]/u);
   assert.match(senderSource, /await Promise\.all\([\s\S]*queryClient\.invalidateQueries/u);
 });
+
+void test('انتخاب پیش‌فرض از کارت پروفایل به مسیر امن اختصاصی می‌رود و حذف پیش‌فرض نمایش داده نمی‌شود', () => {
+  const cardSource = readStorefrontSource('features/shared/components/customer-address-card.tsx');
+  const profileSource = readStorefrontSource(
+    'features/(profile)/address/components/profile-addresses.tsx',
+  );
+  const hookSource = readStorefrontSource(
+    'features/(profile)/address/hooks/use-set-default-customer-address.ts',
+  );
+
+  assert.match(cardSource, /address\.isDefault \? 'border-nice-green' : 'border-border'/u);
+  assert.match(cardSource, /!address\.isDefault \? \(/u);
+  assert.match(profileSource, /onSelectDefault=\{\(addressId\) => setDefaultAddress\.mutate\(addressId\)\}/u);
+  assert.match(hookSource, /method: 'patch'/u);
+  assert.match(hookSource, /ApiRoutes\.customerAddresses\.setDefault\(addressId\)/u);
+  assert.match(hookSource, /invalidateQueryKeys: \[addressKeys\.list\(\)\]/u);
+});

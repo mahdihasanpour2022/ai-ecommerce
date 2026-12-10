@@ -6,7 +6,8 @@ import { useGetCustomerAddresses } from '@/features/shared/hooks/use-get-custome
 export const AddressList = () => {
   const addressesQuery = useGetCustomerAddresses();
   const addresses = addressesQuery.data?.result ?? [];
-  const addressLimitReached = addresses.length >= 3;
+  const defaultAddress =
+    addressesQuery.data?.result.find((address) => address.isDefault) ?? undefined;
 
   return (
     <div>
@@ -50,11 +51,9 @@ export const AddressList = () => {
         </div>
       ) : null}
 
-      {addressesQuery.isSuccess && addresses.length > 0 ? (
+      {addressesQuery.isSuccess && addresses.length > 0 && defaultAddress ? (
         <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
-          {addresses.map((address) => (
-            <CustomerAddressCard key={address.id} address={address} />
-          ))}
+          {<CustomerAddressCard address={defaultAddress} showFullAddress />}
         </div>
       ) : null}
     </div>
