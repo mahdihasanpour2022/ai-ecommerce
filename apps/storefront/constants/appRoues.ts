@@ -18,7 +18,7 @@ const paths = {
   registerAuth: '/auth/register',
   checkout: '/checkout',
   checkoutCart: '/checkout/cart',
-  checkoutShopping: '/checkout/shopping',
+  checkoutShipping: '/checkout/shipping',
   checkoutReview: '/checkout/review',
   products: '/products',
   productByIdPattern: '/products/[productId]',

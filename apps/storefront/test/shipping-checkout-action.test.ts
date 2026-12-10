@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   getShippingCheckoutBlocker,
   type ShippingCheckoutValidationInput,
-} from '../features/(checkout)/shopping/utils/get-shipping-checkout-blocker';
+} from '../features/(checkout)/shipping/utils/get-shipping-checkout-blocker';
 
 const validInput: ShippingCheckoutValidationInput = {
   cartExists: true,

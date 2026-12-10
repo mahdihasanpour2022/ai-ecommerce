@@ -1,6 +1,6 @@
 import { Skeleton } from '@/components/shared';
 import { useCheckoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
-import { createDeliveryDays } from '@/features/(checkout)/shopping/utils/create-delivery-days';
+import { createDeliveryDays } from '@/features/(checkout)/shipping/utils/create-delivery-days';
 import clsx from 'clsx';
 import { useMemo, useSyncExternalStore } from 'react';
 

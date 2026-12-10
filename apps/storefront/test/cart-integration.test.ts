@@ -218,7 +218,7 @@ void test('Cart confirmation is explicit and successful mutations invalidate Che
   assert.match(paymentSource, /useCheckoutStore\(\(state\) => state\.markCartReviewed\)/u);
   assert.match(
     paymentSource,
-    /if \(pathname === AppRoutes\.checkoutCart\) \{\s*markCartReviewed\(cart\.updatedAt\);\s*push\(AppRoutes\.checkoutShopping\)/u,
+    /if \(pathname === AppRoutes\.checkoutCart\) \{\s*markCartReviewed\(cart\.updatedAt\);\s*push\(AppRoutes\.checkoutShipping\)/u,
   );
   assert.match(paymentSource, /disabled=\{!cart\.isCheckoutEligible\}/u);
 

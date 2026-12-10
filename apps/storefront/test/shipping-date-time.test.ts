@@ -2,14 +2,14 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
-import { createDeliveryDays } from '../features/(checkout)/shopping/utils/create-delivery-days';
+import { createDeliveryDays } from '../features/(checkout)/shipping/utils/create-delivery-days';
 
 const shippingDateSource = readFileSync(
   resolve(
     __dirname,
     '..',
     '..',
-    'features/(checkout)/shopping/components/subsets/shipping-date-time/subsets/shipping-date.tsx',
+    'features/(checkout)/shipping/components/subsets/shipping-date-time/subsets/shipping-date.tsx',
   ),
   'utf8',
 );
@@ -19,7 +19,7 @@ const shippingDateTimeSource = readFileSync(
     __dirname,
     '..',
     '..',
-    'features/(checkout)/shopping/components/subsets/shipping-date-time/shipping-date-time.tsx',
+    'features/(checkout)/shipping/components/subsets/shipping-date-time/shipping-date-time.tsx',
   ),
   'utf8',
 );
@@ -29,7 +29,7 @@ const shippingTimeSource = readFileSync(
     __dirname,
     '..',
     '..',
-    'features/(checkout)/shopping/components/subsets/shipping-date-time/subsets/shipping-time.tsx',
+    'features/(checkout)/shipping/components/subsets/shipping-date-time/subsets/shipping-time.tsx',
   ),
   'utf8',
 );

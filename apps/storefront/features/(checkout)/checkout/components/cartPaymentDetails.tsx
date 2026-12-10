@@ -4,9 +4,9 @@ import { Skeleton } from '@/components/shared';
 import { UiButton, UiHeading, UiP, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { useCheckoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
-import { deliverySlots } from '@/features/(checkout)/shopping/constants/delivery-slots';
-import { createDeliveryDays } from '@/features/(checkout)/shopping/utils/create-delivery-days';
-import { getShippingCheckoutBlocker } from '@/features/(checkout)/shopping/utils/get-shipping-checkout-blocker';
+import { deliverySlots } from '@/features/(checkout)/shipping/constants/delivery-slots';
+import { createDeliveryDays } from '@/features/(checkout)/shipping/utils/create-delivery-days';
+import { getShippingCheckoutBlocker } from '@/features/(checkout)/shipping/utils/get-shipping-checkout-blocker';
 import { ProductCurrency } from '@/features/components/shared';
 import { useGetCustomerAddresses } from '@/features/shared/hooks/use-get-customer-addresses';
 import { useGetCart } from '@/features/shared/hooks/use-get-cart';
@@ -15,18 +15,18 @@ import { numberFormatter } from '@/utils/numberFormatter';
 import { usePathname, useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 
-interface ShoppingCheckoutActionProps {
+interface ShippingCheckoutActionProps {
   readonly cart: CartResult | undefined;
   readonly cartLoading: boolean;
   readonly cartFailed: boolean;
 }
 
 // وضعیت Cart، آدرس و زمان تحویل را از منابع معتبر جمع می‌کند و اقدام مرحله ارسال را می‌سازد.
-const ShoppingCheckoutAction = ({
+const ShippingCheckoutAction = ({
   cart,
   cartLoading,
   cartFailed,
-}: ShoppingCheckoutActionProps) => {
+}: ShippingCheckoutActionProps) => {
   const { push } = useRouter();
   const addressesQuery = useGetCustomerAddresses(false);
   const reviewedCartUpdatedAt = useCheckoutStore((state) => state.reviewedCartUpdatedAt);
@@ -103,12 +103,12 @@ export const CartPaymentDetails = () => {
   const cart = data?.singleResult;
 
   // نسخه فعلی سبد را فقط با اقدام صریح کاربر و پیش از ورود به مرحله ارسال تأیید می‌کند.
-  const shoppingHandler = () => {
+  const shippingHandler = () => {
     if (!cart?.isCheckoutEligible) return;
 
     if (pathname === AppRoutes.checkoutCart) {
       markCartReviewed(cart.updatedAt);
-      push(AppRoutes.checkoutShopping);
+      push(AppRoutes.checkoutShipping);
       return;
     }
   };
@@ -191,7 +191,7 @@ export const CartPaymentDetails = () => {
               className="mt-6 w-full!"
               disabled={!cart.isCheckoutEligible}
               aria-label="ثبت سفارش"
-              onClick={shoppingHandler}
+              onClick={shippingHandler}
             >
               ثبت سفارش
             </UiButton>
@@ -203,8 +203,8 @@ export const CartPaymentDetails = () => {
           ) : null}
         </div>
       )}
-      {pathname === AppRoutes.checkoutShopping ? (
-        <ShoppingCheckoutAction
+      {pathname === AppRoutes.checkoutShipping ? (
+        <ShippingCheckoutAction
           cart={cart}
           cartLoading={isPending || isFetching}
           cartFailed={isError}

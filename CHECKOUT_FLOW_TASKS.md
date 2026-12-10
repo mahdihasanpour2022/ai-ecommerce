@@ -48,7 +48,7 @@ interface CheckoutFlowState {
 5. تا قبل از ایجاد سرویس Checkout Draft، Frontend همین چهار بازه ثابت را نمایش می‌دهد؛ این نمایش به‌معنای تضمین ظرفیت نیست. هنگام ایجاد Draft، Backend باید معتبر و در دسترس بودن تاریخ و بازه را کنترل کند.
 6. Routeهای Flow به‌ترتیب زیر تثبیت شدند:
    - Cart: `/checkout/cart`
-   - Shipping: `/checkout/shopping`
+   - Shipping: `/checkout/shipping`
    - Review: `/checkout/review`
 7. مشاهده Cart فقط با کلیک صریح کاربر روی دکمه ادامه ثبت می‌شود. شناسه این تأیید، مقدار `cart.updatedAt` در `reviewedCartUpdatedAt` است و تغییر Cart آن را نامعتبر می‌کند.
 8. تا قبل از Checkout Draft، State فقط در حافظه نگه‌داری می‌شود. Refresh صفحه Flow را پاک می‌کند و کاربر باید از Cart شروع کند؛ Cookie، `localStorage` و `sessionStorage` در این مرحله استفاده نمی‌شوند.
@@ -178,7 +178,7 @@ interface DeliverySlot {
 ### اقدامات
 
 1. کلیک دکمه «ثبت سفارش» در Cart، مقدار `cart.updatedAt` فعلی را در Store ثبت کند.
-2. فقط پس از ثبت موفق این مقدار، navigation به `/checkout/shopping` انجام شود.
+2. فقط پس از ثبت موفق این مقدار، navigation به `/checkout/shipping` انجام شود.
 3. هر mutation مربوط به افزودن، حذف یا تغییر تعداد کالا، State مراحل بعد را invalidate کند.
 4. اگر Cart دیگر checkout-eligible نیست، دکمه ادامه غیرفعال باقی بماند.
 5. صرف render شدن صفحه Cart به‌معنای تأیید Cart تلقی نشود.
@@ -263,7 +263,7 @@ interface DeliverySlot {
 
 ### اقدامات
 
-1. `/checkout/shopping` نسخه تأییدشده Cart را بررسی کند.
+1. `/checkout/shipping` نسخه تأییدشده Cart را بررسی کند.
 2. `/checkout/review` تمام پیش‌نیازهای Cart، آدرس، تاریخ و Slot را بررسی کند.
 3. Route نامعتبر کاربر را به آخرین مرحله معتبر بازگرداند.
 4. Guardهای Client فقط برای UX باشند؛ اعتبارسنجی امنیتی به Backend واگذار شود.

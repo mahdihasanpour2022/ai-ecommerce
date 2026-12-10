@@ -131,10 +131,10 @@ void test('انتخاب پیش‌فرض از کارت پروفایل به مسی
 void test('انتخاب آدرس Checkout مستقل از ترجیح پروفایل و فقط با شناسه انجام می‌شود', () => {
   const cardSource = readStorefrontSource('features/shared/components/customer-address-card.tsx');
   const selectedAddressSource = readStorefrontSource(
-    'features/(checkout)/shopping/components/subsets/default-address.tsx',
+    'features/(checkout)/shipping/components/subsets/default-address.tsx',
   );
   const modalSource = readStorefrontSource(
-    'features/(checkout)/shopping/components/modals/change-customer-address-modal.tsx',
+    'features/(checkout)/shipping/components/modals/change-customer-address-modal.tsx',
   );
   const modalContainerSource = readStorefrontSource(
     'providers/storefront-modal-container.tsx',
@@ -152,5 +152,5 @@ void test('انتخاب آدرس Checkout مستقل از ترجیح پروفا�
   assert.match(modalSource, /addresses\.some\(\(address\) => address\.id === addressId\)/u);
   assert.match(modalSource, /selectShippingAddress\(addressId\);/u);
   assert.doesNotMatch(modalSource, /useSetDefaultCustomerAddress|setDefaultAddress/u);
-  assert.match(modalContainerSource, /\.\.\.shoppingModalRegistrations/u);
+  assert.match(modalContainerSource, /\.\.\.shippingModalRegistrations/u);
 });
