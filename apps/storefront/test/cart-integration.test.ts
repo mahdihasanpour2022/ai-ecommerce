@@ -143,17 +143,23 @@ void test('Cart mutations reconcile the full and indicator caches without an ind
   }
 });
 
-// Header باید فقط برای مشتری احراز هویت‌شده شمارنده را بگیرد و لینک دسترس‌پذیر و واکنش‌گرا بسازد.
-void test('Header indicator is authenticated-only, quantity-aware, navigable and responsive', () => {
+// Header باید شمارنده را فقط برای مشتری معتبر بگیرد و مهمان را از مسیر Modal به ورود هدایت کند.
+void test('Header Cart handles authentication states and quantity accessibly', () => {
   const source = readStorefrontSource('features/components/shared/header/subsets/shoppingCart.tsx');
 
   assert.match(source, /useGetCartIndicator\(authStatus === 'authenticated'\)/u);
   assert.match(source, /singleResult\.totalQuantity \?\? 0/u);
-  assert.match(source, /href=\{AppRoutes\.checkoutCart\}/u);
-  assert.match(source, /aria-label=\{`[^`]*\$\{totalQuantity\}[^`]*`\}/u);
+  assert.match(
+    source,
+    /authStatus === 'anonymous'[\s\S]*showGuestShopCartModal\(AppRoutes\.checkoutCart\)/u,
+  );
+  assert.match(source, /authStatus === 'unavailable'[\s\S]*toast\.error/u);
+  assert.match(source, /indicator\.isError[\s\S]*indicator\.error\.message/u);
+  assert.match(source, /disabled=\{cartPending\}/u);
+  assert.match(source, /push\(AppRoutes\.checkoutCart\)/u);
+  assert.match(source, /aria-label=\{accessibleLabel\}/u);
   assert.match(source, /\{totalQuantity > 0 \?/u);
   assert.match(source, /aria-hidden="true"/u);
-  assert.match(source, /sm:size-12/u);
   assert.match(source, /absolute -top-1 -left-2/u);
 });
 
@@ -216,4 +222,20 @@ void test('logout or identity loss clears Cart data and removes the badge source
   assert.equal(cartClearCount, 3);
   assert.match(headerSource, /singleResult\.totalQuantity \?\? 0/u);
   assert.match(headerSource, /\{totalQuantity > 0 \?/u);
+});
+
+void test('Checkout guard waits for a definitive empty Cart and redirects only once', () => {
+  const guardSource = readStorefrontSource(
+    'features/(checkout)/checkout/wrapper/checkout-cart-guard.tsx',
+  );
+
+  assert.match(guardSource, /authStatus === 'authenticated'/u);
+  assert.match(guardSource, /indicator\.isSuccess/u);
+  assert.match(guardSource, /!indicator\.isFetching/u);
+  assert.match(guardSource, /redirectStarted\.current/u);
+  assert.match(
+    guardSource,
+    /useEffect\(\(\) => \{[\s\S]*toast\.warning[\s\S]*replace\(AppRoutes\.home\)/u,
+  );
+  assert.match(guardSource, /role="status"/u);
 });

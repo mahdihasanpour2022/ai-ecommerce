@@ -24,7 +24,7 @@ export function useGetCart(enabled = true) {
   const { error, isError } = response;
   useEffect(() => {
     if (error && isError) {
-      toast.message(error.message);
+      toast.error(error.message);
     }
   }, [error, isError]);
 

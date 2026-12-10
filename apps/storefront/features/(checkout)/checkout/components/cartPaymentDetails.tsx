@@ -3,18 +3,27 @@
 import { Skeleton } from '@/components/shared';
 import { UiButton, UiHeading, UiP, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
-import { useGetCart } from '@/features/(checkout)/cart/hooks/use-get-cart';
 import { ProductCurrency } from '@/features/components/shared';
+import { useGetCart } from '@/features/shared/hooks/use-get-cart';
 import { numberFormatter } from '@/utils/numberFormatter';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 export const CartPaymentDetails = () => {
   const { push } = useRouter();
+  const pathname = usePathname();
   const { data, isSuccess, isError, isPending } = useGetCart();
   const cart = data?.singleResult;
 
   const shoppingHandler = () => {
-    push(AppRoutes.checkoutShopping);
+    if (pathname === AppRoutes.checkoutCart) {
+      push(AppRoutes.checkoutShopping);
+      return;
+    }
+    if (pathname === AppRoutes.checkoutShopping) {
+      toast.error('کجا بره');
+      return;
+    }
   };
 
   return (
@@ -96,7 +105,8 @@ export const CartPaymentDetails = () => {
             aria-label="ثبت سفارش"
             onClick={() => shoppingHandler()}
           >
-            ثبت سفارش
+            {pathname === AppRoutes.checkoutCart && 'ثبت سفارش'}
+            {pathname === AppRoutes.checkoutShopping && 'تایید آدرس و زمان تحویل'}
           </UiButton>
           {!cart.isCheckoutEligible ? (
             <UiP className="text-nice-red! animate-pulse pt-6 text-xs font-bold!" variant="style_7">

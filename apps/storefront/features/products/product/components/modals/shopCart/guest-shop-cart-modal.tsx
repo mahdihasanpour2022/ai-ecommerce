@@ -7,12 +7,15 @@ import {
   safeReturnDestination,
 } from '@/features/customer-auth/customer-auth';
 
-import { hideGuestShopCartModal } from '@/features/products/product/components/modals/shopCart/guest-shop-cart-modal-controller';
+import {
+  hideGuestShopCartModal,
+  type GuestShopCartModalProps,
+} from '@/features/products/product/components/modals/shopCart/guest-shop-cart-modal-controller';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
 
 // پنجره ورود، focus اولیه، گردش keyboard و بازگشت focus را مدیریت می‌کند.
-export function GuestShopCartModal() {
+export function GuestShopCartModal({ returnTo }: GuestShopCartModalProps) {
   const router = useRouter();
   const contentRef = useRef<HTMLDivElement>(null);
   const loginButtonRef = useRef<HTMLButtonElement>(null);
@@ -49,13 +52,13 @@ export function GuestShopCartModal() {
     };
   }, []);
 
-  // URL جاری را دوباره پالایش می‌کند و پس از بستن Modal با replace وارد Auth می‌شود.
+  // مقصد اختصاصی فراخوان یا URL جاری را پالایش می‌کند و پس از بستن Modal وارد Auth می‌شود.
   const goToLogin = () => {
-    const returnTo = safeReturnDestination(
-      `${window.location.pathname}${window.location.search}${window.location.hash}`,
+    const safeReturnTo = safeReturnDestination(
+      returnTo ?? `${window.location.pathname}${window.location.search}${window.location.hash}`,
     );
     hideGuestShopCartModal();
-    router.replace(customerAuthDestination(returnTo));
+    router.replace(customerAuthDestination(safeReturnTo));
   };
 
   return (
@@ -83,7 +86,7 @@ export function GuestShopCartModal() {
         </div>
         <Seperator />
         <UiP id="guest-shop-cart-description" className="text-muted mt-4 leading-7">
-          برای افزودن به سبد خریدتان ابتدا باید وارد سایت شوید.
+          برای استفاده از سبد خرید، ابتدا وارد حساب کاربری خود شوید.
         </UiP>
         <UiButton
           ref={loginButtonRef}

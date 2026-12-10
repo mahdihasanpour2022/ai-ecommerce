@@ -72,7 +72,7 @@ export function ChangeCustomerAddressModal({ addresses }: ChangeCustomerAddressM
       aria-labelledby="change-customer-address-title"
       aria-describedby="change-customer-address-description"
 
-      contentContainerClassName="border-border bg-surface! text-foreground flex h-1/2 w-full max-w-2xl flex-col overflow-hidden! rounded-t-2xl border p-5 shadow-lg sm:rounded-2xl sm:p-6 border"
+      contentContainerClassName="border-border bg-surface! text-foreground flex h-4/6 w-full max-w-2xl flex-col overflow-hidden! rounded-t-2xl border p-5 shadow-lg sm:rounded-2xl sm:p-6 border"
 
       closeOnEscape={!selectionPending}
       onClose={closeModal}
@@ -108,12 +108,12 @@ export function ChangeCustomerAddressModal({ addresses }: ChangeCustomerAddressM
 
         <UiP
           id="change-customer-address-description"
-          className="text-muted mt-4 shrink-0 leading-7"
+          className="text-muted shrink-0 leading-7 md:mt-2"
         >
-          برای تغییر آدرس پیش‌فرض ارسال، یکی از آدرس‌های زیر را انتخاب کنید.
+          برای تغییر آدرس پیش‌فرض جهت ارسال، یکی از آدرس‌های خودتان را لیست زیر انتخاب کنید.
         </UiP>
 
-        <div className="mt-5 flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto overscroll-contain">
+        <div className="border-foreground/5 mt-5 flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto overscroll-contain border-t pt-2">
           {addresses.map((address) => (
             <CustomerAddressCard
               key={address.id}

@@ -1,30 +1,73 @@
 'use client';
 
-import { UiImage, UiSpan } from '@/components/shared/ui';
+import { UiButton, UiImage, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
-import { useGetCartIndicator } from '@/features/products/product/components/subsets/cart/hooks/use-get-cart-indicator';
+import { showGuestShopCartModal } from '@/features/products/product/components/modals/shopCart/guest-shop-cart-modal-controller';
+import { useGetCartIndicator } from '@/features/shared/hooks/use-get-cart-indicator';
 import Cart from '@/public/assets/header/cart.webp';
-import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import { toast } from 'sonner';
 
 const ShoppingCart = () => {
+  const { push } = useRouter();
   const authStatus = useCustomerAuthStore((state) => state.status);
   // شمارندهٔ سبک سبد را فقط پس از تأیید هویت مشتری دریافت می‌کند.
   const indicator = useGetCartIndicator(authStatus === 'authenticated');
   const totalQuantity = indicator.data?.singleResult.totalQuantity ?? 0;
 
+  const cartPending =
+    authStatus === 'loading' || (authStatus === 'authenticated' && indicator.isPending);
+
+  let accessibleLabel = `سبد خرید، ${totalQuantity} کالا`;
+
+  if (cartPending) {
+    accessibleLabel = 'در حال بررسی سبد خرید';
+  } else if (authStatus === 'anonymous') {
+    accessibleLabel = 'سبد خرید، برای مشاهده وارد حساب کاربری شوید';
+  } else if (authStatus === 'unavailable') {
+    accessibleLabel = 'سبد خرید، سرویس حساب کاربری در دسترس نیست';
+  }
+
+  // کلیک سبد را بر اساس وضعیت قطعی احراز هویت و پاسخ شمارنده به مسیر امن مناسب می‌فرستد.
+  const cartHandler = () => {
+    if (authStatus === 'anonymous') {
+      showGuestShopCartModal(AppRoutes.checkoutCart);
+      return;
+    }
+    if (authStatus === 'unavailable') {
+      toast.error('سرویس حساب کاربری موقتاً در دسترس نیست');
+      return;
+    }
+    if (authStatus !== 'authenticated' || indicator.isPending) return;
+    if (indicator.isError) {
+      toast.error(indicator.error.message);
+      return;
+    }
+    if (totalQuantity === 0) {
+      toast.warning('سبد خرید شما خالیست');
+      return;
+    }
+    push(AppRoutes.checkoutCart);
+  };
+
   return (
-    <Link
-      href={AppRoutes.checkoutCart}
-      aria-label={`سبد خرید، ${totalQuantity} کالا`}
-      className="focus-visible:outline-brand hover:bg-foreground/10 relative inline-flex size-8 shrink-0 items-center justify-center rounded-xl transition-colors focus-visible:outline-3 focus-visible:outline-offset-2 sm:size-12"
+    <UiButton
+      type="button"
+      size="medium"
+      variant="style_4"
+      aria-label={accessibleLabel}
+      aria-busy={cartPending || undefined}
+      className="relative inline-flex size-8 h-fit! w-fit! shrink-0 items-center justify-center rounded-xl p-1!"
+      disabled={cartPending}
+      onClick={cartHandler}
     >
       <UiImage
         alt=""
         src={Cart}
         width={350}
         height={350}
-        className="size-8 rounded-xl sm:size-10"
+        className="size-11! rounded-xl sm:size-11"
       />
       {totalQuantity > 0 ? (
         <UiSpan
@@ -35,7 +78,7 @@ const ShoppingCart = () => {
           {totalQuantity}
         </UiSpan>
       ) : null}
-    </Link>
+    </UiButton>
   );
 };
 

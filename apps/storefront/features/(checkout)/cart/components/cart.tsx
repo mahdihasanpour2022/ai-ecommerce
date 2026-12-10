@@ -1,12 +1,12 @@
 'use client';
 
 import { Skeleton } from '@/components/shared';
-import { UiHeading, UiSpan } from '@/components/shared/ui';
-import { useGetCart } from '@/features/(checkout)/cart/hooks/use-get-cart';
+import { UiButton, UiHeading, UiSpan } from '@/components/shared/ui';
+import { useGetCart } from '@/features/shared/hooks/use-get-cart';
 import { CartList } from './subsets/cartList';
 
 export const Cart = () => {
-  const { data, isError, isLoading } = useGetCart();
+  const { data, isError, isLoading, refetch } = useGetCart();
 
   if (isLoading) {
     return (
@@ -23,10 +23,22 @@ export const Cart = () => {
 
   if (isError) {
     return (
-      <div className="h-full p-6 text-center" role="alert">
+      <div
+        className="border-border flex h-full flex-col items-center justify-center gap-4 rounded-xl border p-6 text-center"
+        role="alert"
+      >
         <UiSpan variant="style_2" className="text-muted mt-2 text-sm">
           دریافت سبد خرید ناموفق بود
         </UiSpan>
+        <UiButton
+          variant="style_6"
+          className="rounded-xl border"
+          size="small"
+          type="button"
+          onClick={() => refetch()}
+        >
+          تلاش مجدد
+        </UiButton>
       </div>
     );
   }

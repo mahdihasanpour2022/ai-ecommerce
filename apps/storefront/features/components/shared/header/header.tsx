@@ -9,7 +9,7 @@ import StoreName from './subsets/storeName';
 export const Header = () => {
   return (
     <header className="flex w-full flex-col items-stretch gap-4 px-6 pt-16 pb-5 sm:flex-row! sm:items-center sm:justify-between sm:px-12 sm:pt-8 lg:px-24 2xl:px-36">
-      <div className="flex w-full flex-col items-center justify-start gap-6 sm:flex-row sm:gap-16">
+      <div className="flex w-full flex-col sm:items-center items-start justify-start gap-6 sm:flex-row sm:gap-16">
         <StoreName />
         <Suspense fallback={<div className="min-h-11 w-full sm:max-w-md" aria-hidden="true" />}>
           <SearchProduct />
