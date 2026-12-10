@@ -10,19 +10,23 @@ import clsx from 'clsx';
 
 interface Props {
   readonly address: CustomerAddress;
+  readonly onChangeAddress?: () => void;
   readonly defaultSelectionPending?: boolean;
   readonly onSelectDefault?: (addressId: string) => void;
   readonly showActions?: boolean;
   readonly showFullAddress?: boolean;
+  readonly canChangeAddress?: boolean;
 }
 
-// کارت، وضعیت پیش‌فرض را در همهٔ مصرف‌کنندگان نمایش می‌دهد و انتخاب کلیک‌پذیر را فقط در پروفایل فعال می‌کند.
+// کارت، وضعیت پیش‌فرض را در همهٔ مصرف‌کنندگان نمایش می‌دهد و انتخاب را فقط با callback صریح فعال می‌کند.
 export const CustomerAddressCard = ({
   address,
+  onChangeAddress,
   defaultSelectionPending = false,
   onSelectDefault,
   showActions = false,
   showFullAddress = false,
+  canChangeAddress = false,
 }: Props) => {
   const canSelectDefault = onSelectDefault !== undefined && !address.isDefault;
 
@@ -31,7 +35,7 @@ export const CustomerAddressCard = ({
       aria-busy={defaultSelectionPending || undefined}
       className={clsx(
         'bg-surface relative col-span-2 flex h-fit min-w-0 flex-col gap-4 rounded-2xl border p-4 shadow-sm sm:p-5',
-        address.isDefault ? 'border-nice-red border' : 'border-border',
+        address.isDefault ? 'border-nice-red/80 border-2' : 'border-border',
       )}
     >
       {canSelectDefault ? (
@@ -81,14 +85,15 @@ export const CustomerAddressCard = ({
             ) : null}
           </div>
         ) : null}
-        {showFullAddress && (
+        {canChangeAddress && (
           <UiButton
             type="button"
             variant="style_6"
             size="small"
-            className="flex items-center justify-start gap-0 sm:gap-2"
-            aria-label=""
-            // onClick={}
+            className="pointer-events-auto flex items-center justify-start gap-0 sm:gap-2"
+            aria-label="تغییر آدرس پیش‌فرض ارسال"
+            disabled={!onChangeAddress}
+            onClick={onChangeAddress}
           >
             تغییر آدرس
             <ChevronIcon className="h-4 w-4" />

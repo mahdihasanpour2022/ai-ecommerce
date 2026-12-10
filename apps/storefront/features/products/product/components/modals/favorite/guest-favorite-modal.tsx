@@ -1,6 +1,6 @@
 'use client';
 
-import { Seperator } from '@/components/shared';
+import { Seperator, StorefrontModalWrapper } from '@/components/shared';
 import { UiButton, UiHeading, UiP } from '@/components/shared/ui';
 import {
   customerAuthDestination,
@@ -9,7 +9,6 @@ import {
 import { hideGuestFavoriteModal } from '@/features/products/product/components/modals/favorite/guest-favorite-modal-controller';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef } from 'react';
-import { ModalWrapper } from 'reoverlay';
 
 // پنجره ورود، focus اولیه، گردش keyboard و بازگشت focus را مدیریت می‌کند.
 export function GuestFavoriteModal() {
@@ -59,11 +58,9 @@ export function GuestFavoriteModal() {
   };
 
   return (
-    <ModalWrapper
+    <StorefrontModalWrapper
       aria-labelledby="guest-favorite-title"
       aria-describedby="guest-favorite-description"
-      animation="zoom"
-      wrapperClassName="p-4 sm:p-6"
       contentContainerClassName="border-border bg-surface! text-foreground w-full max-w-md rounded-2xl border p-6 shadow-lg sm:p-8"
       onClose={hideGuestFavoriteModal}
     >
@@ -97,6 +94,6 @@ export function GuestFavoriteModal() {
           ورود به سایت
         </UiButton>
       </div>
-    </ModalWrapper>
+    </StorefrontModalWrapper>
   );
 }

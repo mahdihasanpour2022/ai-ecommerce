@@ -1,8 +1,8 @@
 'use client';
 
+import { StorefrontModalWrapper } from '@/components/shared';
 import { UiButton, UiHeading, UiP } from '@/components/shared/ui';
 import { useEffect, useRef } from 'react';
-import { ModalWrapper } from 'reoverlay';
 import { useDeleteCustomerAddress } from '../hooks/use-delete-customer-address';
 import {
   hideDeleteCustomerAddressModal,
@@ -65,12 +65,10 @@ export function DeleteCustomerAddressModal({ address }: DeleteCustomerAddressMod
   };
 
   return (
-    <ModalWrapper
+    <StorefrontModalWrapper
       role="alertdialog"
       aria-labelledby="delete-customer-address-title"
       aria-describedby="delete-customer-address-description"
-      animation="zoom"
-      wrapperClassName="p-4 sm:p-6"
       contentContainerClassName="border-border bg-surface! text-foreground w-full max-w-lg rounded-2xl border p-5 shadow-lg sm:p-6"
       closeOnEscape={!deletionPending}
       onClose={closeModal}
@@ -111,6 +109,6 @@ export function DeleteCustomerAddressModal({ address }: DeleteCustomerAddressMod
           </UiButton>
         </div>
       </div>
-    </ModalWrapper>
+    </StorefrontModalWrapper>
   );
 }

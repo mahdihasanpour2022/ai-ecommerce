@@ -127,3 +127,26 @@ void test('انتخاب پیش‌فرض از کارت پروفایل به مسی
   assert.match(hookSource, /ApiRoutes\.customerAddresses\.setDefault\(addressId\)/u);
   assert.match(hookSource, /invalidateQueryKeys: \[addressKeys\.list\(\)\]/u);
 });
+
+void test('تغییر آدرس پیش‌فرض سبد خرید از مودال قابل‌دسترسی و تک‌درخواستی انجام می‌شود', () => {
+  const cardSource = readStorefrontSource('features/shared/components/customer-address-card.tsx');
+  const addressListSource = readStorefrontSource(
+    'features/(checkout)/shopping/components/subsets/addressList.tsx',
+  );
+  const modalSource = readStorefrontSource(
+    'features/(checkout)/shopping/components/modals/change-customer-address-modal.tsx',
+  );
+  const modalContainerSource = readStorefrontSource(
+    'providers/storefront-modal-container.tsx',
+  );
+
+  assert.match(cardSource, /aria-label="تغییر آدرس پیش‌فرض ارسال"/u);
+  assert.match(cardSource, /onClick=\{onChangeAddress\}/u);
+  assert.match(addressListSource, /showChangeCustomerAddressModal\(addresses\)/u);
+  assert.match(modalSource, /if \(selectionPending\) return;/u);
+  assert.match(
+    modalSource,
+    /await setDefaultAddress\.mutateAsync\(addressId\);[\s\S]*hideChangeCustomerAddressModal\(\);[\s\S]*catch/u,
+  );
+  assert.match(modalContainerSource, /\.\.\.shoppingModalRegistrations/u);
+});

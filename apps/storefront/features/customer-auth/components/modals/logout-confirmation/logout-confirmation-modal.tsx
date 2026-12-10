@@ -1,12 +1,11 @@
 'use client';
 
-import { Seperator } from '@/components/shared';
+import { Seperator, StorefrontModalWrapper } from '@/components/shared';
 import { UiButton, UiHeading, UiP } from '@/components/shared/ui';
 import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
 import { hideLogoutConfirmationModal } from '@/features/customer-auth/components/modals/logout-confirmation/logout-confirmation-modal-controller';
 import { useLogoutCustomer } from '@/features/customer-auth/use-customer-auth';
 import { useEffect, useRef } from 'react';
-import { ModalWrapper } from 'reoverlay';
 
 export function LogoutConfirmationModal() {
   const status = useCustomerAuthStore((state) => state.status);
@@ -60,12 +59,10 @@ export function LogoutConfirmationModal() {
   };
 
   return (
-    <ModalWrapper
+    <StorefrontModalWrapper
       role="alertdialog"
       aria-labelledby="logout-confirmation-title"
       aria-describedby="logout-confirmation-description"
-      animation="zoom"
-      wrapperClassName="p-4 sm:p-6"
       contentContainerClassName="border-border bg-surface! text-foreground w-full max-w-lg rounded-2xl border p-5 shadow-lg sm:p-6"
       closeOnEscape={!submissionPending}
       onClose={closeModal}
@@ -135,6 +132,6 @@ export function LogoutConfirmationModal() {
           </UiButton>
         </div>
       </div>
-    </ModalWrapper>
+    </StorefrontModalWrapper>
   );
 }

@@ -2,8 +2,9 @@ import { Skeleton } from '@/components/shared';
 import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
 import { CustomerAddressCard } from '@/features/shared/components/customer-address-card';
 import { useGetCustomerAddresses } from '@/features/shared/hooks/use-get-customer-addresses';
+import { showChangeCustomerAddressModal } from '../modals/change-customer-address-modal-controller';
 
-export const AddressList = () => {
+export const DefaultAddress = () => {
   const addressesQuery = useGetCustomerAddresses();
   const addresses = addressesQuery.data?.result ?? [];
   const defaultAddress =
@@ -53,7 +54,17 @@ export const AddressList = () => {
 
       {addressesQuery.isSuccess && addresses.length > 0 && defaultAddress ? (
         <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
-          {<CustomerAddressCard address={defaultAddress} showFullAddress />}
+          <UiSpan variant="style_5" className="">
+            ارسال به آدرس انتخاب شده
+          </UiSpan>
+          <CustomerAddressCard
+            address={defaultAddress}
+            {...(addresses.length > 1
+              ? { onChangeAddress: () => showChangeCustomerAddressModal(addresses) }
+              : {})}
+            showFullAddress
+            canChangeAddress
+          />
         </div>
       ) : null}
     </div>

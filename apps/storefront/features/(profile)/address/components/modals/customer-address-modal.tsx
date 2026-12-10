@@ -1,8 +1,8 @@
 'use client';
 
+import { StorefrontModalWrapper } from '@/components/shared';
 import { UiButton, UiHeading } from '@/components/shared/ui';
 import { useEffect, useRef } from 'react';
-import { ModalWrapper } from 'reoverlay';
 import {
   toCreateCustomerAddressPayload,
   toUpdateCustomerAddressPayload,
@@ -85,10 +85,8 @@ export function CustomerAddressModal({ address }: CustomerAddressModalProps) {
   const title = address ? `ویرایش آدرس (${address.title})` : 'ثبت آدرس جدید';
 
   return (
-    <ModalWrapper
+    <StorefrontModalWrapper
       aria-labelledby="customer-address-modal-title"
-      animation="zoom"
-      wrapperClassName="p-4 sm:p-6"
       contentContainerClassName="border-border bg-surface! text-foreground max-h-screen w-full max-w-3xl overflow-y-auto rounded-2xl border p-4 shadow-lg sm:p-6"
       onClose={closeModal}
     >
@@ -116,6 +114,6 @@ export function CustomerAddressModal({ address }: CustomerAddressModalProps) {
           onSubmit={submitAddress}
         />
       </div>
-    </ModalWrapper>
+    </StorefrontModalWrapper>
   );
 }

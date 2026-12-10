@@ -1,5 +1,6 @@
 'use client';
 
+import { StorefrontModalWrapper } from '@/components/shared';
 import { Seperator } from '@/components/shared';
 import { UiButton, UiHeading, UiImage, UiInputTextarea, UiP, UiSpan } from '@/components/shared/ui';
 import { useCustomerAuthStore } from '@/features/customer-auth/auth-provider';
@@ -21,7 +22,6 @@ import { validatePlainText } from '@e-commerce/plain-text-security';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { ModalWrapper } from 'reoverlay';
 import { toast } from 'sonner';
 
 // پنجره ثبت دیدگاه، focus اولیه، گردش keyboard و بازگشت focus را مدیریت می‌کند.
@@ -111,11 +111,9 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
   };
 
   return (
-    <ModalWrapper
+    <StorefrontModalWrapper
       aria-labelledby="user-comment-title"
       aria-describedby="user-comment-description"
-      animation="zoom"
-      wrapperClassName="p-4 sm:p-6"
       contentContainerClassName="border-border bg-surface! text-foreground w-full max-w-xl rounded-2xl border p-4 shadow-lg sm:p-6"
       onClose={closeModal}
     >
@@ -194,6 +192,6 @@ export function UserCommentModal({ product }: UserCommentModalProps) {
           </UiButton>
         </form>
       </div>
-    </ModalWrapper>
+    </StorefrontModalWrapper>
   );
 }
