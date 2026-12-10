@@ -5,10 +5,12 @@ import { CartResponse } from '@/features/shared/interfaces/cart';
 
 import { cartKeys } from '@/features/shared/queries/cart-query';
 import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
+import { useEffect } from 'react';
+import { toast } from 'sonner';
 
 // سبد کامل مشتری را فقط از مسیر احرازشدهٔ BFF دریافت می‌کند.
 export function useGetCart(enabled = true) {
-  return useRQFetcher<CartResponse>({
+  const response = useRQFetcher<CartResponse>({
     queryKey: cartKeys.full,
     url: ApiRoutes.cart,
     enabled,
@@ -18,4 +20,13 @@ export function useGetCart(enabled = true) {
       customerAuth: { refreshEligible: true },
     },
   });
+
+  const { error, isError } = response;
+  useEffect(() => {
+    if (error && isError) {
+      toast.message(error.message);
+    }
+  }, [error, isError]);
+
+  return response;
 }

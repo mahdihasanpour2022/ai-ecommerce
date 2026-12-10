@@ -1,5 +1,5 @@
 import { UiHeading, UiImage, UiSpan } from '@/components/shared/ui';
-import { useCartItemQuantityControl } from '@/features/checkout/cart/hooks/use-cart-item-quantity-control';
+import { useCartItemQuantityControl } from '@/features/(checkout)/cart/hooks/use-cart-item-quantity-control';
 import { ProductPrice } from '@/features/components/shared';
 import { QuantitySelector } from '@/features/shared/components/quantitySelector';
 import { CartAvailabilityStatus, CartItemResult } from '@/features/shared/interfaces/cart';

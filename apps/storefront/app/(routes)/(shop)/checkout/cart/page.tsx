@@ -1,4 +1,4 @@
-import { Cart } from '@/features/checkout/cart/components/cart';
+import { Cart } from '@/features/(checkout)/cart/components/cart';
 
 const CartPage = () => {
   return <Cart />;

@@ -3,10 +3,11 @@
 import { Seperator, Skeleton } from '@/components/shared';
 import { UiButton, UiHeading, UiP, UiSpan } from '@/components/shared/ui';
 import { useIsMutating } from '@tanstack/react-query';
-import { useGetCustomerAddresses } from '../hooks/use-get-customer-addresses';
+
+import { useGetCustomerAddresses } from '@/features/shared/hooks/use-get-customer-addresses';
 import { addressMutationKeys } from '../queries/address-query';
 import { showCreateCustomerAddressModal } from './modals/customer-address-modal-controller';
-import { CustomerAddressCard } from './subsets/customer-address-card';
+import { CustomerAddressCard } from '../../../shared/components/customer-address-card';
 
 // وضعیت‌های دریافت فهرست را مستقل نمایش می‌دهد و ثبت را فقط تا سقف سه آدرس فعال نگه می‌دارد.
 export const ProfileAddresses = () => {

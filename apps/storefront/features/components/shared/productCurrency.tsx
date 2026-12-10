@@ -16,7 +16,7 @@ export const ProductCurrency = ({ currency = 'IRR', className }: Props) => {
       alt={currency}
       width={300}
       height={300}
-      className={clsx('h-4 w-4 opacity-80 sm:h-5 sm:w-5', className)}
+      className={clsx('h-4! w-4! opacity-80 sm:h-5! sm:w-5!', className)}
     />
   );
 };

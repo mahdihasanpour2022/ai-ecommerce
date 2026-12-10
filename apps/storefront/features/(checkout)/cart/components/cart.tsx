@@ -2,20 +2,21 @@
 
 import { Skeleton } from '@/components/shared';
 import { UiHeading, UiSpan } from '@/components/shared/ui';
-import { useGetCart } from '@/features/checkout/cart/hooks/use-get-cart';
+import { useGetCart } from '@/features/(checkout)/cart/hooks/use-get-cart';
 import { CartList } from './subsets/cartList';
-import { CartPaymentDetails } from './subsets/cartPaymentDetails';
 
 export const Cart = () => {
-  const { data, error, isError, isLoading } = useGetCart();
+  const { data, isError, isLoading } = useGetCart();
 
   if (isLoading) {
     return (
-      <section className="mx-auto w-full max-w-7xl px-6 pt-16 pb-5 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36">
-        <div className="grid gap-5 lg:grid-cols-3 lg:items-start" role="status" aria-live="polite">
-          <Skeleton className="col-span-1 h-48" />
-          <Skeleton className="col-span-2 h-48" />
-        </div>
+      <section
+        className="border-border mx-auto flex w-full max-w-7xl flex-col items-start justify-start gap-4 rounded-xl border p-4"
+        role="status"
+        aria-live="polite"
+      >
+        <Skeleton className="col-span-1 h-32" />
+        <Skeleton className="col-span-2 h-32" />
       </section>
     );
   }
@@ -23,11 +24,8 @@ export const Cart = () => {
   if (isError) {
     return (
       <div className="h-full p-6 text-center" role="alert">
-        <UiHeading className="whitespace-normal" variant="style_1">
-          دریافت سبد خرید ناموفق بود
-        </UiHeading>
         <UiSpan variant="style_2" className="text-muted mt-2 text-sm">
-          {error.message}
+          دریافت سبد خرید ناموفق بود
         </UiSpan>
       </div>
     );
@@ -49,11 +47,8 @@ export const Cart = () => {
   }
 
   return (
-    <section className="mx-auto w-full max-w-7xl px-6 pt-16 pb-5 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36">
-      <div className="relative grid gap-5 lg:grid-cols-3 lg:items-start">
-        <CartList cart={cart} />
-        <CartPaymentDetails cart={cart} />
-      </div>
-    </section>
+    <div className="border-border relative rounded-xl border p-4 sm:p-6 lg:col-span-2">
+      <CartList cart={cart} />
+    </div>
   );
 };

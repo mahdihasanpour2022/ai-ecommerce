@@ -6,8 +6,11 @@ import { CustomerAddress } from '@/features/(profile)/address/interfaces/custome
 import edit from '@/public/assets/profile/red-edit-icon.webp';
 import trash from '@/public/assets/profile/red-trash.webp';
 
-// اطلاعات ضروری آدرس را بدون شکستن چیدمان موبایل و با کنترل ویرایش قابل دسترس نمایش می‌دهد.
-export const CustomerAddressCard = ({ address }: { readonly address: CustomerAddress }) => {
+interface Props {
+  readonly address: CustomerAddress;
+}
+
+export const CustomerAddressCard = ({ address }: Props) => {
   return (
     <article className="border-border bg-surface col-span-2 flex h-fit min-w-0 flex-col gap-4 rounded-2xl border p-4 shadow-sm sm:p-5">
       <div className="flex min-w-0 items-center justify-between gap-3">

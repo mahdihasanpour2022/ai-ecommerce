@@ -1,0 +1,62 @@
+import { Skeleton } from '@/components/shared';
+import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
+import { CustomerAddressCard } from '@/features/shared/components/customer-address-card';
+import { useGetCustomerAddresses } from '@/features/shared/hooks/use-get-customer-addresses';
+
+export const AddressList = () => {
+  const addressesQuery = useGetCustomerAddresses();
+  const addresses = addressesQuery.data?.result ?? [];
+  const addressLimitReached = addresses.length >= 3;
+
+  return (
+    <div>
+      {addressesQuery.isLoading ? (
+        <div role="status" aria-live="polite" className="grid grid-cols-1 gap-5">
+          <UiSpan variant="style_1" className="sr-only">
+            در حال دریافت آدرس‌ها
+          </UiSpan>
+          {Array.from({ length: 2 }, (_, index) => (
+            <Skeleton className="h-32 w-full" key={`profile-address-loading-${index}`} />
+          ))}
+        </div>
+      ) : null}
+
+      {addressesQuery.isError ? (
+        <div role="alert" className="bg-surface flex flex-col items-center gap-3 text-center">
+          <UiP className="text-foreground font-semibold">دریافت آدرس‌ها ناموفق بود.</UiP>
+          <UiP variant="style_7" className="text-foreground/60 text-sm">
+            {addressesQuery.error.message}
+          </UiP>
+          <UiButton
+            type="button"
+            variant="style_10"
+            size="medium"
+            className="min-h-11 w-full! sm:w-fit!"
+            onClick={() => void addressesQuery.refetch()}
+          >
+            تلاش دوباره
+          </UiButton>
+        </div>
+      ) : null}
+
+      {addressesQuery.isSuccess && addresses.length === 0 ? (
+        <div className="pb-4 text-center">
+          <UiP variant="style_5" className="text-foreground font-semibold">
+            هنوز آدرسی ثبت نکرده‌اید.
+          </UiP>
+          <UiP variant="style_7" className="text-foreground/60 mt-2 text-sm">
+            برای ثبت اولین آدرس از دکمه «ثبت آدرس جدید» استفاده کنید.
+          </UiP>
+        </div>
+      ) : null}
+
+      {addressesQuery.isSuccess && addresses.length > 0 ? (
+        <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
+          {addresses.map((address) => (
+            <CustomerAddressCard key={address.id} address={address} />
+          ))}
+        </div>
+      ) : null}
+    </div>
+  );
+};

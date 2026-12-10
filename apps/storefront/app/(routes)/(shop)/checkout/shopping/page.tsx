@@ -1,4 +1,4 @@
-import { Shopping } from '@/features/checkout/shopping/components/shopping';
+import { Shopping } from '@/features/(checkout)/shopping/components/shopping';
 
 const ShoppingPage = () => {
   return <Shopping />;
