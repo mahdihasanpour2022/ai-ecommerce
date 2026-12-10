@@ -9,7 +9,7 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 
 // سبد کامل مشتری را فقط از مسیر احرازشدهٔ BFF دریافت می‌کند.
-export function useGetCart(enabled = true) {
+export function useGetCart(enabled = true, notifyOnError = true) {
   const response = useRQFetcher<CartResponse>({
     queryKey: cartKeys.full,
     url: ApiRoutes.cart,
@@ -23,10 +23,10 @@ export function useGetCart(enabled = true) {
 
   const { error, isError } = response;
   useEffect(() => {
-    if (error && isError) {
+    if (notifyOnError && error && isError) {
       toast.error(error.message);
     }
-  }, [error, isError]);
+  }, [error, isError, notifyOnError]);
 
   return response;
 }

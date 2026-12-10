@@ -8,11 +8,12 @@ import type { CustomerAddressesResponse } from '../../(profile)/address/interfac
 import { addressKeys } from '../../(profile)/address/queries/address-query';
 
 // فهرست آدرس‌های مشتری احراز‌شده را می‌گیرد و خطای امن را اطلاع می‌دهد.
-export function useGetCustomerAddresses(notifyOnError = true) {
+export function useGetCustomerAddresses(notifyOnError = true, enabled = true) {
   const query = useRQFetcher<CustomerAddressesResponse>({
     queryKey: addressKeys.list(),
     url: ApiRoutes.customerAddresses.list,
     paginate: false,
+    enabled,
     axiosConfig: { customerAuth: { refreshEligible: true } },
     retry: true,
     gcTime: 10_000,

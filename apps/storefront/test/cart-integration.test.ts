@@ -250,18 +250,17 @@ void test('logout or identity loss clears Cart data and removes the badge source
   assert.match(headerSource, /\{totalQuantity > 0 \?/u);
 });
 
-void test('Checkout guard waits for a definitive empty Cart and redirects only once', () => {
+void test('Checkout route guard includes the definitive empty Cart protection', () => {
   const guardSource = readStorefrontSource(
-    'features/(checkout)/checkout/wrapper/checkout-cart-guard.tsx',
+    'features/(checkout)/checkout/wrapper/checkout-route-guard.tsx',
   );
 
   assert.match(guardSource, /authStatus === 'authenticated'/u);
   assert.match(guardSource, /indicator\.isSuccess/u);
   assert.match(guardSource, /!indicator\.isFetching/u);
   assert.match(guardSource, /redirectStarted\.current/u);
-  assert.match(
-    guardSource,
-    /useEffect\(\(\) => \{[\s\S]*toast\.warning[\s\S]*replace\(AppRoutes\.home\)/u,
-  );
+  assert.match(guardSource, /redirectTo = AppRoutes\.home/u);
+  assert.match(guardSource, /toast\.warning/u);
+  assert.match(guardSource, /replace\(redirectTo\)/u);
   assert.match(guardSource, /role="status"/u);
 });
