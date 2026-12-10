@@ -7,6 +7,7 @@ import {
   onTerminalCustomerAuthenticationLoss,
 } from '@/app/http/http-client';
 import { ApiRoutes } from '@/constants/apiRoues';
+import { checkoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
 import { ratingKeys } from '@/features/products/product/components/subsets/productRateComments/rating';
 import { productKeys } from '@/features/products/product/queries/product-query';
 import { cartKeys } from '@/features/shared/queries/cart-query';
@@ -77,10 +78,13 @@ export function useCustomerAuthActions() {
   const setAuthenticated = customerAuthStore((state) => state.setAuthenticated);
   const setAnonymous = customerAuthStore((state) => state.setAnonymous);
 
-  // نشست تازه را می‌پذیرد و cache جزئیات محصول را با هویت معتبر جاری همگام می‌کند.
+  // نشست تازه را می‌پذیرد و در تغییر هویت، Checkout و cacheهای وابسته را پاک می‌کند.
   const acceptCustomer = useCallback(
     (nextCustomer: CustomerSnapshot) => {
       const currentCustomerId = customerAuthStore.getState().customer?.id;
+      if (currentCustomerId !== nextCustomer.id) {
+        checkoutStore.getState().resetCheckout();
+      }
       if (currentCustomerId !== undefined && currentCustomerId !== nextCustomer.id) {
         queryClient.removeQueries({ queryKey: customerQueryKeys.all });
         queryClient.removeQueries({ queryKey: favoriteKeys.all });
@@ -94,8 +98,9 @@ export function useCustomerAuthActions() {
     [queryClient, setAuthenticated],
   );
 
-  // با پایان قطعی نشست، cacheهای مشتری و جزئیات شخصی‌سازی‌شده محصول را پاک می‌کند.
+  // با پایان قطعی نشست، Checkout و cacheهای وابسته به مشتری را پاک می‌کند.
   const clearCustomer = useCallback(() => {
+    checkoutStore.getState().resetCheckout();
     queryClient.removeQueries({ queryKey: customerQueryKeys.all });
     queryClient.removeQueries({ queryKey: customerQueryKeys.flow });
     queryClient.removeQueries({ queryKey: favoriteKeys.all });
@@ -145,6 +150,7 @@ export function CustomerAuthProvider({ children }: Readonly<{ children: ReactNod
             'REFRESH_TOKEN_REUSED',
           ].includes(error.code)
         ) {
+          checkoutStore.getState().resetCheckout();
           queryClient.removeQueries({ queryKey: customerQueryKeys.all });
           queryClient.removeQueries({ queryKey: favoriteKeys.all });
           queryClient.removeQueries({ queryKey: ratingKeys.all });

@@ -1,22 +1,28 @@
 'use client';
 
 import { useState } from 'react';
+import { selectDeliveryDate } from './delivery-date-time-selection';
 import { ShippingDate } from './subsets/shipping-date';
 import { ShippingTime } from './subsets/shipping-time';
 
-export interface selectDateTime {
-  selectedDayId: string | null;
-  selectedTime: string | null;
-}
-
 export const ShippingDateTime = () => {
-  const [selectedDayTime, setSelectedDayTime] = useState<selectDateTime | null>(null);
+  // تاریخ میلادی و شناسه بازه به‌صورت دو مقدار مستقل و قابل‌ارسال نگه‌داری می‌شوند.
+  const [deliveryDate, setDeliveryDate] = useState<string | null>(null);
+  const [deliverySlotId, setDeliverySlotId] = useState<string | null>(null);
+
+  // انتخاب تاریخ جدید، بازه انتخاب‌شده برای تاریخ قبلی را هم‌زمان پاک می‌کند.
+  const handleDeliveryDateChange = (nextDeliveryDate: string) => {
+    const nextSelection = selectDeliveryDate({ deliveryDate, deliverySlotId }, nextDeliveryDate);
+
+    setDeliveryDate(nextSelection.deliveryDate);
+    setDeliverySlotId(nextSelection.deliverySlotId);
+  };
 
   return (
     <>
-      <ShippingDate selectedDayTime={selectedDayTime} setSelectedDayTime={setSelectedDayTime} />
-      {selectedDayTime?.selectedDayId && (
-        <ShippingTime selectedDayTime={selectedDayTime} setSelectedDayTime={setSelectedDayTime} />
+      <ShippingDate deliveryDate={deliveryDate} onDeliveryDateChange={handleDeliveryDateChange} />
+      {deliveryDate && (
+        <ShippingTime deliverySlotId={deliverySlotId} onDeliverySlotChange={setDeliverySlotId} />
       )}
     </>
   );

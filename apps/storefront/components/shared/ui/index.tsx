@@ -1,5 +1,6 @@
 export * from './UiHeading';
 export * from './ui-image';
+export * from './ui-input-radio';
 export * from './ui-input-textField';
 export * from './ui-input-textarea';
 export * from './ui-span';

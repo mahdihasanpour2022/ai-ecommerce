@@ -1,6 +1,7 @@
 'use client';
 
 import { ApiRoutes } from '@/constants/apiRoues';
+import { checkoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
 import type { CartResponse } from '@/features/shared/interfaces/cart';
 import { reconcileCartCaches } from '@/features/shared/queries/cart-query';
 import { useRQDeleter } from '@/hooks/rq_hooks/use-rq-deleter';
@@ -18,6 +19,8 @@ export function useClearCart() {
       },
     },
     onSuccess(response) {
+      // پاک‌سازی موفق سبد، تمام وضعیت مراحل بعدی Checkout را نامعتبر می‌کند.
+      checkoutStore.getState().invalidateAfterCartChange();
       reconcileCartCaches(queryClient, response);
     },
   });

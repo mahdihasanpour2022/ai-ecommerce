@@ -1,8 +1,7 @@
 import { Skeleton } from '@/components/shared';
 import { createDeliveryDays } from '@/features/(checkout)/shopping/utils/create-delivery-days';
 import clsx from 'clsx';
-import { Dispatch, SetStateAction, useMemo, useSyncExternalStore } from 'react';
-import { selectDateTime } from '../shipping-date-time';
+import { useMemo, useSyncExternalStore } from 'react';
 
 // snapshotهای ثابت، محاسبه تاریخ وابسته به زمان را تا پس از hydration مرورگر عقب می‌اندازند.
 const subscribeToHydration = () => () => undefined;
@@ -10,11 +9,11 @@ const getClientHydrationSnapshot = () => true;
 const getServerHydrationSnapshot = () => false;
 
 interface Props {
-  selectedDayTime: selectDateTime | null;
-  setSelectedDayTime: Dispatch<SetStateAction<selectDateTime | null>>;
+  deliveryDate: string | null;
+  onDeliveryDateChange: (deliveryDate: string) => void;
 }
 
-export const ShippingDate = ({ selectedDayTime, setSelectedDayTime }: Props) => {
+export const ShippingDate = ({ deliveryDate, onDeliveryDateChange }: Props) => {
   const isHydrated = useSyncExternalStore(
     subscribeToHydration,
     getClientHydrationSnapshot,
@@ -44,23 +43,21 @@ export const ShippingDate = ({ selectedDayTime, setSelectedDayTime }: Props) => 
       ) : (
         <div className="scrollbar-gray mt-4 flex gap-3 overflow-x-auto overscroll-x-contain pb-2">
           {deliveryDays.map((deliveryDay) => {
-            const isSelected = selectedDayTime?.selectedDayId === deliveryDay.id;
+            const isSelected = deliveryDate === deliveryDay.date;
 
             return (
-              <div key={deliveryDay.id} className="shrink-0">
+              <div key={deliveryDay.date} className="shrink-0">
                 <input
-                  id={`shipping-day-${deliveryDay.id}`}
+                  id={`shipping-day-${deliveryDay.date}`}
                   type="radio"
                   name="shipping-day"
-                  value={deliveryDay.id}
+                  value={deliveryDay.date}
                   checked={isSelected}
                   className="peer sr-only"
-                  onChange={() =>
-                    setSelectedDayTime((prev) => ({ ...prev, selectedDayId: deliveryDay.id }))
-                  }
+                  onChange={() => onDeliveryDateChange(deliveryDay.date)}
                 />
                 <label
-                  htmlFor={`shipping-day-${deliveryDay.id}`}
+                  htmlFor={`shipping-day-${deliveryDay.date}`}
                   className={clsx(
                     'border-border bg-surface text-foreground/70 flex min-h-20 min-w-24 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border-2 px-4 py-3 text-center transition-colors peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2',
                     isSelected && 'border-nice-red text-nice-red bg-nice-red/5!',

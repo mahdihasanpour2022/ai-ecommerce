@@ -18,7 +18,7 @@ const gregorianDateFormatter = new Intl.DateTimeFormat('en-US-u-ca-gregory', {
 });
 
 interface DeliveryDay {
-  readonly id: string;
+  readonly date: string;
   readonly formattedDate: string;
   readonly weekday: string;
 }
@@ -49,7 +49,7 @@ export function createDeliveryDays(now: Date): readonly DeliveryDay[] {
     const day = readDatePart(gregorianParts, 'day');
 
     return {
-      id: `${year}-${month}-${day}`,
+      date: `${year}-${month}-${day}`,
       weekday: readDatePart(persianParts, 'weekday'),
       formattedDate: `${readDatePart(persianParts, 'day')} ${readDatePart(persianParts, 'month')}`,
     };

@@ -3,6 +3,7 @@
 import { Skeleton } from '@/components/shared';
 import { UiButton, UiHeading, UiP, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
+import { useCheckoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
 import { ProductCurrency } from '@/features/components/shared';
 import { useGetCart } from '@/features/shared/hooks/use-get-cart';
 import { numberFormatter } from '@/utils/numberFormatter';
@@ -12,11 +13,16 @@ import { toast } from 'sonner';
 export const CartPaymentDetails = () => {
   const { push } = useRouter();
   const pathname = usePathname();
+  const markCartReviewed = useCheckoutStore((state) => state.markCartReviewed);
   const { data, isSuccess, isError, isPending } = useGetCart();
   const cart = data?.singleResult;
 
+  // نسخه فعلی سبد را فقط با اقدام صریح کاربر و پیش از ورود به مرحله ارسال تأیید می‌کند.
   const shoppingHandler = () => {
+    if (!cart?.isCheckoutEligible) return;
+
     if (pathname === AppRoutes.checkoutCart) {
+      markCartReviewed(cart.updatedAt);
       push(AppRoutes.checkoutShopping);
       return;
     }

@@ -1,52 +1,29 @@
-import { UiButton, UiSpan } from '@/components/shared/ui';
-import clsx from 'clsx';
-import { Dispatch, SetStateAction } from 'react';
-import { selectDateTime } from '../shipping-date-time';
+import { UiInputRadio } from '@/components/shared/ui';
+import { deliverySlots } from '../../../../constants/delivery-slots';
 
 interface Props {
-  selectedDayTime: selectDateTime | null;
-  setSelectedDayTime: Dispatch<SetStateAction<selectDateTime | null>>;
+  deliverySlotId: string | null;
+  onDeliverySlotChange: (deliverySlotId: string) => void;
 }
 
-export const ShippingTime = ({ selectedDayTime, setSelectedDayTime }: Props) => {
-  const shippingTimePeriods = [
-    { time: '9-12', fa_text: '9 صبح الی 12 ظهر' },
-    { time: '12-15', fa_text: '12 الی 15 ظهر' },
-    { time: '15-18', fa_text: '15 الی 18 عصر' },
-    { time: '18-21', fa_text: '18 الی 21 شب' },
-  ];
-
+export const ShippingTime = ({ deliverySlotId, onDeliverySlotChange }: Props) => {
   return (
-    <div className="flex flex-col items-start justify-start gap-2">
-      {shippingTimePeriods.map((timePeriod) => (
-        <UiButton
-          key={timePeriod.time}
-          className="flex items-center justify-start gap-2"
-          onClick={() => setSelectedDayTime((prev) => ({ ...prev, selectedTime: timePeriod.time }))}
-        >
-          <UiSpan
-            variant="style_5"
-            className={clsx(
-              'h-6! w-6!',
-              selectedDayTime?.selectedTime === timePeriod.time
-                ? 'bg-nice-red/20 border-nice-red border-4'
-                : 'border-foreground/50 border bg-white',
-            )}
-          />
+    <fieldset className="flex flex-col items-start justify-start gap-2">
+      <legend className="sr-only">انتخاب بازه ارسال</legend>
 
-          <UiSpan
-            variant="style_8"
-            className={clsx(
-              '',
-              selectedDayTime?.selectedTime === timePeriod.time
-                ? 'text-nice-red/90!'
-                : 'text-foreground/70!',
-            )}
-          >
-            {timePeriod.fa_text}
-          </UiSpan>
-        </UiButton>
+      {/* فقط شناسه پایدار بازه در State نگه‌داری می‌شود و ساعت نمایشی وارد payload نمی‌شود. */}
+      {deliverySlots.map((deliverySlot) => (
+        <div key={deliverySlot.id} className="w-full border-b border-foreground/15">
+          <UiInputRadio
+            id={`delivery-slot-${deliverySlot.id}`}
+            name="delivery-slot"
+            value={deliverySlot.id}
+            checked={deliverySlotId === deliverySlot.id}
+            label={deliverySlot.label}
+            onChange={() => onDeliverySlotChange(deliverySlot.id)}
+          />
+        </div>
       ))}
-    </div>
+    </fieldset>
   );
 };

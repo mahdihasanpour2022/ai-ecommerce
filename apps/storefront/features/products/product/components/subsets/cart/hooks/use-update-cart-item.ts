@@ -1,6 +1,7 @@
 'use client';
 
 import { ApiRoutes } from '@/constants/apiRoues';
+import { checkoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
 import type { CartResponse, UpdateCartItemInput } from '@/features/shared/interfaces/cart';
 import { reconcileCartCaches } from '@/features/shared/queries/cart-query';
 import { useRQSender } from '@/hooks/rq_hooks/use-rq-sender';
@@ -19,6 +20,8 @@ export function useUpdateCartItem(itemId: string) {
       },
     },
     onSuccess(response) {
+      // تغییر موفق تعداد، تأیید و انتخاب‌های وابسته به نسخه قبلی سبد را پاک می‌کند.
+      checkoutStore.getState().invalidateAfterCartChange();
       reconcileCartCaches(queryClient, response);
     },
   });

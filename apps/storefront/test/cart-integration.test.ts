@@ -209,6 +209,32 @@ void test('Cart item quantity control updates, removes, and honors the Backend c
   assert.match(productSellerSource, /<QuantitySelector/u);
 });
 
+// ادامه Checkout باید فقط با کلیک کاربر نسخه فعلی سبد را ثبت کند و هر mutation آن را پاک کند.
+void test('Cart confirmation is explicit and successful mutations invalidate Checkout state', () => {
+  const paymentSource = readStorefrontSource(
+    'features/(checkout)/checkout/components/cartPaymentDetails.tsx',
+  );
+
+  assert.match(paymentSource, /useCheckoutStore\(\(state\) => state\.markCartReviewed\)/u);
+  assert.match(
+    paymentSource,
+    /if \(pathname === AppRoutes\.checkoutCart\) \{\s*markCartReviewed\(cart\.updatedAt\);\s*push\(AppRoutes\.checkoutShopping\)/u,
+  );
+  assert.match(paymentSource, /disabled=\{!cart\.isCheckoutEligible\}/u);
+
+  for (const hookPath of [
+    'features/products/product/components/subsets/cart/hooks/use-add-cart-item.ts',
+    'features/products/product/components/subsets/cart/hooks/use-update-cart-item.ts',
+    'features/products/product/components/subsets/cart/hooks/use-remove-cart-item.ts',
+    'features/products/product/components/subsets/cart/hooks/use-clear-cart.ts',
+  ]) {
+    assert.match(
+      readStorefrontSource(hookPath),
+      /onSuccess\(response\)[\s\S]*checkoutStore\.getState\(\)\.invalidateAfterCartChange\(\)/u,
+    );
+  }
+});
+
 // خروج، فقدان نشست و تغییر هویت باید شاخه کامل Cart را حذف کنند تا badge نیز صفر شود.
 void test('logout or identity loss clears Cart data and removes the badge source', () => {
   const authProviderSource = readStorefrontSource('features/customer-auth/auth-provider.tsx');
