@@ -3,6 +3,7 @@
 import { Seperator } from '@/components/shared';
 import { DefaultAddress } from './subsets/default-address';
 import { ShippingCarts } from './subsets/shipping-carts';
+import { ShippingDateTime } from './subsets/shipping-date-time/shipping-date-time';
 
 export const Shopping = () => {
   return (
@@ -10,7 +11,7 @@ export const Shopping = () => {
       <DefaultAddress />
       <Seperator />
       <ShippingCarts />
-      
+      <ShippingDateTime />
     </section>
   );
 };
