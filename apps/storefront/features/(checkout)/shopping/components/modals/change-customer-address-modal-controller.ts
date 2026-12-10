@@ -7,7 +7,7 @@ export type ChangeCustomerAddressModalProps = {
   readonly addresses: readonly CustomerAddress[];
 };
 
-// فهرست فعلی آدرس‌ها را برای انتخاب امن آدرس پیش‌فرض در سبد خرید به مودال می‌سپارد.
+// فهرست معتبر Query را برای انتخاب آدرس همین Checkout به مودال می‌سپارد.
 export function showChangeCustomerAddressModal(addresses: readonly CustomerAddress[]): void {
   Reoverlay.showModal<ChangeCustomerAddressModalProps>(CHANGE_CUSTOMER_ADDRESS_MODAL_NAME, {
     addresses,

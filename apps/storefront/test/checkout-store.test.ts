@@ -65,3 +65,17 @@ void test('selectDeliveryDate clears the previously selected delivery slot', () 
   assert.equal(state.deliveryDate, '2026-12-14');
   assert.equal(state.deliverySlotId, null);
 });
+
+// نامعتبرشدن آدرس باید فقط انتخاب ارسال را پاک کند و تأیید Cart را نگه دارد.
+void test('selectShippingAddress clears an unavailable address without copying address data', () => {
+  checkoutStore.getState().resetCheckout();
+  checkoutStore.getState().markCartReviewed('2026-12-10T10:00:00.000Z');
+  checkoutStore.getState().selectShippingAddress('address-1');
+
+  checkoutStore.getState().selectShippingAddress(null);
+
+  const state = checkoutStore.getState();
+  assert.equal(state.shippingAddressId, null);
+  assert.equal(state.reviewedCartUpdatedAt, '2026-12-10T10:00:00.000Z');
+  assert.equal('shippingAddress' in state, false);
+});

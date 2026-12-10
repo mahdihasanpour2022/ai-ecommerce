@@ -9,7 +9,7 @@ export interface CheckoutFlowState {
 
 interface CheckoutStore extends CheckoutFlowState {
   readonly markCartReviewed: (updatedAt: string) => void;
-  readonly selectShippingAddress: (addressId: string) => void;
+  readonly selectShippingAddress: (addressId: string | null) => void;
   readonly selectDeliveryDate: (date: string) => void;
   readonly selectDeliverySlot: (slotId: string) => void;
   readonly invalidateAfterCartChange: () => void;

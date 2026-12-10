@@ -2,7 +2,7 @@
 
 import { Seperator, StorefrontModalWrapper } from '@/components/shared';
 import { UiButton, UiHeading, UiP } from '@/components/shared/ui';
-import { useSetDefaultCustomerAddress } from '@/features/(profile)/address/hooks/use-set-default-customer-address';
+import { useCheckoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
 import { CustomerAddressCard } from '@/features/shared/components/customer-address-card';
 import { useEffect, useRef } from 'react';
 import {
@@ -10,13 +10,13 @@ import {
   type ChangeCustomerAddressModalProps,
 } from './change-customer-address-modal-controller';
 
-// انتخاب آدرس را تک‌درخواستی نگه می‌دارد و فقط پس از تازه‌شدن فهرست، مودال را می‌بندد.
+// انتخاب آدرس Checkout را مستقل از ترجیح پیش‌فرض پروفایل در حافظه نگه می‌دارد.
 export function ChangeCustomerAddressModal({ addresses }: ChangeCustomerAddressModalProps) {
-  const setDefaultAddress = useSetDefaultCustomerAddress();
+  const shippingAddressId = useCheckoutStore((state) => state.shippingAddressId);
+  const selectShippingAddress = useCheckoutStore((state) => state.selectShippingAddress);
   const contentRef = useRef<HTMLDivElement>(null);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const triggerRef = useRef<HTMLElement | null>(null);
-  const selectionPending = setDefaultAddress.isPending;
 
   // فوکوس را داخل مودال نگه می‌دارد و پس از بسته‌شدن به دکمه تغییر آدرس بازمی‌گرداند.
   useEffect(() => {
@@ -49,20 +49,11 @@ export function ChangeCustomerAddressModal({ addresses }: ChangeCustomerAddressM
     };
   }, []);
 
-  // هنگام ثبت انتخاب، خروج از مودال و ایجاد درخواست هم‌زمان را متوقف می‌کند.
-  const closeModal = () => {
-    if (!selectionPending) hideChangeCustomerAddressModal();
-  };
-
-  // آدرس انتخاب‌شده را پیش‌فرض می‌کند و خطا را برای تلاش مجدد در همان مودال نگه می‌دارد.
-  const selectAddress = async (addressId: string) => {
-    if (selectionPending) return;
-    try {
-      await setDefaultAddress.mutateAsync(addressId);
-      hideChangeCustomerAddressModal();
-    } catch {
-      // پیام امن خطا در hook نمایش داده می‌شود و مودال برای تلاش مجدد باز می‌ماند.
-    }
+  // شناسه آدرس انتخاب‌شده را ثبت می‌کند و بدون تغییر پروفایل به Checkout بازمی‌گردد.
+  const selectAddress = (addressId: string) => {
+    if (!addresses.some((address) => address.id === addressId)) return;
+    selectShippingAddress(addressId);
+    hideChangeCustomerAddressModal();
   };
 
   // ارتفاع محدود و زنجیرهٔ flex اجازه می‌دهد فقط فهرست آدرس‌ها اسکرول شود و سربرگ ثابت بماند.
@@ -74,14 +65,12 @@ export function ChangeCustomerAddressModal({ addresses }: ChangeCustomerAddressM
 
       contentContainerClassName="border-border bg-surface! text-foreground flex h-4/6 w-full max-w-2xl flex-col overflow-hidden! rounded-t-2xl border p-5 shadow-lg sm:rounded-2xl sm:p-6 border"
 
-      closeOnEscape={!selectionPending}
-      onClose={closeModal}
+      onClose={hideChangeCustomerAddressModal}
     >
       <div
         ref={contentRef}
         dir="rtl"
         className="flex h-full min-h-0 flex-col"
-        aria-busy={selectionPending || undefined}
       >
         <div className="flex shrink-0 items-start justify-between gap-4">
           <UiHeading
@@ -98,8 +87,7 @@ export function ChangeCustomerAddressModal({ addresses }: ChangeCustomerAddressM
             size="icon"
             className="hover:bg-foreground/10 focus-visible:outline-nice-red h-6! w-6! shrink-0 rounded-lg text-xl focus-visible:outline-2 focus-visible:outline-offset-2 aria-disabled:cursor-wait aria-disabled:opacity-50"
             aria-label="بستن پنجره انتخاب آدرس"
-            aria-disabled={selectionPending}
-            onClick={closeModal}
+            onClick={hideChangeCustomerAddressModal}
           >
             ×
           </UiButton>
@@ -110,7 +98,7 @@ export function ChangeCustomerAddressModal({ addresses }: ChangeCustomerAddressM
           id="change-customer-address-description"
           className="text-muted shrink-0 leading-7 md:mt-2"
         >
-          برای تغییر آدرس پیش‌فرض جهت ارسال، یکی از آدرس‌های خودتان را لیست زیر انتخاب کنید.
+          برای تغییر آدرس ارسال این سفارش، یکی از آدرس‌های خودتان را از لیست زیر انتخاب کنید.
         </UiP>
 
         <div className="border-foreground/5 mt-5 flex min-h-0 w-full flex-1 flex-col gap-4 overflow-y-auto overscroll-contain border-t pt-2">
@@ -118,8 +106,8 @@ export function ChangeCustomerAddressModal({ addresses }: ChangeCustomerAddressM
             <CustomerAddressCard
               key={address.id}
               address={address}
-              defaultSelectionPending={selectionPending}
-              onSelectDefault={(addressId) => void selectAddress(addressId)}
+              isSelected={address.id === shippingAddressId}
+              onSelect={selectAddress}
               showFullAddress
             />
           ))}

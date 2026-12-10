@@ -1,14 +1,43 @@
 import { Skeleton } from '@/components/shared';
 import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
+import { useCheckoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
 import { CustomerAddressCard } from '@/features/shared/components/customer-address-card';
 import { useGetCustomerAddresses } from '@/features/shared/hooks/use-get-customer-addresses';
+import { useEffect, useRef } from 'react';
 import { showChangeCustomerAddressModal } from '../modals/change-customer-address-modal-controller';
 
 export const DefaultAddress = () => {
   const addressesQuery = useGetCustomerAddresses();
+  const shippingAddressId = useCheckoutStore((state) => state.shippingAddressId);
+  const selectShippingAddress = useCheckoutStore((state) => state.selectShippingAddress);
+  const initialSelectionHandled = useRef(false);
   const addresses = addressesQuery.data?.result ?? [];
   const defaultAddress =
     addressesQuery.data?.result.find((address) => address.isDefault) ?? undefined;
+  const selectedAddress = addresses.find((address) => address.id === shippingAddressId);
+
+  // آدرس پیش‌فرض را فقط برای ورود اولیه پیشنهاد می‌دهد و انتخاب حذف‌شده را بدون جایگزینی پاک می‌کند.
+  useEffect(() => {
+    if (!addressesQuery.isSuccess) return;
+
+    if (shippingAddressId !== null && !selectedAddress) {
+      initialSelectionHandled.current = true;
+      selectShippingAddress(null);
+      return;
+    }
+
+    if (initialSelectionHandled.current) return;
+    initialSelectionHandled.current = true;
+    if (shippingAddressId === null && defaultAddress) {
+      selectShippingAddress(defaultAddress.id);
+    }
+  }, [
+    addressesQuery.isSuccess,
+    defaultAddress,
+    selectedAddress,
+    selectShippingAddress,
+    shippingAddressId,
+  ]);
 
   return (
     <div>
@@ -52,13 +81,13 @@ export const DefaultAddress = () => {
         </div>
       ) : null}
 
-      {addressesQuery.isSuccess && addresses.length > 0 && defaultAddress ? (
+      {addressesQuery.isSuccess && addresses.length > 0 && selectedAddress ? (
         <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-2">
           <UiSpan variant="style_5" className="">
             ارسال به آدرس انتخاب شده
           </UiSpan>
           <CustomerAddressCard
-            address={defaultAddress}
+            address={selectedAddress}
             {...(addresses.length > 1
               ? { onChangeAddress: () => showChangeCustomerAddressModal(addresses) }
               : {})}

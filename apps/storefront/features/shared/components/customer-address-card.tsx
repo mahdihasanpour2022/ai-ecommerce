@@ -12,39 +12,51 @@ interface Props {
   readonly address: CustomerAddress;
   readonly onChangeAddress?: () => void;
   readonly defaultSelectionPending?: boolean;
+  readonly isSelected?: boolean;
+  readonly onSelect?: (addressId: string) => void;
   readonly onSelectDefault?: (addressId: string) => void;
   readonly showActions?: boolean;
   readonly showFullAddress?: boolean;
   readonly canChangeAddress?: boolean;
 }
 
-// کارت، وضعیت پیش‌فرض را در همهٔ مصرف‌کنندگان نمایش می‌دهد و انتخاب را فقط با callback صریح فعال می‌کند.
+// کارت، وضعیت پیش‌فرض یا انتخاب Checkout را نمایش می‌دهد و تغییر را فقط با callback صریح فعال می‌کند.
 export const CustomerAddressCard = ({
   address,
   onChangeAddress,
   defaultSelectionPending = false,
+  isSelected,
+  onSelect,
   onSelectDefault,
   showActions = false,
   showFullAddress = false,
   canChangeAddress = false,
 }: Props) => {
+  const selected = isSelected ?? address.isDefault;
   const canSelectDefault = onSelectDefault !== undefined && !address.isDefault;
+  const canSelectAddress = onSelect !== undefined && !selected;
 
   return (
     <article
       aria-busy={defaultSelectionPending || undefined}
       className={clsx(
         'bg-surface relative col-span-2 flex h-fit min-w-0 flex-col gap-4 rounded-2xl border p-4 shadow-sm sm:p-5',
-        address.isDefault ? 'border-nice-red/80 border-2' : 'border-border',
+        selected ? 'border-nice-red/80 border-2' : 'border-border',
       )}
     >
-      {canSelectDefault ? (
+      {canSelectDefault || canSelectAddress ? (
         <button
           type="button"
           className="focus-visible:outline-nice-green absolute inset-0 z-0 cursor-pointer rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-2 disabled:cursor-wait"
-          aria-label={`انتخاب ${address.title} به‌عنوان آدرس پیش‌فرض`}
+          aria-label={
+            canSelectAddress
+              ? `انتخاب ${address.title} به‌عنوان آدرس ارسال`
+              : `انتخاب ${address.title} به‌عنوان آدرس پیش‌فرض`
+          }
           disabled={defaultSelectionPending}
-          onClick={() => onSelectDefault?.(address.id)}
+          onClick={() =>
+            canSelectAddress ? onSelect?.(address.id) : onSelectDefault?.(address.id)
+          }
         />
       ) : null}
       <div className="pointer-events-none relative z-10 flex min-w-0 items-center justify-between gap-3">
@@ -91,7 +103,7 @@ export const CustomerAddressCard = ({
             variant="style_6"
             size="small"
             className="pointer-events-auto flex items-center justify-start gap-0 sm:gap-2"
-            aria-label="تغییر آدرس پیش‌فرض ارسال"
+            aria-label="تغییر آدرس ارسال"
             disabled={!onChangeAddress}
             onClick={onChangeAddress}
           >
