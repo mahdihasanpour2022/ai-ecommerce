@@ -1,12 +1,17 @@
 import { UiInputRadio } from '@/components/shared/ui';
+import { useCheckoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
 import { deliverySlots } from '../../../../constants/delivery-slots';
 
-interface Props {
-  deliverySlotId: string | null;
-  onDeliverySlotChange: (deliverySlotId: string) => void;
-}
+export const ShippingTime = () => {
+  // بازه ارسال فقط برای تاریخ انتخاب‌شده نمایش داده و مستقیماً در Checkout Store ثبت می‌شود.
+  const deliveryDate = useCheckoutStore((state) => state.deliveryDate);
+  const deliverySlotId = useCheckoutStore((state) => state.deliverySlotId);
+  const selectDeliverySlot = useCheckoutStore((state) => state.selectDeliverySlot);
 
-export const ShippingTime = ({ deliverySlotId, onDeliverySlotChange }: Props) => {
+  if (!deliveryDate) {
+    return null;
+  }
+
   return (
     <fieldset className="flex flex-col items-start justify-start gap-2">
       <legend className="sr-only">انتخاب بازه ارسال</legend>
@@ -20,7 +25,7 @@ export const ShippingTime = ({ deliverySlotId, onDeliverySlotChange }: Props) =>
             value={deliverySlot.id}
             checked={deliverySlotId === deliverySlot.id}
             label={deliverySlot.label}
-            onChange={() => onDeliverySlotChange(deliverySlot.id)}
+            onChange={() => selectDeliverySlot(deliverySlot.id)}
           />
         </div>
       ))}

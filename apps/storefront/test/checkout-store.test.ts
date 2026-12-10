@@ -66,6 +66,17 @@ void test('selectDeliveryDate clears the previously selected delivery slot', () 
   assert.equal(state.deliverySlotId, null);
 });
 
+// انتخاب تاریخ و بازه باید هنگام جابه‌جایی Client-side تا زمان بازنشانی Checkout در Store باقی بماند.
+void test('delivery selection remains available from the shared checkout store', () => {
+  checkoutStore.getState().resetCheckout();
+  checkoutStore.getState().selectDeliveryDate('2026-12-13');
+  checkoutStore.getState().selectDeliverySlot('slot_09_12');
+
+  const stateAfterNavigation = checkoutStore.getState();
+  assert.equal(stateAfterNavigation.deliveryDate, '2026-12-13');
+  assert.equal(stateAfterNavigation.deliverySlotId, 'slot_09_12');
+});
+
 // نامعتبرشدن آدرس باید فقط انتخاب ارسال را پاک کند و تأیید Cart را نگه دارد.
 void test('selectShippingAddress clears an unavailable address without copying address data', () => {
   checkoutStore.getState().resetCheckout();

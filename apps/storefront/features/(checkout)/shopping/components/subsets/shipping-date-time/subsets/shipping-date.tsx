@@ -1,4 +1,5 @@
 import { Skeleton } from '@/components/shared';
+import { useCheckoutStore } from '@/features/(checkout)/checkout/store/checkout-store';
 import { createDeliveryDays } from '@/features/(checkout)/shopping/utils/create-delivery-days';
 import clsx from 'clsx';
 import { useMemo, useSyncExternalStore } from 'react';
@@ -8,12 +9,10 @@ const subscribeToHydration = () => () => undefined;
 const getClientHydrationSnapshot = () => true;
 const getServerHydrationSnapshot = () => false;
 
-interface Props {
-  deliveryDate: string | null;
-  onDeliveryDateChange: (deliveryDate: string) => void;
-}
-
-export const ShippingDate = ({ deliveryDate, onDeliveryDateChange }: Props) => {
+export const ShippingDate = () => {
+  // انتخاب تاریخ مستقیماً از منبع مشترک Checkout خوانده و در همان منبع به‌روزرسانی می‌شود.
+  const deliveryDate = useCheckoutStore((state) => state.deliveryDate);
+  const selectDeliveryDate = useCheckoutStore((state) => state.selectDeliveryDate);
   const isHydrated = useSyncExternalStore(
     subscribeToHydration,
     getClientHydrationSnapshot,
@@ -54,7 +53,7 @@ export const ShippingDate = ({ deliveryDate, onDeliveryDateChange }: Props) => {
                   value={deliveryDay.date}
                   checked={isSelected}
                   className="peer sr-only"
-                  onChange={() => onDeliveryDateChange(deliveryDay.date)}
+                  onChange={() => selectDeliveryDate(deliveryDay.date)}
                 />
                 <label
                   htmlFor={`shipping-day-${deliveryDay.date}`}

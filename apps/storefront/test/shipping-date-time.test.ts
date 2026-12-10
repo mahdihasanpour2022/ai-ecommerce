@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import test from 'node:test';
-import { selectDeliveryDate } from '../features/(checkout)/shopping/components/subsets/shipping-date-time/delivery-date-time-selection';
 import { createDeliveryDays } from '../features/(checkout)/shopping/utils/create-delivery-days';
 
 const shippingDateSource = readFileSync(
@@ -11,6 +10,26 @@ const shippingDateSource = readFileSync(
     '..',
     '..',
     'features/(checkout)/shopping/components/subsets/shipping-date-time/subsets/shipping-date.tsx',
+  ),
+  'utf8',
+);
+
+const shippingDateTimeSource = readFileSync(
+  resolve(
+    __dirname,
+    '..',
+    '..',
+    'features/(checkout)/shopping/components/subsets/shipping-date-time/shipping-date-time.tsx',
+  ),
+  'utf8',
+);
+
+const shippingTimeSource = readFileSync(
+  resolve(
+    __dirname,
+    '..',
+    '..',
+    'features/(checkout)/shopping/components/subsets/shipping-date-time/subsets/shipping-time.tsx',
   ),
   'utf8',
 );
@@ -27,15 +46,9 @@ void test('Shipping days use Tehran Persian dates from day two through day ten',
   assert.match(shippingDateSource, /peer-focus-visible:outline-2/u);
 });
 
-// تغییر تاریخ نباید شناسه بازه متعلق به تاریخ قبلی را نگه دارد.
-void test('Changing the delivery date clears the previously selected slot', () => {
-  const nextSelection = selectDeliveryDate(
-    { deliveryDate: '2026-12-13', deliverySlotId: 'slot_09_12' },
-    '2026-12-14',
-  );
-
-  assert.deepEqual(nextSelection, {
-    deliveryDate: '2026-12-14',
-    deliverySlotId: null,
-  });
+// هر انتخاب‌گر باید State خود را از Store بخواند و والد فقط composition را نگه دارد.
+void test('Shipping controls use the checkout store without selection props', () => {
+  assert.match(shippingDateSource, /useCheckoutStore/u);
+  assert.match(shippingTimeSource, /useCheckoutStore/u);
+  assert.doesNotMatch(shippingDateTimeSource, /useCheckoutStore|deliveryDate|deliverySlotId/u);
 });
