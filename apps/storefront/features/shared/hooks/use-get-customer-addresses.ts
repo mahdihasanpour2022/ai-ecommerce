@@ -8,7 +8,7 @@ import type { CustomerAddressesResponse } from '../../(profile)/address/interfac
 import { addressKeys } from '../../(profile)/address/queries/address-query';
 
 // فهرست آدرس‌های مشتری احراز‌شده را می‌گیرد و خطای امن را اطلاع می‌دهد.
-export function useGetCustomerAddresses() {
+export function useGetCustomerAddresses(notifyOnError = true) {
   const query = useRQFetcher<CustomerAddressesResponse>({
     queryKey: addressKeys.list(),
     url: ApiRoutes.customerAddresses.list,
@@ -21,8 +21,8 @@ export function useGetCustomerAddresses() {
   const { isError, error } = query;
 
   useEffect(() => {
-    if (isError && error) toast.error(error.message, { duration: 2_000 });
-  }, [isError, error]);
+    if (notifyOnError && isError && error) toast.error(error.message, { duration: 2_000 });
+  }, [error, isError, notifyOnError]);
 
   return query;
 }

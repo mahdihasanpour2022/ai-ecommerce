@@ -19,6 +19,7 @@ const paths = {
   checkout: '/checkout',
   checkoutCart: '/checkout/cart',
   checkoutShopping: '/checkout/shopping',
+  checkoutReview: '/checkout/review',
   products: '/products',
   productByIdPattern: '/products/[productId]',
   productPattern: '/products/[productId]/[productName]',

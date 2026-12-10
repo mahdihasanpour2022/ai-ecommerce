@@ -1,8 +1,8 @@
+import { favoriteKeys } from '@/features/shared/queries/favorite-query';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { FavoriteProductResponse } from '../features/products/product/components/modals/favorite/favorite';
 import {
-  favoriteKeys,
   runFavoriteSingleFlight,
   withFavoriteStatus,
 } from '../features/products/product/components/modals/favorite/favorite';
