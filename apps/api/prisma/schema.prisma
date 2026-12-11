@@ -41,6 +41,16 @@ enum CustomerOtpDeliveryStatus {
   @@map("customer_otp_delivery_status")
 }
 
+/// وضعیت تحویل کد ادمین را مستقل از جریان OTP مشتری نگه می‌دارد.
+enum AdminOtpDeliveryStatus {
+  PENDING
+  ACCEPTED
+  FAILED
+  UNKNOWN
+
+  @@map("admin_otp_delivery_status")
+}
+
 enum OrderStatus {
   PENDING
   FULFILLED
@@ -69,16 +79,18 @@ enum CheckoutDraftStatus {
 }
 
 model AdminUser {
-  id           String          @id(map: "admin_users_pkey") @default(uuid()) @db.Uuid
-  email        String          @unique(map: "admin_users_email_key") @db.VarChar(254)
-  username     String          @unique(map: "admin_users_username_key") @db.VarChar(20)
-  displayName  String          @map("display_name") @db.VarChar(120)
-  passwordHash String          @map("password_hash") @db.VarChar(255)
-  disabledAt   DateTime?       @map("disabled_at") @db.Timestamptz(3)
-  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt    DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
-  roles        AdminUserRole[]
-  sessions     AuthSession[]
+  id            String              @id(map: "admin_users_pkey") @default(uuid()) @db.Uuid
+  mobile        String?             @unique(map: "admin_users_mobile_key") @db.VarChar(13)
+  email         String?             @unique(map: "admin_users_email_key") @db.VarChar(254)
+  username      String?             @unique(map: "admin_users_username_key") @db.VarChar(20)
+  displayName   String?             @map("display_name") @db.VarChar(120)
+  passwordHash  String?             @map("password_hash") @db.VarChar(255)
+  disabledAt    DateTime?           @map("disabled_at") @db.Timestamptz(3)
+  createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  roles         AdminUserRole[]
+  sessions      AuthSession[]
+  otpChallenges AdminOtpChallenge[]
 
   @@map("admin_users")
 }
@@ -193,22 +205,52 @@ model AuthSessionRefreshThrottle {
   @@map("auth_session_refresh_throttles")
 }
 
+/// چالش ورود ادمین را با هویت مجاز پیوند می‌دهد و دادهٔ حساس OTP را فقط به‌صورت digest نگه می‌دارد.
+model AdminOtpChallenge {
+  id                 String                 @id(map: "admin_otp_challenges_pkey") @default(uuid()) @db.Uuid
+  adminUserId        String                 @map("admin_user_id") @db.Uuid
+  flowTokenHash      Bytes                  @unique(map: "admin_otp_challenges_flow_token_hash_key") @map("flow_token_hash") @db.ByteA
+  otpDigest          Bytes                  @map("otp_digest") @db.ByteA
+  deliveryStatus     AdminOtpDeliveryStatus @default(PENDING) @map("delivery_status")
+  expiresAt          DateTime               @map("expires_at") @db.Timestamptz(3)
+  resendAvailableAt  DateTime               @map("resend_available_at") @db.Timestamptz(3)
+  failedAttemptCount Int                    @default(0) @map("failed_attempt_count")
+  verifiedAt         DateTime?              @map("verified_at") @db.Timestamptz(3)
+  invalidatedAt      DateTime?              @map("invalidated_at") @db.Timestamptz(3)
+  createdAt          DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt          DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  adminUser          AdminUser              @relation(fields: [adminUserId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "admin_otp_challenges_admin_user_id_fkey")
+
+  @@index([adminUserId, createdAt], map: "admin_otp_challenges_admin_user_created_at_idx")
+  @@index([expiresAt], map: "admin_otp_challenges_expires_at_idx")
+  @@map("admin_otp_challenges")
+}
+
+/// کلید HMAC موبایل را بدون ذخیرهٔ شمارهٔ خام برای throttle پایدار نگه می‌دارد.
+model AdminOtpMobileThrottle {
+  mobileKey Bytes    @id(map: "admin_otp_mobile_throttles_pkey") @map("mobile_key") @db.ByteA
+  updatedAt DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
+
+  @@index([updatedAt], map: "admin_otp_mobile_throttles_updated_at_idx")
+  @@map("admin_otp_mobile_throttles")
+}
+
 model Customer {
-  id            String                 @id(map: "customers_pkey") @default(uuid()) @db.Uuid
-  mobile        String                 @unique(map: "customers_mobile_key") @db.VarChar(13)
-  firstName     String                 @map("first_name") @db.VarChar(50)
-  lastName      String                 @map("last_name") @db.VarChar(50)
-  disabledAt    DateTime?              @map("disabled_at") @db.Timestamptz(3)
-  lastLoginAt   DateTime?              @map("last_login_at") @db.Timestamptz(3)
-  createdAt     DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt     DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
-  sessions      CustomerAuthSession[]
-  favoriteItems CustomerFavoriteItem[]
-  cart          Cart?
-  orders        Order[]
-  ratings       ProductRating[]
-  reviews       ProductReview[]
-  addresses     CustomerAddress[]
+  id             String                 @id(map: "customers_pkey") @default(uuid()) @db.Uuid
+  mobile         String                 @unique(map: "customers_mobile_key") @db.VarChar(13)
+  firstName      String                 @map("first_name") @db.VarChar(50)
+  lastName       String                 @map("last_name") @db.VarChar(50)
+  disabledAt     DateTime?              @map("disabled_at") @db.Timestamptz(3)
+  lastLoginAt    DateTime?              @map("last_login_at") @db.Timestamptz(3)
+  createdAt      DateTime               @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime               @updatedAt @map("updated_at") @db.Timestamptz(3)
+  sessions       CustomerAuthSession[]
+  favoriteItems  CustomerFavoriteItem[]
+  cart           Cart?
+  orders         Order[]
+  ratings        ProductRating[]
+  reviews        ProductReview[]
+  addresses      CustomerAddress[]
   checkoutDrafts CheckoutDraft[]
 
   @@map("customers")
@@ -241,19 +283,19 @@ model City {
 
 /// نشانی‌های پایدار هر مشتری را با شهر مرجع و سیاست نگه‌داری فعلی داده‌های مشتری متصل می‌کند.
 model CustomerAddress {
-  id          String   @id(map: "customer_addresses_pkey") @default(uuid()) @db.Uuid
-  customerId  String   @map("customer_id") @db.Uuid
-  cityId      String   @map("city_id") @db.Uuid
-  isDefault   Boolean  @default(false) @map("is_default")
-  title       String   @db.VarChar(80)
-  addressLine String   @map("address_line") @db.VarChar(500)
-  plaque      String   @db.VarChar(20)
-  unit        String?  @db.VarChar(20)
-  postalCode  String   @map("postal_code") @db.VarChar(10)
-  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
-  customer    Customer @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "customer_addresses_customer_id_fkey")
-  city        City     @relation(fields: [cityId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "customer_addresses_city_id_fkey")
+  id             String          @id(map: "customer_addresses_pkey") @default(uuid()) @db.Uuid
+  customerId     String          @map("customer_id") @db.Uuid
+  cityId         String          @map("city_id") @db.Uuid
+  isDefault      Boolean         @default(false) @map("is_default")
+  title          String          @db.VarChar(80)
+  addressLine    String          @map("address_line") @db.VarChar(500)
+  plaque         String          @db.VarChar(20)
+  unit           String?         @db.VarChar(20)
+  postalCode     String          @map("postal_code") @db.VarChar(10)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customer       Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "customer_addresses_customer_id_fkey")
+  city           City            @relation(fields: [cityId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "customer_addresses_city_id_fkey")
   checkoutDrafts CheckoutDraft[]
 
   @@index([customerId], map: "customer_addresses_customer_id_idx")
@@ -262,12 +304,12 @@ model CustomerAddress {
 
 /// سبد یکتای هر مشتری را بدون نگهداری داده‌های محاسباتی کاتالوگ ثبت می‌کند.
 model Cart {
-  id         String     @id(map: "carts_pkey") @default(uuid()) @db.Uuid
-  customerId String     @unique(map: "carts_customer_id_key") @map("customer_id") @db.Uuid
-  createdAt  DateTime   @default(now()) @map("created_at") @db.Timestamptz(3)
-  updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
-  customer   Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "carts_customer_id_fkey")
-  items      CartItem[]
+  id             String          @id(map: "carts_pkey") @default(uuid()) @db.Uuid
+  customerId     String          @unique(map: "carts_customer_id_key") @map("customer_id") @db.Uuid
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt      DateTime        @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customer       Customer        @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "carts_customer_id_fkey")
+  items          CartItem[]
   checkoutDrafts CheckoutDraft[]
 
   @@map("carts")

@@ -4,27 +4,25 @@
 
 Use backend-enforced role-based access control (RBAC) for the independent Admin identity model. `AdminUser` has a conceptual many-to-many relationship with `Role`; `Role` has a conceptual many-to-many relationship with `Permission`. `SUPER_ADMIN` is a special Role, not an `isSuperAdmin` boolean. Protected endpoints evaluate the required action and, when necessary, resource context. Default-deny is required: no protected operation is allowed merely because a route or button exists.
 
-The initial authorization baseline introduces only the `SUPER_ADMIN` Role and `admin.access` Permission. An active Admin must hold effective `admin.access` to establish or continue Admin application access. `SUPER_ADMIN` receives every registered effective permission but never bypasses Admin/session-status, authentication, CSRF, input-validation, or audit enforcement. `/auth/me` returns `id`, `email`, and `displayName` as safe Admin identity plus sorted, deduplicated `roles` and effective `permissions` string arrays; it never returns a wildcard or treats frontend state as authority.
+The approved Admin access contract has two Roles: `SUPER_ADMIN` and `ADMIN`. An active Admin must hold effective `admin.access` to receive an Admin OTP, establish a session, or continue Admin application access. `/auth/me`, Bootstrap, and OTP verification return `id`, canonical `mobile`, and optional `displayName` as safe Admin identity plus sorted, deduplicated `roles` and effective `permissions` string arrays; they never return a wildcard or treat frontend state as authority.
 
-Future conceptual roles, subject to their feature approval, include `ADMIN`, `PRODUCT_MANAGER`, and `ORDER_MANAGER`. Example future permissions include:
+The accepted permission registry is `admin.access`, `admin.access.manage`, `catalog.read`, `catalog.manage`, `inventory.update`, `product.media.manage`, and `settings.price.display.unit.update`. The grants are fixed as follows:
 
-```text
-product.read       product.create       product.update       product.delete
-inventory.read     inventory.update
-order.read         order.update
-user.read          user.create          user.update
-role.manage
-```
+| Role          | Effective permissions                                                                                                                                                                  |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SUPER_ADMIN` | Every registered permission, including `admin.access.manage`, through explicit persisted grants                                                                                        |
+| `ADMIN`       | `admin.access`, `catalog.read`, `catalog.manage`, `inventory.update`, `product.media.manage`, and `settings.price.display.unit.update`; never `admin.access.manage`                    |
 
-These examples are not the final permission matrix. Avoid relying only on role names once granular capabilities or resource scope are required.
+`admin.access.manage` is the Backend authority for listing, creating, re-enabling, and revoking Admin access. Its UI route and navigation visibility are usability controls for `SUPER_ADMIN`, not substitutes for the Backend guard. The access-management API can create or re-enable only `ADMIN`; it cannot create, promote, or revoke `SUPER_ADMIN`. Super Admin provisioning or transfer remains restricted to the trusted operational command and one or two environment-supplied canonical mobile numbers.
 
-The accepted minimum clothing-catalog permission registry is `catalog.read`, `catalog.manage`, `inventory.update`, `product.media.manage`, and `settings.price.display.unit.update`. `catalog.read` governs protected Admin catalog and exact-inventory retrieval; each mutation permission remains independent. Public Active-catalog and display-setting reads use explicit public DTOs and require no Admin permission. `SUPER_ADMIN` receives explicit persisted grants for every registered permission; its special Role behavior never becomes a wildcard or authorization bypass. No additional Role or role-management workflow is implemented; non-Super-Admin grant composition remains an explicit future product decision.
+Revoking an `ADMIN` is a soft disable: set `disabledAt`, invalidate open Admin OTP challenges, and revoke all active sessions in one transaction. `SUPER_ADMIN` rows remain visible but cannot be revoked through the ordinary access-management operation. Public Active-catalog and display-setting reads continue to use explicit public DTOs and require no Admin permission.
 
 ## Enforcement rules
 
 - UI visibility improves usability but is not authorization.
 - Backend guards/policies enforce permissions for every protected operation; services also preserve invariants when invoked outside HTTP controllers.
 - Authentication failures return stable `401` codes; an authenticated identity lacking permission returns `403 INSUFFICIENT_PERMISSION` without triggering refresh. User-display messages are Persian.
+- An OTP request for a mobile that does not resolve to an active Admin with effective `admin.access` returns `403 ADMIN_ACCESS_REQUIRED` with `دسترسی لازم برای ورود به پنل را ندارید.`; it creates no challenge and calls no SMS provider. This deliberate product response is distinct from `403 INSUFFICIENT_PERMISSION` on an authenticated protected operation.
 - Response filtering and resource scoping prevent data disclosure, not only writes.
 - Role, permission, and Admin status changes must be enforceable without waiting for a long-lived JWT authorization snapshot to expire. Access tokens may identify the Admin/session, while the Backend remains capable of resolving current status and authorization. Caching is Deferred until measurement justifies it.
 - Access JWTs contain no Role or Permission claims. The Backend resolves current effective authorization for `/auth/me` and each protected operation; UI permission data is a usability snapshot only.
@@ -34,4 +32,4 @@ The accepted minimum clothing-catalog permission registry is `catalog.read`, `ca
 
 ## Accepted persistence boundary and deferred decisions
 
-The owner-approved explicit join-model, constraint, reference-data, and bootstrap-lock design is canonical in the Prisma schema, reviewed migrations, and focused PostgreSQL tests. The trusted first-Super-Admin transaction and exact Role assignment are implemented. Broader role-permission matrices, resource scopes, role assignment UI/workflow, separation of duties, additional Super Admin safeguards, audit retention, and emergency access remain Deferred until the relevant functionality. Customer identity/authentication remains separate and Deferred.
+The owner-approved explicit join-model, constraint, reference-data, and bootstrap-lock design remains canonical. The staged migration must add the fixed `ADMIN` Role and `admin.access.manage` Permission without losing the existing Super Admin, reject missing or duplicate reference grants, and keep Admin OTP persistence independent from Customer OTP persistence. Broader role editors, resource scopes, arbitrary Role assignment, separation of duties, additional Super Admin safeguards, audit retention, and emergency access remain Deferred. Customer authorization remains separate.

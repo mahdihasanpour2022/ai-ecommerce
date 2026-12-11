@@ -1,6 +1,6 @@
 # Admin Authentication Specification
 
-**Status:** Implemented
+**Status:** Approved implementation contract
 
 This document owns observable Admin Authentication behavior. Architectural mechanisms are canonical in the security and ADR documents below.
 
@@ -31,7 +31,7 @@ Administrative capabilities need a secure identity boundary that recovers silent
 
 ## Non-Goals
 
-Customer authentication, password recovery, MFA, SSO/social login, `logout-all`, full staff provisioning/role-management UI, final enterprise session management, or Redis without a concrete approved requirement. Storefront remains public; its future Customer authentication must reuse the approved independent BFF/Proxy pattern.
+Customer authentication, MFA, SSO/social login, `logout-all`, a general Role/Permission editor, creating or promoting `SUPER_ADMIN` through UI/API, final enterprise session management, or Redis without a concrete approved requirement. The existing Customer OTP domain remains independent; Admin authentication must not reuse its challenges, flow cookie, sessions, throttles, or cryptographic keys.
 
 ## Actors
 
@@ -42,14 +42,15 @@ Customer authentication, password recovery, MFA, SSO/social login, `logout-all`,
 
 ## Functional Requirements
 
-1. Successful login with a normalized email or canonical 3–20-character lowercase-ASCII username plus an exact six-ASCII-digit password establishes Access, Refresh, and CSRF cookies and returns the safe current Admin/authorization snapshot.
-2. Unknown identity, invalid password, disabled/inactive identity, and missing Admin eligibility fail identically as `INVALID_CREDENTIALS` without creating a session or exposing which condition applied.
-3. Disabled/inactive or ineligible identities cannot establish or continue Admin access; a previously authenticated session whose Admin is later disabled receives `ACCOUNT_DISABLED`.
+1. Admin login uses a mobile number canonicalized to `+989xxxxxxxxx` and a six-digit OTP; Persian/Arabic digits and accepted `09`, `+98`, or `0098` forms normalize to the same identity.
+2. Before creating a challenge or calling the SMS provider, the Backend requires an active `AdminUser` with effective `admin.access`. An ineligible mobile receives `403 ADMIN_ACCESS_REQUIRED` and the Persian message `دسترسی لازم برای ورود به پنل را ندارید.`
+3. A valid, unexpired, single-use OTP rechecks current Admin status and `admin.access`, then establishes the existing Access, Refresh, and CSRF session credentials and returns the safe current Admin/authorization snapshot.
 4. A protected page without a recoverable session proceeds to login using an allowlisted return destination and without flashing protected content.
 5. Normal logout revokes and clears only the current browser/device session; other device sessions remain active.
 6. Every protected Backend operation checks current Admin/session status and required permission.
-7. Login does not start a periodic refresh timer.
-8. A trusted administrative CLI/script can explicitly provision the first Super Admin, uses no default or committed credential, and fails safely if initial provisioning already occurred.
+7. OTP verification does not start a periodic refresh timer.
+8. A trusted administrative command provisions or transfers one or at most two mobile `SUPER_ADMIN` identities from protected environment values, uses no committed mobile or default credential, and fails atomically on ambiguous or conflicting state.
+9. `SUPER_ADMIN` can list, create/re-enable, and revoke `ADMIN` access through operations protected by `admin.access.manage`; `ADMIN` retains all accepted panel permissions except access management.
 
 ## Security Requirements
 
@@ -59,12 +60,16 @@ Authentication cookies, opaque refresh hashing, CSRF, CORS, rotation, the config
 
 Under `/api/v1`:
 
-- `POST /auth/login`: validate credentials, status, and eligibility; establish accepted session cookies/CSRF credential.
+- `POST /auth/otp/request`: accept `{ mobile }`; when eligible, create or rotate an Admin-only challenge, send the OTP, set the HttpOnly Admin flow cookie, and return `OTP_PENDING`, masked mobile, `expiresAt`, and `resendAvailableAt`. Ineligible access returns `403 ADMIN_ACCESS_REQUIRED` without challenge/provider activity.
+- `POST /auth/otp/verify`: accept `{ code }` with the Admin flow cookie; validate the challenge transactionally and issue the accepted Admin session cookies plus current authentication snapshot.
+- `GET /auth/otp/flow`: recover `MOBILE_REQUIRED` or `OTP_PENDING` after login-page reload without exposing a challenge identifier.
 - `POST /auth/bootstrap`: before protected rendering, validate Access plus current Refresh/session/Admin/permission state or atomically refresh missing/unusable Access, return the safe current snapshot, and restore the readable CSRF cookie.
 - `GET /auth/csrf`: retain the compatibility recovery read, validate Refresh/session without rotation, and restore the existing session-bound CSRF cookie with a no-store response; normal Admin page entry uses `POST /auth/bootstrap` instead.
 - `POST /auth/refresh`: validate the refresh cookie/session/CSRF as approved, rotate atomically, and issue replacement credentials.
 - `POST /auth/logout`: revoke the current session refresh capability and expire its authentication cookies; repeated logout behavior must be safely defined.
-- `GET /auth/me`: return `{ admin: { id, email, displayName }, authorization: { roles, permissions } }`, with sorted/deduplicated effective strings and no token/session secret. The initial authorization baseline includes only the `SUPER_ADMIN` Role and `admin.access` Permission.
+- `GET /auth/me`: return `{ admin: { id, mobile, displayName? }, authorization: { roles, permissions } }`, with canonical mobile, sorted/deduplicated effective strings, and no token/session secret. Both `SUPER_ADMIN` and `ADMIN` require `admin.access`; only `SUPER_ADMIN` receives `admin.access.manage`.
+
+The final runtime and OpenAPI contract contains no email/username/password login endpoint or fallback. Temporary coexistence during the staged switch is not a supported final behavior.
 
 Errors follow [API conventions](../../api/conventions.md): stable English `code`, Persian `message` when user-display text is appropriate, and no sensitive internals.
 
@@ -74,13 +79,15 @@ Each endpoint's implementation task has Swagger/OpenAPI impact. Its generated co
 
 The browser sends eligible cookies to the same-origin Admin BFF; JavaScript does not read either authentication token or construct a Bearer header. The default timeout is 20 seconds and may be overridden for a justified endpoint. Server responses store the session-bound CSRF token in a readable host-only `SameSite=Strict` cookie; the frontend sends it in `X-CSRF-Token` on every unsafe request and never stores it in Web Storage. `proxy.ts` resolves protected entry before rendering and seeds the safe current snapshot without browser `/auth/csrf` plus `/auth/me` bootstrap calls.
 
+The existing `/login` route is a two-stage mobile-to-OTP flow and recovers its authoritative stage through `/auth/otp/flow` on reload. It displays `403 ADMIN_ACCESS_REQUIRED` using the Backend Persian message without a frontend translation map. The authenticated header displays `displayName ?? mobile`; mobile text uses an explicit left-to-right bidi boundary. The `/access-management` navigation and route content are visible only with the `admin.access.manage` snapshot, while the Backend guard remains authoritative.
+
 Return destinations are allowlisted application-relative paths only. Absolute/protocol-relative URLs, backslashes, control characters, and unknown routes fall back to the protected Admin home.
 
 Authentication recovery, stable error-code routing, and user feedback are centralized rather than implemented independently by pages or feature components. Specific `401`, `403`, disabled-account, refresh, and network outcomes are canonical in **Failure Scenarios** below.
 
 ## Concurrency Behavior
 
-When multiple eligible requests return `401 ACCESS_TOKEN_EXPIRED` or `401 AUTHENTICATION_REQUIRED`, exactly one refresh operation is active within that frontend execution context. Other eligible requests wait. After success, all retry once. After a definitive Backend authentication failure, every waiter fails consistently and auth state transitions accordingly. Login, refresh, non-eligible or other-code `401`, every `403`, network errors, and already retried requests cannot recursively trigger refresh.
+When multiple eligible requests return `401 ACCESS_TOKEN_EXPIRED` or `401 AUTHENTICATION_REQUIRED`, exactly one refresh operation is active within that frontend execution context. Other eligible requests wait. After success, all retry once. After a definitive Backend authentication failure, every waiter fails consistently and auth state transitions accordingly. OTP request, OTP verification, Bootstrap, logout, refresh, non-eligible or other-code `401`, every `403`, network errors, and already retried requests cannot recursively trigger refresh.
 
 Tabs share cookies but may have separate JavaScript execution contexts. Rotation must tolerate legitimate same-session races using the architecture's configuration-driven grace model. Separate browsers/devices are independent sessions and each requires login.
 
@@ -88,8 +95,9 @@ Tabs share cookies but may have separate JavaScript execution contexts. Rotation
 
 | Scenario                                | Required outcome                                                                                                                                                                                                                                                                           |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Successful login                        | Establish one browser/device session and enter protected Admin after safe bootstrap.                                                                                                                                                                                                       |
-| Any failed login                        | Unknown identity, wrong password, inactive/disabled identity, and ineligible identity return the same `401 INVALID_CREDENTIALS`, Persian message `اطلاعات ورود نادرست است.`, response shape, and materially equivalent password-verification path; no session is created.                  |
+| Successful OTP verification             | Consume the valid Admin OTP once, establish one browser/device session, and enter protected Admin after safe bootstrap.                                                                                                                                                                    |
+| Ineligible mobile                       | Return `403 ADMIN_ACCESS_REQUIRED` and `دسترسی لازم برای ورود به پنل را ندارید.` without creating a challenge, calling the SMS provider, or creating a session.                                                                                                                             |
+| Invalid/expired/consumed OTP             | Return the stable OTP error with safe Persian text; create no session and never reuse a consumed code.                                                                                                                                                                                      |
 | Admin disabled after authentication     | Protected/current-session behavior returns `ACCOUNT_DISABLED`; no refresh; clear state and require login.                                                                                                                                                                                  |
 | Authentication throttled                | Return generic `429 AUTH_RATE_LIMITED` with `Retry-After`; create no session/credential and do not reveal the limiting bucket.                                                                                                                                                             |
 | CSRF bootstrap                          | With a valid Refresh cookie and active session, return the existing token without rotation and with no-store handling; otherwise fail without exposing credential details.                                                                                                                 |
@@ -115,7 +123,7 @@ Tabs share cookies but may have separate JavaScript execution contexts. Rotation
 - No periodic refresh timer exists.
 - Both auth tokens remain inaccessible to JavaScript and are never logged; no Bearer header is constructed by the frontend.
 - The CSRF token remains session-bound in a readable host-only `SameSite=Strict` cookie, is never an authentication signal, restores safely across reload/expired-access cases, and every unsafe authenticated request enforces it plus exact-origin controls.
-- Login and other unauthenticated authentication requests enforce the accepted exact-Origin/Fetch-Metadata boundary without pretending a pre-session CSRF token exists.
+- OTP request/verification and other unauthenticated authentication requests enforce the accepted exact-Origin/Fetch-Metadata boundary without pretending a pre-session CSRF token exists.
 - Disabled Admin access is rejected before access-JWT expiry.
 - Normal logout revokes only the current session; its refresh credential cannot obtain another access token.
 - `AdminUser` disable makes every one of that Admin's sessions unusable before JWT expiry; this does not change normal current-session logout semantics.
@@ -123,14 +131,15 @@ Tabs share cookies but may have separate JavaScript execution contexts. Rotation
 - Reuse outside valid grace behavior returns `REFRESH_TOKEN_REUSED` and revokes only the affected current session/token family.
 - Runtime defaults are configuration-driven: access 15 minutes, refresh 7 days, and reuse grace 10 seconds.
 - Access JWTs use the accepted Ed25519/EdDSA key ring and required header/claim validation; authorization data is not embedded.
-- Password verification uses the accepted Argon2id parameters, equivalent failure work, and rehash-on-success behavior.
-- Account/IP login and session/IP refresh throttles enforce the accepted configurable defaults, generic `429` behavior, and no permanent lockout.
-- `/auth/me` returns only safe identity plus sorted effective Role/Permission strings; Admin eligibility requires `admin.access`, and Backend state remains authoritative.
-- Initial Super Admin provisioning uses the accepted secure administrative CLI/script architecture and fails safely if initial provisioning already occurred.
+- Admin OTP request/verification uses independent challenge, flow-cookie, keyed-digest, throttling, and cryptographic domains; plaintext OTP, submitted mobile, flow cookie, and tokens are never logged.
+- Mobile/IP OTP and session/IP refresh throttles enforce their accepted configurable limits, generic `429` behavior where applicable, and no permanent lockout.
+- `/auth/me` returns only `id`, canonical `mobile`, optional `displayName`, and sorted effective Role/Permission strings; Admin eligibility requires `admin.access`, and Backend state remains authoritative.
+- The fixed Role/Permission matrix grants `admin.access.manage` only to `SUPER_ADMIN`; every access-management endpoint independently enforces it in the Backend.
+- Trusted Super Admin provisioning uses one or two protected environment-supplied mobiles, no HTTP endpoint, and an atomic idempotent command that fails safely on ambiguous state.
 - User-display messages are Persian and Admin UI is `fa-IR` RTL and accessible.
 - Relevant contract, security, concurrency, integration, and critical-flow tests pass.
 - Swagger/OpenAPI accurately documents all implemented authentication endpoints and their API-visible contracts, and no stale authentication contract remains.
 
 ## Accepted Persistence Contract
 
-The owner-approved fields, relations, constraints, indexes, deletion/cleanup policies, 30-day terminal security-history retention, fixed session expiry, HMAC-keyed login throttling, and migration design are implemented in the Prisma schema and reviewed migrations and verified by focused PostgreSQL tests. Trusted provisioning, Backend authentication, frontend session, refresh recovery, logout, security, accessibility, and contract behavior defined here are implemented.
+The owner-approved target adds canonical unique Admin mobile identity, independent Admin OTP challenge and mobile-throttle persistence, fixed `ADMIN`/`SUPER_ADMIN` grants, soft access revocation, and staged removal of legacy email/username/password fields only after mobile backfill is proven complete. Each implementation stage must preserve existing Admin data and session security; this contract does not claim that later stages are already implemented.

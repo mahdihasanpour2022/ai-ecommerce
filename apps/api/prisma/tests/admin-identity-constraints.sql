@@ -15,7 +15,9 @@ BEGIN
         'auth_sessions',
         'refresh_tokens',
         'admin_login_throttles',
-        'auth_session_refresh_throttles'
+        'auth_session_refresh_throttles',
+        'admin_otp_challenges',
+        'admin_otp_mobile_throttles'
     ]
     LOOP
         IF to_regclass('public.' || expected_table) IS NULL THEN
@@ -31,6 +33,22 @@ BEGIN
           AND indexdef LIKE '%WHERE ((rotated_at IS NULL) AND (revoked_at IS NULL))%'
     ) THEN
         RAISE EXCEPTION 'Current-refresh-token partial unique index is missing or malformed';
+    END IF;
+
+    IF NOT EXISTS (
+        SELECT 1
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname = 'admin_users_mobile_key'
+          AND indexdef LIKE 'CREATE UNIQUE INDEX%'
+    ) OR NOT EXISTS (
+        SELECT 1
+        FROM pg_indexes
+        WHERE schemaname = 'public'
+          AND indexname = 'admin_otp_challenges_one_open_per_admin_user'
+          AND indexdef LIKE '%WHERE ((verified_at IS NULL) AND (invalidated_at IS NULL))%'
+    ) THEN
+        RAISE EXCEPTION 'Admin mobile or active OTP lookup index is missing or malformed';
     END IF;
 
     IF (
@@ -49,6 +67,66 @@ BEGIN
         WHERE r.code = 'SUPER_ADMIN' AND p.code = 'admin.access'
     ) <> 1 THEN
         RAISE EXCEPTION 'Expected Sprint 1 RBAC reference state is missing or duplicated';
+    END IF;
+
+    -- مرز grantهای Admin و Super Admin را روی داده‌های مرجع migration کنترل می‌کند.
+    IF (
+        SELECT count(*)
+        FROM roles
+        WHERE id = '00000000-0000-4000-8000-000000000002' AND code = 'ADMIN'
+    ) <> 1 OR (
+        SELECT count(*)
+        FROM permissions
+        WHERE id = '00000000-0000-4000-8000-000000000008'
+          AND code = 'admin.access.manage'
+    ) <> 1 OR (
+        SELECT count(*)
+        FROM role_permissions rp
+        JOIN roles r ON r.id = rp.role_id
+        JOIN permissions p ON p.id = rp.permission_id
+        WHERE r.code = 'ADMIN'
+          AND p.code IN (
+              'admin.access',
+              'catalog.read',
+              'catalog.manage',
+              'inventory.update',
+              'product.media.manage',
+              'settings.price.display.unit.update'
+          )
+    ) <> 6 OR (
+        SELECT count(*)
+        FROM role_permissions rp
+        JOIN roles r ON r.id = rp.role_id
+        WHERE r.code = 'ADMIN'
+    ) <> 6 OR (
+        SELECT count(*)
+        FROM role_permissions rp
+        JOIN roles r ON r.id = rp.role_id
+        JOIN permissions p ON p.id = rp.permission_id
+        WHERE r.code = 'SUPER_ADMIN' AND p.code = 'admin.access.manage'
+    ) <> 1 OR EXISTS (
+        SELECT 1
+        FROM role_permissions rp
+        JOIN roles r ON r.id = rp.role_id
+        JOIN permissions p ON p.id = rp.permission_id
+        WHERE r.code <> 'SUPER_ADMIN' AND p.code = 'admin.access.manage'
+    ) THEN
+        RAISE EXCEPTION 'Expected Admin OTP RBAC reference state is invalid';
+    END IF;
+
+    IF EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'admin_otp_challenges'
+          AND column_name = 'mobile'
+    ) OR NOT EXISTS (
+        SELECT 1
+        FROM pg_constraint
+        WHERE conname = 'admin_otp_challenges_admin_user_id_fkey'
+          AND confrelid = 'admin_users'::regclass
+    ) THEN
+        RAISE EXCEPTION 'Admin OTP challenge is not isolated behind Admin identity';
     END IF;
 END;
 $$;
@@ -75,6 +153,161 @@ SELECT
     id
 FROM roles
 WHERE code = 'SUPER_ADMIN';
+
+-- هویت صرفاً موبایلی و integrity چالش مستقل Admin OTP را بررسی می‌کند.
+INSERT INTO admin_users (
+    id,
+    mobile,
+    updated_at
+) VALUES (
+    '10000000-0000-4000-8000-000000000006',
+    '+989121234567',
+    CURRENT_TIMESTAMP
+);
+
+INSERT INTO admin_user_roles (admin_user_id, role_id)
+SELECT
+    '10000000-0000-4000-8000-000000000006',
+    id
+FROM roles
+WHERE code = 'ADMIN';
+
+INSERT INTO admin_otp_challenges (
+    id,
+    admin_user_id,
+    flow_token_hash,
+    otp_digest,
+    delivery_status,
+    expires_at,
+    resend_available_at,
+    updated_at
+) VALUES (
+    '40000000-0000-4000-8000-000000000001',
+    '10000000-0000-4000-8000-000000000006',
+    decode(repeat('91', 32), 'hex'),
+    decode(repeat('92', 32), 'hex'),
+    'ACCEPTED',
+    CURRENT_TIMESTAMP + INTERVAL '5 minutes',
+    CURRENT_TIMESTAMP + INTERVAL '1 minute',
+    CURRENT_TIMESTAMP
+);
+
+DO $$
+DECLARE
+    rejected BOOLEAN := FALSE;
+BEGIN
+    BEGIN
+        INSERT INTO admin_users (id, mobile, updated_at)
+        VALUES (
+            '10000000-0000-4000-8000-000000000007',
+            '+989121234567',
+            CURRENT_TIMESTAMP
+        );
+    EXCEPTION WHEN unique_violation THEN
+        rejected := TRUE;
+    END;
+
+    IF NOT rejected THEN
+        RAISE EXCEPTION 'Duplicate Admin mobile was accepted';
+    END IF;
+
+    rejected := FALSE;
+    BEGIN
+        INSERT INTO admin_users (id, mobile, updated_at)
+        VALUES (
+            '10000000-0000-4000-8000-000000000008',
+            '09121234567',
+            CURRENT_TIMESTAMP
+        );
+    EXCEPTION WHEN check_violation THEN
+        rejected := TRUE;
+    END;
+
+    IF NOT rejected THEN
+        RAISE EXCEPTION 'Non-canonical Admin mobile was accepted';
+    END IF;
+
+    rejected := FALSE;
+    BEGIN
+        INSERT INTO admin_otp_challenges (
+            id,
+            admin_user_id,
+            flow_token_hash,
+            otp_digest,
+            delivery_status,
+            expires_at,
+            resend_available_at,
+            updated_at
+        ) VALUES (
+            '40000000-0000-4000-8000-000000000002',
+            '10000000-0000-4000-8000-000000000006',
+            decode(repeat('93', 32), 'hex'),
+            decode(repeat('94', 32), 'hex'),
+            'ACCEPTED',
+            CURRENT_TIMESTAMP + INTERVAL '5 minutes',
+            CURRENT_TIMESTAMP + INTERVAL '1 minute',
+            CURRENT_TIMESTAMP
+        );
+    EXCEPTION WHEN unique_violation THEN
+        rejected := TRUE;
+    END;
+
+    IF NOT rejected THEN
+        RAISE EXCEPTION 'A second open Admin OTP challenge was accepted';
+    END IF;
+
+    rejected := FALSE;
+    BEGIN
+        UPDATE admin_otp_challenges
+        SET otp_digest = decode('ff', 'hex')
+        WHERE id = '40000000-0000-4000-8000-000000000001';
+    EXCEPTION WHEN check_violation THEN
+        rejected := TRUE;
+    END;
+
+    IF NOT rejected THEN
+        RAISE EXCEPTION 'Malformed Admin OTP digest was accepted';
+    END IF;
+
+    rejected := FALSE;
+    BEGIN
+        UPDATE admin_otp_challenges
+        SET verified_at = CURRENT_TIMESTAMP,
+            invalidated_at = CURRENT_TIMESTAMP
+        WHERE id = '40000000-0000-4000-8000-000000000001';
+    EXCEPTION WHEN check_violation THEN
+        rejected := TRUE;
+    END;
+
+    IF NOT rejected THEN
+        RAISE EXCEPTION 'Conflicting Admin OTP terminal state was accepted';
+    END IF;
+
+    rejected := FALSE;
+    BEGIN
+        INSERT INTO admin_otp_mobile_throttles (mobile_key)
+        VALUES (decode('ff', 'hex'));
+    EXCEPTION WHEN check_violation THEN
+        rejected := TRUE;
+    END;
+
+    IF NOT rejected THEN
+        RAISE EXCEPTION 'Malformed Admin OTP throttle key was accepted';
+    END IF;
+
+    rejected := FALSE;
+    BEGIN
+        DELETE FROM admin_users
+        WHERE id = '10000000-0000-4000-8000-000000000006';
+    EXCEPTION WHEN foreign_key_violation OR restrict_violation THEN
+        rejected := TRUE;
+    END;
+
+    IF NOT rejected THEN
+        RAISE EXCEPTION 'Admin with retained OTP history was hard-deleted';
+    END IF;
+END;
+$$;
 
 DO $$
 DECLARE
