@@ -115,12 +115,19 @@ export const CartPaymentDetails = () => {
               >
                 ثبت سفارش و ادامه پرداخت
               </UiButton>
-              <UiP
+              {/* <UiP
                 id="review-payment-note"
                 variant="style_7"
                 className="text-foreground/60 mt-3 text-xs"
               >
                 ایجاد سفارش و شروع پرداخت پس از آماده‌شدن فرایند امن سمت سرور فعال می‌شود.
+              </UiP> */}
+              <UiP
+                id="review-payment-note"
+                variant="style_7"
+                className="text-foreground/60 mt-3 text-xs"
+              >
+                برای پرداخت هزینه را به شماره کارت زیر واریز نمایید.
               </UiP>
             </div>
           ) : null}
