@@ -94,13 +94,7 @@ export class CartRepository {
   // قفل ردیف مشتری، ساخت سبد و افزایش واریانت را برای درخواست‌های هم‌زمان یکپارچه و یکتا نگه می‌دارد.
   addItem(customerId: string, input: AddCartItemInput): Promise<AddCartItemOutcome> {
     return this.prisma.$transaction(async (transaction) => {
-      const customers = await transaction.$queryRaw<Array<{ readonly id: string }>>`
-        SELECT id::text AS id
-        FROM customers
-        WHERE id = ${customerId}::uuid
-        FOR UPDATE
-      `;
-      if (customers[0] === undefined) throw new Error('Authenticated Customer does not exist.');
+      await lockCustomerCheckoutState(transaction, customerId);
 
       const variant = await transaction.productVariant.findUnique({
         where: { id: input.variantId },
@@ -156,6 +150,7 @@ export class CartRepository {
         },
         update: { quantity: resultingQuantity },
       });
+      await invalidateActiveDrafts(transaction, resolvedCart.id);
       await transaction.cart.update({
         where: { id: resolvedCart.id },
         data: { updatedAt: new Date() },
@@ -171,6 +166,7 @@ export class CartRepository {
     input: UpdateCartItemInput,
   ): Promise<UpdateCartItemOutcome> {
     return this.prisma.$transaction(async (transaction) => {
+      await lockCustomerCheckoutState(transaction, customerId);
       const item = await transaction.cartItem.findFirst({
         where: {
           id: itemId,
@@ -204,6 +200,7 @@ export class CartRepository {
       });
       if (updated.count !== 1) return 'ITEM_NOT_FOUND';
 
+      await invalidateActiveDrafts(transaction, item.cartId);
       await transaction.cart.update({
         where: { id: item.cartId },
         data: { updatedAt: new Date() },
@@ -215,6 +212,7 @@ export class CartRepository {
   // ردیف را در یک تراکنش فقط از سبد همان مشتری حذف می‌کند و زمان تغییر سبد را به‌روز نگه می‌دارد.
   removeItem(customerId: string, itemId: string): Promise<RemoveCartItemOutcome> {
     return this.prisma.$transaction(async (transaction) => {
+      await lockCustomerCheckoutState(transaction, customerId);
       const item = await transaction.cartItem.findFirst({
         where: {
           id: itemId,
@@ -229,6 +227,7 @@ export class CartRepository {
       });
       if (deleted.count !== 1) return 'ITEM_NOT_FOUND';
 
+      await invalidateActiveDrafts(transaction, item.cartId);
       await transaction.cart.update({
         where: { id: item.cartId },
         data: { updatedAt: new Date() },
@@ -240,6 +239,7 @@ export class CartRepository {
   // همهٔ ردیف‌های سبد همان مشتری را یک‌جا حذف می‌کند و سبد خالی را بدون تغییر نگه می‌دارد.
   clear(customerId: string): Promise<void> {
     return this.prisma.$transaction(async (transaction) => {
+      await lockCustomerCheckoutState(transaction, customerId);
       const cart = await transaction.cart.findUnique({
         where: { customerId },
         select: { id: true },
@@ -251,10 +251,34 @@ export class CartRepository {
       });
       if (deleted.count === 0) return;
 
+      await invalidateActiveDrafts(transaction, cart.id);
       await transaction.cart.update({
         where: { id: cart.id },
         data: { updatedAt: new Date() },
       });
     });
   }
+}
+
+// قفل مشترک مشتری، تغییر سبد و ساخت Draft همان مشتری را به‌ترتیب قطعی اجرا می‌کند.
+async function lockCustomerCheckoutState(
+  transaction: Prisma.TransactionClient,
+  customerId: string,
+): Promise<void> {
+  await transaction.$queryRaw`
+    SELECT pg_advisory_xact_lock(hashtextextended(${customerId}, 0))::text AS lock_result
+  `;
+  const customerExists = await transaction.customer.count({ where: { id: customerId } });
+  if (customerExists !== 1) throw new Error('Authenticated Customer does not exist.');
+}
+
+// هر تغییر واقعی سبد، Draftهای وابسته را در همان تراکنش از چرخهٔ پرداخت خارج می‌کند.
+function invalidateActiveDrafts(
+  transaction: Prisma.TransactionClient,
+  cartId: string,
+): Promise<{ readonly count: number }> {
+  return transaction.checkoutDraft.updateMany({
+    where: { cartId, status: 'ACTIVE' },
+    data: { status: 'INVALIDATED' },
+  });
 }

@@ -59,6 +59,15 @@ enum OrderItemStatus {
   @@map("order_item_status")
 }
 
+enum CheckoutDraftStatus {
+  ACTIVE
+  SUPERSEDED
+  INVALIDATED
+  CONSUMED
+
+  @@map("checkout_draft_status")
+}
+
 model AdminUser {
   id           String          @id(map: "admin_users_pkey") @default(uuid()) @db.Uuid
   email        String          @unique(map: "admin_users_email_key") @db.VarChar(254)
@@ -200,6 +209,7 @@ model Customer {
   ratings       ProductRating[]
   reviews       ProductReview[]
   addresses     CustomerAddress[]
+  checkoutDrafts CheckoutDraft[]
 
   @@map("customers")
 }
@@ -244,6 +254,7 @@ model CustomerAddress {
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz(3)
   customer    Customer @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "customer_addresses_customer_id_fkey")
   city        City     @relation(fields: [cityId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "customer_addresses_city_id_fkey")
+  checkoutDrafts CheckoutDraft[]
 
   @@index([customerId], map: "customer_addresses_customer_id_idx")
   @@map("customer_addresses")
@@ -257,8 +268,39 @@ model Cart {
   updatedAt  DateTime   @updatedAt @map("updated_at") @db.Timestamptz(3)
   customer   Customer   @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "carts_customer_id_fkey")
   items      CartItem[]
+  checkoutDrafts CheckoutDraft[]
 
   @@map("carts")
+}
+
+/// دادهٔ معتبرشدهٔ Checkout را تا پیش از ساخت سفارش، محدود و زمان‌دار نگه می‌دارد.
+model CheckoutDraft {
+  id                    String              @id(map: "checkout_drafts_pkey") @default(uuid()) @db.Uuid
+  customerId            String              @map("customer_id") @db.Uuid
+  cartId                String              @map("cart_id") @db.Uuid
+  shippingAddressId     String?             @map("shipping_address_id") @db.Uuid
+  deliveryDate          DateTime            @map("delivery_date") @db.Date
+  deliverySlotId        String              @map("delivery_slot_id") @db.VarChar(16)
+  reviewedCartUpdatedAt DateTime            @map("reviewed_cart_updated_at") @db.Timestamptz(3)
+  distinctItemsCount    Int                 @map("distinct_items_count")
+  totalQuantity         Int                 @map("total_quantity")
+  originalItemsTotal    BigInt              @map("original_items_total") @db.BigInt
+  payableItemsTotal     BigInt              @map("payable_items_total") @db.BigInt
+  totalDiscount         BigInt              @map("total_discount") @db.BigInt
+  currency              String              @default("IRR") @db.Char(3)
+  status                CheckoutDraftStatus @default(ACTIVE)
+  expiresAt             DateTime            @map("expires_at") @db.Timestamptz(3)
+  createdAt             DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
+  updatedAt             DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
+  customer              Customer            @relation(fields: [customerId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "checkout_drafts_customer_id_fkey")
+  cart                  Cart                @relation(fields: [cartId], references: [id], onDelete: Restrict, onUpdate: NoAction, map: "checkout_drafts_cart_id_fkey")
+  shippingAddress       CustomerAddress?    @relation(fields: [shippingAddressId], references: [id], onDelete: SetNull, onUpdate: NoAction, map: "checkout_drafts_shipping_address_id_fkey")
+
+  @@index([customerId, status], map: "checkout_drafts_customer_status_idx")
+  @@index([deliveryDate, deliverySlotId, status, expiresAt], map: "checkout_drafts_delivery_capacity_idx")
+  @@index([cartId, status], map: "checkout_drafts_cart_status_idx")
+  @@index([shippingAddressId, status], map: "checkout_drafts_address_status_idx")
+  @@map("checkout_drafts")
 }
 
 /// هر واریانت را حداکثر در یک ردیف با کمیت مثبت در سبد نگه می‌دارد.

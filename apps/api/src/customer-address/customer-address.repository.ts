@@ -60,17 +60,28 @@ export class CustomerAddressRepository {
   }
 
   update(customerId: string, addressId: string, input: UpdateCustomerAddressInput, cityId: string) {
-    return this.prisma.customerAddress.update({
-      where: { id: addressId, customerId },
-      data: {
-        ...(input.title !== undefined ? { title: input.title } : {}),
-        ...(input.addressLine !== undefined ? { addressLine: input.addressLine } : {}),
-        ...(input.plaque !== undefined ? { plaque: input.plaque } : {}),
-        ...(input.postalCode !== undefined ? { postalCode: input.postalCode } : {}),
-        ...(input.unit !== undefined ? { unit: input.unit } : {}),
-        ...(input.cityId !== undefined ? { cityId } : {}),
-      },
-      select: ADDRESS_SELECT,
+    return this.prisma.$transaction(async (transaction) => {
+      await transaction.$queryRaw`
+        SELECT pg_advisory_xact_lock(hashtextextended(${customerId}, 0))::text AS lock_result
+      `;
+      const updated = await transaction.customerAddress.update({
+        where: { id: addressId, customerId },
+        data: {
+          ...(input.title !== undefined ? { title: input.title } : {}),
+          ...(input.addressLine !== undefined ? { addressLine: input.addressLine } : {}),
+          ...(input.plaque !== undefined ? { plaque: input.plaque } : {}),
+          ...(input.postalCode !== undefined ? { postalCode: input.postalCode } : {}),
+          ...(input.unit !== undefined ? { unit: input.unit } : {}),
+          ...(input.cityId !== undefined ? { cityId } : {}),
+        },
+        select: ADDRESS_SELECT,
+      });
+      // ویرایش محتوای آدرس، Draft فعال مبتنی بر نسخهٔ قبلی آن را نامعتبر می‌کند.
+      await transaction.checkoutDraft.updateMany({
+        where: { customerId, shippingAddressId: addressId, status: 'ACTIVE' },
+        data: { status: 'INVALIDATED' },
+      });
+      return updated;
     });
   }
 
@@ -121,6 +132,11 @@ export class CustomerAddressRepository {
       });
       if (address === null) return 'not-found' as const;
       if (address.isDefault) return 'default' as const;
+      // حذف آدرس، Draft فعال وابسته را پیش از جداشدن رابطه نامعتبر می‌کند.
+      await transaction.checkoutDraft.updateMany({
+        where: { customerId, shippingAddressId: addressId, status: 'ACTIVE' },
+        data: { status: 'INVALIDATED' },
+      });
       await transaction.customerAddress.delete({ where: { id: addressId, customerId } });
       return 'deleted' as const;
     });
