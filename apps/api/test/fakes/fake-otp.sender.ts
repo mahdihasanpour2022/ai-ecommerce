@@ -2,7 +2,7 @@ import type {
   OtpSender,
   SendOtpCommand,
   SendOtpOutcome,
-} from '../../src/customer-authentication/otp-sender.js';
+} from '../../src/otp/otp-sender.js';
 
 export class FakeOtpSender implements OtpSender {
   readonly commands: SendOtpCommand[] = [];

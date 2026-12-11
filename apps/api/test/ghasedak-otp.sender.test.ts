@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { describe, test } from 'node:test';
 
-import { GhasedakOtpSender } from '../src/customer-authentication/ghasedak-otp.sender.js';
+import { GhasedakOtpSender } from '../src/otp/ghasedak-otp.sender.js';
 import { FakeOtpSender } from './fakes/fake-otp.sender.js';
 
 const providerEnvironment = {

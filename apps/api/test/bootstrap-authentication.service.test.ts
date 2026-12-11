@@ -16,7 +16,7 @@ const current: CurrentAuthentication = {
   sessionId: 'session-1',
   sessionExpiresAt: new Date('2026-09-12T00:00:00.000Z'),
   csrfTokenHash: new Uint8Array(32),
-  admin: { id: 'admin-1', email: 'admin@example.com', displayName: 'Admin' },
+  admin: { id: 'admin-1', mobile: '+989217101700', displayName: 'Admin' },
   roles: ['SUPER_ADMIN'],
   permissions: ['admin.access'],
 };

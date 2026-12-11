@@ -75,10 +75,11 @@ async function createContext(
 async function createAdmin(
   context: TestContext,
   options: { disabled?: boolean; eligible?: boolean; weakHash?: boolean } = {},
-): Promise<{ email: string; username: string; password: string; id: string }> {
+): Promise<{ email: string; username: string; password: string; id: string; mobile: string }> {
   const email = `login-${randomUUID()}@example.invalid`;
   const username = `u_${randomUUID().replaceAll('-', '').slice(0, 18)}`;
   const password = '654321';
+  const mobile = `+989${String(Number(BigInt(`0x${randomUUID().replaceAll('-', '').slice(0, 12)}`) % 1_000_000_000n)).padStart(9, '0')}`;
   const passwordHash = await argon2.hash(password, {
     type: argon2.argon2id,
     memoryCost: 65_536,
@@ -90,6 +91,7 @@ async function createAdmin(
   const admin = await context.prisma.adminUser.create({
     data: {
       email,
+      mobile,
       username,
       displayName: 'Login Integration Admin',
       passwordHash,
@@ -103,7 +105,7 @@ async function createAdmin(
       data: { disabledAt: new Date() },
     });
   }
-  return { email, username, password, id: admin.id };
+  return { email, username, password, id: admin.id, mobile };
 }
 
 function login(
@@ -158,7 +160,7 @@ void describe(
       assert.match(body.csrfToken as string, /^[A-Za-z0-9_-]{43}$/u);
       assert.deepEqual(body.admin, {
         id: admin.id,
-        email: admin.email,
+        mobile: admin.mobile,
         displayName: 'Login Integration Admin',
       });
 

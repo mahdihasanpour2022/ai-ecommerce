@@ -13,16 +13,39 @@ import {
 import {
   ApiBody,
   ApiCookieAuth,
+  ApiExtraModels,
   ApiHeader,
   ApiOperation,
   ApiResponse,
   ApiTags,
+  getSchemaPath,
 } from '@nestjs/swagger';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 
 import type { ApiEnvironment } from '../config/environment.js';
 import { API_ENVIRONMENT } from '../config/tokens.js';
 import { AccessAuthenticationGuard } from './access-authentication.guard.js';
+import {
+  ADMIN_OTP_FLOW_COOKIE_NAME,
+  ADMIN_OTP_FLOW_COOKIE_PATH,
+  ADMIN_OTP_FLOW_FETCHED_MESSAGE,
+  ADMIN_OTP_REQUESTED_MESSAGE,
+  ADMIN_OTP_SEND_UNAVAILABLE_MESSAGE,
+  ADMIN_OTP_VERIFIED_MESSAGE,
+} from './admin-otp.constants.js';
+import {
+  AdminMobileRequiredFlowDto,
+  AdminOtpPendingFlowDto,
+  AdminOtpRequestDto,
+  AdminOtpRequestResponseDto,
+  AdminOtpVerifyDto,
+  type AdminOtpFlowResponse,
+  maskAdminMobile,
+  parseAdminOtpCode,
+  parseAdminOtpRequest,
+} from './admin-otp.dto.js';
+import { AdminOtpSecurity, type AdminOtpIpReservation } from './admin-otp.security.js';
+import { AdminOtpService } from './admin-otp.service.js';
 import {
   ACCESS_COOKIE_NAME,
   CSRF_COOKIE_NAME,
@@ -33,6 +56,7 @@ import {
   type CurrentAuthentication,
 } from './authentication-context.js';
 import { AuthenticationError } from './authentication.errors.js';
+import { readCookie } from './cookie.js';
 import { safeInternalHttpException, toAuthenticationHttpException } from './authentication-http.js';
 import { AuthenticationService } from './authentication.service.js';
 import { BootstrapAuthenticationService } from './bootstrap-authentication.service.js';
@@ -56,10 +80,13 @@ interface ErrorEnvelope {
 }
 
 @ApiTags('common / authentication')
+@ApiExtraModels(AdminMobileRequiredFlowDto, AdminOtpPendingFlowDto)
 @Controller('auth')
 export class AuthenticationController {
   constructor(
     private readonly authentication: AuthenticationService,
+    private readonly adminOtp: AdminOtpService,
+    private readonly adminOtpSecurity: AdminOtpSecurity,
     private readonly bootstrapAuthentication: BootstrapAuthenticationService,
     private readonly protectedAuthentication: ProtectedAuthenticationService,
     private readonly refreshAuthentication: RefreshAuthenticationService,
@@ -326,6 +353,109 @@ export class AuthenticationController {
     };
   }
 
+  @Post('otp/request')
+  @HttpCode(200)
+  @ApiSuccess({ code: 'OTP_REQUESTED', message: ADMIN_OTP_REQUESTED_MESSAGE, kind: 'single' })
+  @ApiOperation({ summary: 'Request an OTP for an eligible Admin mobile' })
+  @ApiBody({ type: AdminOtpRequestDto })
+  @ApiResponse({ status: 200, type: AdminOtpRequestResponseDto, description: 'OTP challenge created and accepted by the provider.' })
+  @ApiResponse({ status: 403, type: ApiErrorDto, description: 'ADMIN_ACCESS_REQUIRED or untrusted request boundary.' })
+  @ApiResponse({ status: 422, type: ApiErrorDto, description: 'Invalid mobile number.' })
+  @ApiResponse({ status: 429, type: ApiErrorDto, description: 'Mobile/IP throttle or resend cooldown.' })
+  @ApiResponse({ status: 503, type: ApiErrorDto, description: 'OTP delivery unavailable.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure response.' })
+  // مرز درخواست، محدودسازی IP و صدور flow cookie امن را بدون افشای Challenge هماهنگ می‌کند.
+  async requestAdminOtp(
+    @Body() body: unknown,
+    @Req() request: IncomingMessage,
+    @Res({ passthrough: true }) response: ServerResponse,
+  ): Promise<AdminOtpRequestResponseDto> {
+    response.setHeader('Cache-Control', 'no-store');
+    let reservation: AdminOtpIpReservation | undefined;
+    let settled = false;
+    try {
+      this.security.assertRequestBoundary(request);
+      const mobile = parseAdminOtpRequest(body);
+      reservation = this.adminOtpSecurity.reserve(request);
+      const result = await this.adminOtp.request(mobile);
+      this.adminOtpSecurity.commit(reservation);
+      settled = true;
+      response.setHeader('Set-Cookie', this.serializeAdminOtpFlowCookie(result.flowToken, result.expiresAt));
+      if (result.deliveryStatus !== 'ACCEPTED') {
+        if (result.deliveryStatus === 'REJECTED') response.setHeader('Set-Cookie', this.serializeExpiredAdminOtpFlowCookie());
+        throw new AuthenticationError(503, 'OTP_SEND_UNAVAILABLE', ADMIN_OTP_SEND_UNAVAILABLE_MESSAGE);
+      }
+      return { stage: 'OTP_PENDING', maskedMobile: maskAdminMobile(result.mobile), expiresAt: result.expiresAt.toISOString(), resendAvailableAt: result.resendAvailableAt.toISOString() };
+    } catch (error) {
+      if (reservation !== undefined && !settled) {
+        if (error instanceof AuthenticationError && error.code === 'ADMIN_ACCESS_REQUIRED') this.adminOtpSecurity.commit(reservation);
+        else this.adminOtpSecurity.release(reservation);
+      }
+      throw this.adminOtpHttpError(error, response);
+    }
+  }
+
+  @Post('otp/verify')
+  @HttpCode(200)
+  @ApiSuccess({ code: 'LOGIN_SUCCESS', message: ADMIN_OTP_VERIFIED_MESSAGE, kind: 'single' })
+  @ApiOperation({ summary: 'Verify an Admin OTP and establish the existing Admin session' })
+  @ApiBody({ type: AdminOtpVerifyDto })
+  @ApiResponse({ status: 200, type: AuthenticationBootstrapResponseDto, description: 'Admin session cookies and current authentication are issued.' })
+  @ApiResponse({ status: 401, type: ApiErrorDto, description: 'Invalid or consumed flow.' })
+  @ApiResponse({ status: 403, type: ApiErrorDto, description: 'Admin access was revoked.' })
+  @ApiResponse({ status: 410, type: ApiErrorDto, description: 'Expired OTP.' })
+  @ApiResponse({ status: 422, type: ApiErrorDto, description: 'Invalid OTP.' })
+  @ApiResponse({ status: 429, type: ApiErrorDto, description: 'OTP attempts exceeded.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure response.' })
+  // کد را با flow HttpOnly مصرف و credentialهای Session موجود را فقط در cookieها صادر می‌کند.
+  async verifyAdminOtp(
+    @Body() body: unknown,
+    @Req() request: IncomingMessage,
+    @Res({ passthrough: true }) response: ServerResponse,
+  ): Promise<AuthenticationBootstrapResponseDto> {
+    response.setHeader('Cache-Control', 'no-store');
+    try {
+      this.security.assertRequestBoundary(request);
+      const flow = readCookie(request, ADMIN_OTP_FLOW_COOKIE_NAME);
+      if (flow.kind !== 'present' || !/^[A-Za-z0-9_-]{43}$/u.test(flow.value)) throw new AuthenticationError(401, 'AUTH_FLOW_INVALID', 'فرایند ورود معتبر نیست. لطفاً دوباره شماره موبایل را وارد کنید.');
+      const parsed = parseAdminOtpCode(body);
+      const credentials = await this.adminOtp.verify(flow.value, parsed.code, parsed.validFormat);
+      response.setHeader('Set-Cookie', [
+        this.serializeExpiredAdminOtpFlowCookie(),
+        this.serializeCookie(ACCESS_COOKIE_NAME, credentials.accessToken, credentials.accessExpiresAt),
+        this.serializeCookie(REFRESH_COOKIE_NAME, credentials.refreshToken, credentials.sessionExpiresAt),
+        this.serializeCsrfCookie(credentials.csrfToken, credentials.sessionExpiresAt),
+      ]);
+      const current = await this.protectedAuthentication.authenticateSession(credentials.sessionId);
+      return this.authenticationResponse(current, credentials.csrfToken);
+    } catch (error) {
+      if (error instanceof AuthenticationError && ['AUTH_FLOW_INVALID', 'OTP_EXPIRED', 'OTP_ATTEMPTS_EXCEEDED', 'ADMIN_ACCESS_REQUIRED'].includes(error.code)) response.setHeader('Set-Cookie', this.serializeExpiredAdminOtpFlowCookie());
+      throw this.adminOtpHttpError(error, response);
+    }
+  }
+
+  @Get('otp/flow')
+  @ApiSuccess({ code: 'OTP_FLOW_FETCHED', message: ADMIN_OTP_FLOW_FETCHED_MESSAGE, kind: 'single' })
+  @ApiOperation({ summary: 'Recover the current Admin OTP login stage' })
+  @ApiResponse({ status: 200, schema: { oneOf: [{ $ref: getSchemaPath(AdminMobileRequiredFlowDto) }, { $ref: getSchemaPath(AdminOtpPendingFlowDto) }] } })
+  @ApiResponse({ status: 403, type: ApiErrorDto, description: 'Untrusted request boundary.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure response.' })
+  // مرحله قابل نمایش را فقط از flow cookie و Challenge معتبر بازیابی می‌کند.
+  async adminOtpFlow(@Req() request: IncomingMessage, @Res({ passthrough: true }) response: ServerResponse): Promise<AdminOtpFlowResponse> {
+    response.setHeader('Cache-Control', 'no-store');
+    try {
+      this.security.assertRequestBoundary(request);
+      const flow = readCookie(request, ADMIN_OTP_FLOW_COOKIE_NAME);
+      if (flow.kind !== 'present' || !/^[A-Za-z0-9_-]{43}$/u.test(flow.value)) return { stage: 'MOBILE_REQUIRED' };
+      const challenge = await this.adminOtp.flow(flow.value);
+      if (challenge === null || challenge.adminUser.mobile === null) {
+        response.setHeader('Set-Cookie', this.serializeExpiredAdminOtpFlowCookie());
+        return { stage: 'MOBILE_REQUIRED' };
+      }
+      return { stage: 'OTP_PENDING', maskedMobile: maskAdminMobile(challenge.adminUser.mobile), expiresAt: challenge.expiresAt.toISOString(), resendAvailableAt: challenge.resendAvailableAt.toISOString() };
+    } catch (error) { throw this.adminOtpHttpError(error, response); }
+  }
+
   @Post('login')
   @HttpCode(200)
   @ApiSuccess({ code: 'LOGIN_SUCCESS', message: 'ورود با موفقیت انجام شد.', kind: 'single' })
@@ -421,6 +551,38 @@ export class AuthenticationController {
       message: error.message,
       details: [],
     };
+  }
+
+  private adminOtpHttpError(error: unknown, response: ServerResponse): HttpException {
+    if (error instanceof AuthenticationError) {
+      if (error.retryAfterSeconds !== undefined) response.setHeader('Retry-After', String(error.retryAfterSeconds));
+      return toAuthenticationHttpException(error);
+    }
+    return safeInternalHttpException();
+  }
+
+  private serializeAdminOtpFlowCookie(value: string, expiresAt: Date): string {
+    return [
+      `${ADMIN_OTP_FLOW_COOKIE_NAME}=${value}`,
+      `Path=${ADMIN_OTP_FLOW_COOKIE_PATH}`,
+      `Max-Age=${Math.max(0, Math.floor((expiresAt.getTime() - Date.now()) / 1000))}`,
+      `Expires=${expiresAt.toUTCString()}`,
+      'HttpOnly',
+      'SameSite=Strict',
+      ...(this.environment.nodeEnv === 'production' ? ['Secure'] : []),
+    ].join('; ');
+  }
+
+  private serializeExpiredAdminOtpFlowCookie(): string {
+    return [
+      `${ADMIN_OTP_FLOW_COOKIE_NAME}=`,
+      `Path=${ADMIN_OTP_FLOW_COOKIE_PATH}`,
+      'Max-Age=0',
+      'Expires=Thu, 01 Jan 1970 00:00:00 GMT',
+      'HttpOnly',
+      'SameSite=Strict',
+      ...(this.environment.nodeEnv === 'production' ? ['Secure'] : []),
+    ].join('; ');
   }
 
   private authenticationResponse(

@@ -21,7 +21,7 @@ import {
   type OtpSender,
   type SendOtpCommand,
   type SendOtpOutcome,
-} from '../src/customer-authentication/otp-sender';
+} from '../src/otp/otp-sender';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestEnvironment } from './test-environment';
 

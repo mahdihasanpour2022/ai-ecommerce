@@ -179,6 +179,7 @@ void describe(
       await prisma.adminUser.create({
         data: {
           email,
+          mobile: `+989${String(Number(BigInt(`0x${randomUUID().replaceAll('-', '').slice(0, 12)}`) % 1_000_000_000n)).padStart(9, '0')}`,
           username: `u_${randomUUID().replaceAll('-', '').slice(0, 18)}`,
           displayName: 'Product Contract Admin',
           passwordHash: await argon2.hash(password, {

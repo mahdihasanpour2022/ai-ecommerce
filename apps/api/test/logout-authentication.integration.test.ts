@@ -82,9 +82,11 @@ async function startContext(nodeEnv: RuntimeEnvironment = 'test'): Promise<Conte
 async function createAdmin(context: Context): Promise<AdminCredential> {
   const role = await context.prisma.role.findUniqueOrThrow({ where: { code: 'SUPER_ADMIN' } });
   const password = '654321';
+  const mobile = `+989${String(Number(BigInt(`0x${randomUUID().replaceAll('-', '').slice(0, 12)}`) % 1_000_000_000n)).padStart(9, '0')}`;
   const admin = await context.prisma.adminUser.create({
     data: {
       email: `logout-${randomUUID()}@example.invalid`,
+      mobile,
       username: `u_${randomUUID().replaceAll('-', '').slice(0, 18)}`,
       displayName: 'Logout Integration Admin',
       passwordHash: await argon2.hash(password, {

@@ -7,8 +7,8 @@ export interface CurrentAuthentication {
   readonly csrfTokenHash: Uint8Array<ArrayBuffer>;
   readonly admin: {
     readonly id: string;
-    readonly email: string;
-    readonly displayName: string;
+    readonly mobile: string;
+    readonly displayName: string | null;
   };
   readonly roles: readonly string[];
   readonly permissions: readonly string[];

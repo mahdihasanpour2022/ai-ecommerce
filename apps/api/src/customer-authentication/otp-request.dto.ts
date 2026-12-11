@@ -2,7 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { MOBILE_INVALID_MESSAGE } from './customer-authentication.constants.js';
 import { CustomerAuthenticationError } from './customer-authentication.errors.js';
-import { normalizeIranianMobile } from './iranian-mobile.js';
+import { normalizeIranianMobile } from '../otp/iranian-mobile.js';
 
 export class OtpRequestDto {
   @ApiProperty({

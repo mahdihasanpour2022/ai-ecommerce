@@ -9,11 +9,11 @@ export class CurrentAdminDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;
 
-  @ApiProperty({ format: 'email' })
-  email!: string;
+  @ApiProperty({ example: '+989217101700' })
+  mobile!: string;
 
-  @ApiProperty()
-  displayName!: string;
+  @ApiProperty({ required: false, nullable: true })
+  displayName!: string | null;
 }
 
 export class CurrentAuthorizationDto {

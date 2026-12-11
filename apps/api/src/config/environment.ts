@@ -42,8 +42,14 @@ export interface ApiEnvironment {
   readonly databaseUrl: string;
   readonly authentication: AuthenticationEnvironment;
   readonly customerAuthentication: CustomerAuthenticationEnvironment;
+  readonly adminOtp: AdminOtpEnvironment;
   readonly otpProvider: OtpProviderEnvironment;
   readonly productImages: ProductImageEnvironment;
+}
+
+export interface AdminOtpEnvironment {
+  readonly otpHmacKey: Buffer;
+  readonly mobileThrottleHmacKey: Buffer;
 }
 
 export interface CustomerAuthenticationEnvironment {
@@ -313,6 +319,30 @@ function parseCustomerAuthentication(
   return Object.freeze({ otpHmacKey, mobileThrottleHmacKey });
 }
 
+// اسرار OTP ادمین را از Customer و تمام credentialهای احراز هویت موجود جدا نگه می‌دارد.
+function parseAdminOtp(
+  source: EnvironmentSource,
+  authentication: AuthenticationEnvironment,
+  customer: CustomerAuthenticationEnvironment,
+): AdminOtpEnvironment {
+  const otpHmacKey = decodeBase64Key(source.ADMIN_AUTH_OTP_HMAC_KEY, 'ADMIN_AUTH_OTP_HMAC_KEY');
+  const mobileThrottleHmacKey = decodeBase64Key(
+    source.ADMIN_AUTH_MOBILE_THROTTLE_HMAC_KEY,
+    'ADMIN_AUTH_MOBILE_THROTTLE_HMAC_KEY',
+  );
+  const existingKeys = [
+    authentication.loginThrottleHmacKey,
+    ...authentication.csrfHmacKeys.values(),
+    ...authentication.refreshRecoveryKeys.values(),
+    customer.otpHmacKey,
+    customer.mobileThrottleHmacKey,
+  ];
+  if (otpHmacKey.equals(mobileThrottleHmacKey) || existingKeys.some((key) => key.equals(otpHmacKey) || key.equals(mobileThrottleHmacKey))) {
+    invalid('ADMIN_AUTH_OTP_HMAC_KEY', 'admin OTP keys must be unique and independent');
+  }
+  return Object.freeze({ otpHmacKey, mobileThrottleHmacKey });
+}
+
 function parseCsrfKeyConfiguration(
   source: EnvironmentSource,
   loginThrottleHmacKey: Buffer,
@@ -506,12 +536,14 @@ function parseAuthentication(source: EnvironmentSource): AuthenticationEnvironme
 export function parseEnvironment(source: EnvironmentSource = process.env): ApiEnvironment {
   const nodeEnv = parseRuntimeEnvironment(source.NODE_ENV);
   const authentication = parseAuthentication(source);
+  const customerAuthentication = parseCustomerAuthentication(source, authentication);
   return Object.freeze({
     nodeEnv,
     port: parsePort(source.PORT),
     databaseUrl: parseDatabaseUrl(source.DATABASE_URL),
     authentication,
-    customerAuthentication: parseCustomerAuthentication(source, authentication),
+    customerAuthentication,
+    adminOtp: parseAdminOtp(source, authentication, customerAuthentication),
     otpProvider: parseOtpProvider(source),
     productImages: parseProductImages(source, nodeEnv),
   });

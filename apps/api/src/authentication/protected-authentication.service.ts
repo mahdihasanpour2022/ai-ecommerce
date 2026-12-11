@@ -176,8 +176,8 @@ export class ProtectedAuthenticationService {
     if (session.adminUser.disabledAt !== null) {
       throw new AuthenticationError(401, 'ACCOUNT_DISABLED', ACCOUNT_DISABLED_MESSAGE);
     }
-    // تا پیاده‌سازی flow ورود OTP، session بدون profile قدیمی fail-closed می‌ماند.
-    if (session.adminUser.email === null || session.adminUser.displayName === null) {
+    // نشست ادمین بدون موبایل canonical هرگز به snapshot احراز هویت تبدیل نمی‌شود.
+    if (session.adminUser.mobile === null) {
       throw new AuthenticationError(
         401,
         'AUTHENTICATION_REQUIRED',
@@ -205,7 +205,7 @@ export class ProtectedAuthenticationService {
       csrfTokenHash: Uint8Array.from(session.csrfTokenHash),
       admin: {
         id: session.adminUser.id,
-        email: session.adminUser.email,
+        mobile: session.adminUser.mobile,
         displayName: session.adminUser.displayName,
       },
       roles,

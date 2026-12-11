@@ -30,7 +30,7 @@ export interface CurrentSessionRecord {
   readonly revokedAt: Date | null;
   readonly adminUser: {
     readonly id: string;
-    readonly email: string | null;
+    readonly mobile: string | null;
     readonly displayName: string | null;
     readonly disabledAt: Date | null;
     readonly roles: readonly {
@@ -535,7 +535,7 @@ export class AuthenticationRepository {
       adminUser: {
         select: {
           id: true,
-          email: true,
+          mobile: true,
           displayName: true,
           disabledAt: true,
           roles: {

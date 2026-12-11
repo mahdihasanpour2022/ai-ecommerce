@@ -6,7 +6,7 @@ import {
 } from './customer-authentication.constants.js';
 import { OtpRequestCrypto } from './otp-request.crypto.js';
 import { OtpRequestRepository } from './otp-request.repository.js';
-import { OTP_SENDER, type OtpSender } from './otp-sender.js';
+import { OTP_SENDER, type OtpSender } from '../otp/otp-sender.js';
 
 export interface OtpRequestResult {
   readonly deliveryStatus: 'ACCEPTED' | 'REJECTED' | 'UNKNOWN';

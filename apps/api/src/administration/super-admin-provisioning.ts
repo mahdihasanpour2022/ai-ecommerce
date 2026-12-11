@@ -1,7 +1,7 @@
 import * as argon2 from 'argon2';
 
 import type { PrismaClient, Prisma } from '../generated/prisma/client.js';
-import { normalizeIranianMobile } from '../customer-authentication/iranian-mobile.js';
+import { normalizeIranianMobile } from '../otp/iranian-mobile.js';
 
 export const SUPER_ADMIN_ROLE_CODE = 'SUPER_ADMIN';
 const REQUIRED_SUPER_ADMIN_PERMISSION_CODES = [
