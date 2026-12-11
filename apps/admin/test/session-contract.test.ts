@@ -7,7 +7,7 @@ import {
 import { parseCurrentAuthentication } from '../app/auth/session-contract';
 
 const current = {
-  admin: { id: 'admin-1', email: 'admin@example.com', displayName: 'مدیر آزمون' },
+  admin: { id: 'admin-1', mobile: '+989217101700', displayName: null },
   authorization: { roles: ['SUPER_ADMIN'], permissions: ['admin.access'] },
 };
 

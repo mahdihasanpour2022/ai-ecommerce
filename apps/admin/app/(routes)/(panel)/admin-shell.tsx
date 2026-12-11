@@ -53,7 +53,7 @@ export function ProtectedAdminShell({ children }: Readonly<{ children: ReactNode
         <h1 className="mb-0 text-base font-extrabold">پنل مدیریت فروشگاه</h1>
         <div className="flex w-full flex-col items-start gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-center">
           <p className="text-muted mb-0 text-sm">
-            {admin.displayName ?? <bdi className="direction-ltr isolate">{admin.email}</bdi>}
+            {admin.displayName ?? <bdi dir="ltr">{admin.mobile}</bdi>}
           </p>
           <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -77,7 +77,7 @@ export function ProtectedAdminShell({ children }: Readonly<{ children: ReactNode
                 key={route.name}
                 className={classNames(
                   'flex min-h-11 items-center rounded-xl px-3 py-2.5 font-bold no-underline transition-colors',
-                  pathname === route.href ? 'text-brand' : 'text-muted',
+                  pathname === route.href ? 'bg-brand-soft text-brand-ink' : 'text-muted',
                 )}
                 href={route.href}
                 aria-current={pathname === route.href ? 'page' : undefined}

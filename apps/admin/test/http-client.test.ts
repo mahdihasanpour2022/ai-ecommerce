@@ -113,7 +113,7 @@ void test('attaches the current CSRF-cookie value only to unsafe required reques
     headers: { 'X-CSRF-Token': 'caller-value' },
   });
   await client.post(
-    '/auth/login',
+    '/auth/otp/request',
     {},
     {
       authPolicy: { csrf: 'omit', failure: 'caller', refresh: 'never' },

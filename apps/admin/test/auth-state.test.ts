@@ -18,28 +18,48 @@ import type { AuthState, CurrentAuthentication } from '../app/auth/auth-types';
 
 const initial: AuthState = { phase: 'bootstrapping' };
 const current: CurrentAuthentication = {
-  admin: { id: 'admin-1', email: 'admin@example.com', displayName: 'مدیر آزمون' },
+  admin: { id: 'admin-1', mobile: '+989217101700', displayName: 'مدیر آزمون' },
   authorization: { roles: ['SUPER_ADMIN'], permissions: ['admin.access'] },
 };
 
-void test('moves through login pending, failure, and authenticated states without persistence', () => {
-  const pending = authReducer(initial, { type: 'login-started' });
-  assert.deepEqual(pending, { phase: 'unauthenticated', message: null, submitting: true });
+void test('moves through OTP request, verification failure, and authenticated states', () => {
+  const ready = authReducer(initial, { type: 'unauthenticated' });
+  const pending = authReducer(ready, { type: 'otp-request-started' });
+  assert.deepEqual(pending, {
+    phase: 'unauthenticated',
+    flow: { stage: 'MOBILE_REQUIRED' },
+    message: null,
+    submitting: 'request',
+  });
 
-  const failed = authReducer(pending, {
+  const otpPending = authReducer(pending, {
+    type: 'otp-requested',
+    flow: {
+      stage: 'OTP_PENDING',
+      maskedMobile: '09*****1700',
+      expiresAt: '2026-12-11T10:00:00.000Z',
+      resendAvailableAt: '2026-12-11T09:59:00.000Z',
+    },
+  });
+  assert.equal(otpPending.phase, 'unauthenticated');
+  if (otpPending.phase !== 'unauthenticated') return;
+  const verifying = authReducer(otpPending, { type: 'otp-verify-started' });
+
+  const failed = authReducer(verifying, {
     type: 'login-failed',
     message: INVALID_CREDENTIALS_MESSAGE,
   });
   assert.deepEqual(failed, {
     phase: 'unauthenticated',
     message: INVALID_CREDENTIALS_MESSAGE,
-    submitting: false,
+    flow: otpPending.flow,
+    submitting: null,
   });
 
   const authenticated = authReducer(failed, { type: 'authenticated', current });
   assert.equal(authenticated.phase, 'authenticated');
   if (authenticated.phase === 'authenticated') {
-    assert.equal(authenticated.current.admin.email, 'admin@example.com');
+    assert.equal(authenticated.current.admin.mobile, '+989217101700');
     assert.deepEqual(authenticated.logout, { submitting: false, message: null });
   }
 });
@@ -61,8 +81,9 @@ void test('keeps retryable logout failure in the authenticated state and clears 
 
   assert.deepEqual(authReducer(failed, { type: 'unauthenticated' }), {
     phase: 'unauthenticated',
+    flow: { stage: 'MOBILE_REQUIRED' },
     message: null,
-    submitting: false,
+    submitting: null,
   });
 });
 

@@ -149,6 +149,7 @@ For every frontend/UI implementation task, make the relevant application availab
 
 ### Feature-based frontend organization
 
+- Admin is feature-based: keep route segments under `apps/admin/app/(routes)/` as thin Next.js boundaries and place route-owned UI composition, components, hooks, schemas, contracts, and utilities under `apps/admin/features/<feature>/`, following the same route-to-feature separation used by Storefront. Route folders should contain only framework-required files such as `page.tsx`, `layout.tsx`, `loading.tsx`, and narrowly route-specific metadata or boundaries; do not keep feature implementation components beside them when they can live in the feature boundary.
 - Organize Admin and Storefront feature code by feature. Feature-owned hooks belong in that feature's `hooks/` directory, never under `components/`; application-wide request adapters and genuinely shared hooks remain in the application's established shared hook boundary.
 - Prefer one hook per file with a matching descriptive filename. Keep multiple hooks in one file only when they implement one tightly coupled behavior and separating them would obscure that cohesion or create artificial indirection.
 - Keep feature components focused on rendering and composition. They consume feature hooks through the feature boundary and must not become the ownership location for reusable state, request, or mutation logic.

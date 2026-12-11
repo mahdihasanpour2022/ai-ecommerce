@@ -4,7 +4,8 @@ import { classNames } from './class-names';
 
 const VARIANT_CLASSES = {
   primary: 'border-transparent bg-brand text-brand-ink shadow-brand-button hover:bg-brand-soft',
-  secondary: 'border-border bg-surface text-gray-400! hover:border-gray-400 hover:text-gray-400!',
+  secondary:
+    'border-border bg-surface text-gray-700! hover:border-gray-500 hover:text-gray-900! dark:text-gray-300! dark:hover:text-white!',
   ghost:
     'border-transparent bg-transparent text-muted hover:bg-brand-soft/10 hover:text-accent-foreground',
   theme:

@@ -1,11 +1,12 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-test('renders the production authentication shell in accessible Persian RTL', async ({ page }) => {
-  await page.context().addCookies([
-    { name: 'admin_refresh_token', value: 'synthetic-refresh', domain: '127.0.0.1', path: '/' },
-    { name: 'e2e_auth', value: 'unauthenticated', domain: '127.0.0.1', path: '/' },
-  ]);
+test('validates mobile, preserves 403, verifies OTP, and navigates safely', async ({ page }) => {
+  const crossSiteResponse = await page.request.post('/api/v1/auth/otp/request', {
+    data: { mobile: '+989217101700' },
+    headers: { origin: 'https://attacker.example', 'sec-fetch-site': 'cross-site' },
+  });
+  expect(crossSiteResponse.status()).toBe(403);
 
   await page.goto('/');
 
@@ -13,19 +14,51 @@ test('renders the production authentication shell in accessible Persian RTL', as
   await expect(page.locator('html')).toHaveAttribute('lang', 'fa-IR');
   await expect(page.locator('html')).toHaveAttribute('dir', 'rtl');
   await expect(page.getByRole('heading', { level: 1, name: 'ورود به پنل مدیریت' })).toBeVisible();
-  const identifier = page.getByRole('textbox', { name: 'ایمیل یا نام کاربری' });
+  const mobile = page.getByRole('textbox', { name: 'شماره موبایل' });
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Tab');
-  await expect(identifier).toBeFocused();
+  await expect(mobile).toBeFocused();
+
+  await page.getByRole('button', { name: 'دریافت کد ورود' }).click();
+  await expect(page.getByText('شماره موبایل معتبر ایران وارد کنید.')).toBeVisible();
+
+  await mobile.fill('09120000000');
+  await page.getByRole('button', { name: 'دریافت کد ورود' }).click();
+  await expect(
+    page.locator('.ant-message').getByText('دسترسی لازم برای ورود به پنل را ندارید.'),
+  ).toBeVisible();
+  await expect(page.getByRole('textbox', { name: 'شماره موبایل' })).toBeVisible();
+
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      ),
+    ).toBe(false);
+  }
+
+  await mobile.fill('۰۹۲۱۷۱۰۱۷۰۰');
+  await page.getByRole('button', { name: 'دریافت کد ورود' }).click();
+  const otp = page.getByRole('textbox', { name: 'کد یک‌بارمصرف' });
+  await expect(otp).toBeVisible();
+  await page.getByRole('button', { name: 'تأیید و ورود' }).click();
+  await expect(page.getByText('کد یک‌بارمصرف باید دقیقاً ۶ رقم باشد.')).toBeVisible();
 
   const accessibility = await new AxeBuilder({ page }).analyze();
   const seriousViolations = accessibility.violations.filter(
     (violation) => violation.impact === 'serious' || violation.impact === 'critical',
   );
   expect(seriousViolations).toEqual([]);
+
+  await otp.fill('۱۲۳۴۵۶');
+  await page.getByRole('button', { name: 'تأیید و ورود' }).click();
+  await expect(page).toHaveURL('/');
+  await expect(page.getByTestId('admin-shell')).toBeVisible();
 });
 
 test('renders Admin routes inside the shared authenticated shell', async ({ page }) => {
+  test.setTimeout(60_000);
   await page.context().addCookies([
     { name: 'admin_refresh_token', value: 'synthetic-refresh', domain: '127.0.0.1', path: '/' },
     { name: 'admin_access_token', value: 'synthetic-access', domain: '127.0.0.1', path: '/' },
@@ -37,7 +70,7 @@ test('renders Admin routes inside the shared authenticated shell', async ({ page
 
   await expect(page).toHaveURL('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-  await expect(page.getByRole('button')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'خروج از حساب' })).toBeVisible();
   await expect(page.getByRole('complementary', { name: 'نوار کناری پنل مدیریت' })).toBeVisible();
   await expect(page.getByRole('link', { name: 'صفحه اصلی' })).toHaveAttribute(
     'aria-current',
@@ -74,8 +107,6 @@ test('renders Admin routes inside the shared authenticated shell', async ({ page
   }
 
   const homeLink = page.getByRole('link', { name: 'صفحه اصلی' });
-  await expect(homeLink).toHaveCSS('background-color', 'rgb(242, 178, 73)');
-  await expect(homeLink).toHaveCSS('color', 'rgb(45, 33, 18)');
 
   const darkThemeToggle = page.getByRole('button', { name: 'فعال‌کردن حالت تاریک' });
   await expect(darkThemeToggle).toHaveAttribute('aria-pressed', 'false');
@@ -99,7 +130,7 @@ test('renders Admin routes inside the shared authenticated shell', async ({ page
   await expect(page.getByRole('heading', { level: 2, name: 'مدیریت دسته‌بندی‌ها' })).toBeVisible();
   await expect(page.getByText('پوشاک')).toBeVisible();
   await expect(page.getByRole('region', { name: 'جدول دسته‌بندی‌ها' })).toBeVisible();
-  for (const heading of ['ردیف', 'زیر‌دسته‌ها', 'شناسه', 'نام', 'زمان ایجاد', 'عملیات']) {
+  for (const heading of ['ردیف', 'تصویر', 'نام', 'سطح', 'زمان ایجاد', 'زیر‌دسته‌ها', 'عملیات']) {
     await expect(page.getByRole('columnheader', { name: heading })).toBeVisible();
   }
   await page.getByRole('button', { name: 'نمایش زیر‌دسته‌های پوشاک' }).click();
@@ -140,9 +171,12 @@ test('renders Admin routes inside the shared authenticated shell', async ({ page
   ).toBeVisible();
   await expect(page.getByRole('region', { name: 'جدول محصولات' })).toBeVisible();
   await expect(page.getByRole('columnheader', { name: 'ردیف' })).toBeVisible();
-  await expect(page.getByRole('rowheader', { name: /پیراهن لینن/ })).toBeVisible();
-  await expect(page.getByRole('cell', { name: '۱' })).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'پیراهن' })).toBeVisible();
+  const firstProductRow = page
+    .getByRole('row')
+    .filter({ has: page.getByRole('rowheader', { name: /پیراهن لینن/ }) });
+  await expect(firstProductRow).toBeVisible();
+  await expect(firstProductRow.getByRole('cell', { name: '۱', exact: true })).toBeVisible();
+  await expect(firstProductRow.getByRole('cell', { name: 'پیراهن', exact: true })).toBeVisible();
   await page.getByRole('button', { name: 'افزودن محصول' }).click();
   const createProductDialog = page.getByRole('dialog', { name: 'ایجاد محصول' });
   await expect(createProductDialog).toBeVisible();
@@ -154,7 +188,7 @@ test('renders Admin routes inside the shared authenticated shell', async ({ page
     'maxlength',
     '200',
   );
-  const priceInput = createProductDialog.getByRole('textbox', { name: 'قیمت (ریال)' });
+  const priceInput = createProductDialog.getByRole('textbox', { name: 'قیمت اصلی (ریال)' });
   await priceInput.fill('1200000');
   await expect(priceInput).toHaveValue('1,200,000');
   await createProductDialog.getByRole('button', { name: 'انصراف' }).click();

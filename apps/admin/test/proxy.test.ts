@@ -52,7 +52,7 @@ void test('protects catalog routes and preserves their safe return destinations'
 
 void test('injects only validated Backend identity and forwards rotated cookies', async () => {
   const current = {
-    admin: { id: 'admin-1', email: 'admin@example.com', displayName: 'مدیر آزمون' },
+    admin: { id: 'admin-1', mobile: '+989217101700', displayName: 'مدیر آزمون' },
     authorization: { roles: ['SUPER_ADMIN'], permissions: ['admin.access'] },
     csrfToken: 'csrf-value',
   };

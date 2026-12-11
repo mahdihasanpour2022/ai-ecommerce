@@ -2,6 +2,12 @@ import { createServer } from 'node:http';
 
 const port = 3202;
 
+async function jsonBody(request) {
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+}
+
 function cookies(header = '') {
   return Object.fromEntries(
     header
@@ -12,10 +18,119 @@ function cookies(header = '') {
   );
 }
 
-const server = createServer((request, response) => {
+const server = createServer(async (request, response) => {
   const state = cookies(request.headers.cookie);
   response.setHeader('Cache-Control', 'no-store');
   response.setHeader('Content-Type', 'application/json; charset=utf-8');
+
+  if (request.method === 'GET' && request.url === '/api/v1/auth/otp/flow') {
+    const pending = state.admin_otp_flow === 'synthetic-flow';
+    response.writeHead(200).end(
+      JSON.stringify({
+        statusCode: 200,
+        hasError: false,
+        code: 'OTP_FLOW_FETCHED',
+        message: 'وضعیت ورود دریافت شد.',
+        count: 0,
+        result: null,
+        singleResult: pending
+          ? {
+              stage: 'OTP_PENDING',
+              maskedMobile: '09*****1700',
+              expiresAt: '2026-12-11T10:10:00.000Z',
+              resendAvailableAt: '2026-12-11T10:01:00.000Z',
+            }
+          : { stage: 'MOBILE_REQUIRED' },
+        details: null,
+      }),
+    );
+    return;
+  }
+
+  if (request.method === 'POST' && request.url === '/api/v1/auth/otp/request') {
+    const body = await jsonBody(request);
+    if (body.mobile === '+989120000000') {
+      response.writeHead(403).end(
+        JSON.stringify({
+          statusCode: 403,
+          hasError: true,
+          code: 'ADMIN_ACCESS_REQUIRED',
+          message: 'دسترسی لازم برای ورود به پنل را ندارید.',
+          count: 0,
+          result: null,
+          singleResult: null,
+          details: null,
+        }),
+      );
+      return;
+    }
+    response.setHeader('Set-Cookie', 'admin_otp_flow=synthetic-flow; Path=/; HttpOnly; SameSite=Strict');
+    response.writeHead(200).end(
+      JSON.stringify({
+        statusCode: 200,
+        hasError: false,
+        code: 'OTP_REQUESTED',
+        message: 'کد ورود ارسال شد.',
+        count: 0,
+        result: null,
+        singleResult: {
+          stage: 'OTP_PENDING',
+          maskedMobile: '09*****1700',
+          expiresAt: '2026-12-11T10:10:00.000Z',
+          resendAvailableAt: '2026-12-11T10:01:00.000Z',
+        },
+        details: null,
+      }),
+    );
+    return;
+  }
+
+  if (request.method === 'POST' && request.url === '/api/v1/auth/otp/verify') {
+    const body = await jsonBody(request);
+    if (body.code !== '123456' || state.admin_otp_flow !== 'synthetic-flow') {
+      response.writeHead(422).end(
+        JSON.stringify({
+          statusCode: 422,
+          hasError: true,
+          code: 'OTP_INVALID',
+          message: 'کد یک‌بارمصرف معتبر نیست.',
+          count: 0,
+          result: null,
+          singleResult: null,
+          details: null,
+        }),
+      );
+      return;
+    }
+    response.setHeader('Set-Cookie', [
+      'admin_otp_flow=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict',
+      'admin_access_token=synthetic-access; Path=/; HttpOnly; SameSite=Strict',
+      'admin_refresh_token=synthetic-refresh; Path=/; HttpOnly; SameSite=Strict',
+      'admin_csrf_token=synthetic-csrf; Path=/; SameSite=Strict',
+      'e2e_auth=authenticated; Path=/; SameSite=Strict',
+    ]);
+    response.writeHead(200).end(
+      JSON.stringify({
+        statusCode: 200,
+        hasError: false,
+        code: 'LOGIN_SUCCESS',
+        message: 'ورود با موفقیت انجام شد.',
+        count: 0,
+        result: null,
+        singleResult: {
+          csrfToken: 'synthetic-csrf',
+          admin: {
+            id: '55555555-5555-4555-8555-555555555555',
+            mobile: '+989217101700',
+            displayName: 'مدیر فروشگاه',
+          },
+          authorization: { roles: ['SUPER_ADMIN'], permissions: ['admin.access'] },
+        },
+        details: null,
+      }),
+    );
+    return;
+  }
 
   if (request.method === 'GET' && request.url?.startsWith('/api/v1/admin/catalog/products?')) {
     if (state.e2e_auth !== 'authenticated') {
@@ -40,14 +155,23 @@ const server = createServer((request, response) => {
     const allProducts = Array.from({ length: 16 }, (_, index) => ({
         id: `323e4567-e89b-42d3-a456-${String(index + 1).padStart(12, '0')}`,
         name: index === 0 ? 'پیراهن لینن' : `محصول ${index + 1}`,
+        description: null,
+        tag: null,
         category: { id: '223e4567-e89b-42d3-a456-426614174001', name: 'پیراهن' },
         status: 'ACTIVE',
         variantCount: 3,
         activeVariantCount: 2,
+        sizes: ['M'],
+        colors: ['مشکی'],
         mainImage: null,
-        minimumPriceRial: 1200000,
-        maximumPriceRial: 1800000,
+        originalPriceRial: 1_200_000,
+        finalPriceRial: 1_080_000,
+        discountPercent: 10,
+        currency: 'IRR',
         totalOnHandQuantity: 12,
+        mainSpecs: [],
+        specificationCount: 0,
+        rate: { rateScore: 0, rateCount: 0 },
         createdAt: now,
         updatedAt: now,
       }));
@@ -59,21 +183,22 @@ const server = createServer((request, response) => {
         code: 'PRODUCTS_FETCHED',
         message: 'محصولات با موفقیت دریافت شدند.',
         count: products.length,
-        result: null,
-        singleResult: {
-          items: products,
-          page,
-          pageSize,
-          totalItems: allProducts.length,
-          totalPages: Math.ceil(allProducts.length / pageSize),
-        },
+        result: products,
+        singleResult: null,
         details: null,
+        page,
+        pageSize,
+        totalItems: allProducts.length,
+        totalPages: Math.ceil(allProducts.length / pageSize),
       }),
     );
     return;
   }
 
-  if (request.method === 'GET' && request.url === '/api/v1/admin/catalog/categories') {
+  if (
+    request.method === 'GET' &&
+    request.url?.startsWith('/api/v1/admin/catalog/categories?')
+  ) {
     if (state.e2e_auth !== 'authenticated') {
       response.writeHead(401).end(
         JSON.stringify({
@@ -212,7 +337,7 @@ const server = createServer((request, response) => {
         csrfToken: 'synthetic-csrf',
         admin: {
           id: '55555555-5555-4555-8555-555555555555',
-          email: 'admin@example.com',
+          mobile: '+989217101700',
           displayName: 'مدیر فروشگاه',
         },
         authorization: { roles: ['SUPER_ADMIN'], permissions: ['admin.access'] },

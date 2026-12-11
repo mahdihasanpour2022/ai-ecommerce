@@ -9,8 +9,9 @@ export function parseCurrentAuthentication(value: unknown): CurrentAuthenticatio
   const { admin, authorization } = value;
   if (
     typeof admin.id !== 'string' ||
-    typeof admin.email !== 'string' ||
-    typeof admin.displayName !== 'string' ||
+    typeof admin.mobile !== 'string' ||
+    !/^\+989\d{9}$/u.test(admin.mobile) ||
+    (admin.displayName !== null && typeof admin.displayName !== 'string') ||
     !Array.isArray(authorization.roles) ||
     !authorization.roles.every((role) => typeof role === 'string') ||
     !Array.isArray(authorization.permissions) ||
@@ -19,7 +20,7 @@ export function parseCurrentAuthentication(value: unknown): CurrentAuthenticatio
     return null;
   }
   return {
-    admin: { id: admin.id, email: admin.email, displayName: admin.displayName },
+    admin: { id: admin.id, mobile: admin.mobile, displayName: admin.displayName },
     authorization: {
       roles: authorization.roles,
       permissions: authorization.permissions,

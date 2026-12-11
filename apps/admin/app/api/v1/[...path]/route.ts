@@ -7,15 +7,26 @@ import {
 
 const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
+function hasTrustedOrigin(request: Request): boolean {
+  const origin = request.headers.get('origin');
+  const host = request.headers.get('host');
+  if (origin === null || host === null) return false;
+  try {
+    const originUrl = new URL(origin);
+    return originUrl.protocol === new URL(request.url).protocol && originUrl.host === host;
+  } catch {
+    return false;
+  }
+}
+
 async function forward(
   request: Request,
   context: RouteContext<'/api/v1/[...path]'>,
 ): Promise<Response> {
   const method = request.method.toUpperCase();
-  const requestOrigin = new URL(request.url).origin;
   if (
     UNSAFE_METHODS.has(method) &&
-    (request.headers.get('origin') !== requestOrigin ||
+    (!hasTrustedOrigin(request) ||
       request.headers.get('sec-fetch-site') === 'cross-site')
   ) {
     return Response.json(

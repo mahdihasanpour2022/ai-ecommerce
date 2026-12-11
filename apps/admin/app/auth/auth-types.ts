@@ -1,8 +1,17 @@
 export interface AdminIdentity {
   readonly id: string;
-  readonly email: string;
-  readonly displayName: string;
+  readonly mobile: string;
+  readonly displayName: string | null;
 }
+
+export type AdminOtpFlow =
+  | { readonly stage: 'MOBILE_REQUIRED' }
+  | {
+      readonly stage: 'OTP_PENDING';
+      readonly maskedMobile: string;
+      readonly expiresAt: string;
+      readonly resendAvailableAt: string;
+    };
 
 export interface CurrentAuthentication {
   readonly admin: AdminIdentity;
@@ -23,8 +32,9 @@ export type AuthState =
     }
   | {
       readonly phase: 'unauthenticated';
+      readonly flow: AdminOtpFlow;
       readonly message: string | null;
-      readonly submitting: boolean;
+      readonly submitting: 'request' | 'verify' | null;
     }
   | {
       readonly phase: 'error';
@@ -39,15 +49,25 @@ export type AuthAction =
       readonly type: 'authenticated';
       readonly current: CurrentAuthentication;
     }
-  | { readonly type: 'unauthenticated'; readonly message?: string }
+  | {
+      readonly type: 'unauthenticated';
+      readonly message?: string;
+      readonly flow?: AdminOtpFlow;
+    }
   | {
       readonly type: 'failed';
       readonly kind: AuthErrorKind;
       readonly message: string;
       readonly recoverable: boolean;
     }
-  | { readonly type: 'login-started' }
-  | { readonly type: 'login-failed'; readonly message: string }
+  | { readonly type: 'otp-request-started' }
+  | { readonly type: 'otp-requested'; readonly flow: AdminOtpFlow }
+  | { readonly type: 'otp-verify-started' }
+  | {
+      readonly type: 'login-failed';
+      readonly message: string;
+      readonly flow?: AdminOtpFlow;
+    }
   | { readonly type: 'logout-started' }
   | { readonly type: 'logout-failed'; readonly message: string };
 
@@ -62,7 +82,12 @@ export function authReducer(state: AuthState, action: AuthAction): AuthState {
         logout: { submitting: false, message: null },
       };
     case 'unauthenticated':
-      return { phase: 'unauthenticated', message: action.message ?? null, submitting: false };
+      return {
+        phase: 'unauthenticated',
+        flow: action.flow ?? { stage: 'MOBILE_REQUIRED' },
+        message: action.message ?? null,
+        submitting: null,
+      };
     case 'failed':
       return {
         phase: 'error',
@@ -70,10 +95,30 @@ export function authReducer(state: AuthState, action: AuthAction): AuthState {
         message: action.message,
         recoverable: action.recoverable,
       };
-    case 'login-started':
-      return { phase: 'unauthenticated', message: null, submitting: true };
+    case 'otp-request-started':
+      return state.phase === 'unauthenticated'
+        ? { ...state, message: null, submitting: 'request' }
+        : state;
+    case 'otp-requested':
+      return {
+        phase: 'unauthenticated',
+        flow: action.flow,
+        message: null,
+        submitting: null,
+      };
+    case 'otp-verify-started':
+      return state.phase === 'unauthenticated'
+        ? { ...state, message: null, submitting: 'verify' }
+        : state;
     case 'login-failed':
-      return { phase: 'unauthenticated', message: action.message, submitting: false };
+      return {
+        phase: 'unauthenticated',
+        flow:
+          action.flow ??
+          (state.phase === 'unauthenticated' ? state.flow : { stage: 'MOBILE_REQUIRED' }),
+        message: action.message,
+        submitting: null,
+      };
     case 'logout-started':
       return state.phase === 'authenticated'
         ? { ...state, logout: { submitting: true, message: null } }

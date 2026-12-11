@@ -61,10 +61,21 @@ export function mapLoginFailure(error: unknown): string {
     error.code === 'INVALID_CREDENTIALS' ||
     error.code === 'AUTH_RATE_LIMITED' ||
     error.code === 'ACCOUNT_DISABLED' ||
+    error.code === 'ADMIN_ACCESS_REQUIRED' ||
+    error.code === 'AUTH_FLOW_INVALID' ||
+    error.code === 'MOBILE_INVALID' ||
+    error.code === 'OTP_ATTEMPTS_EXCEEDED' ||
+    error.code === 'OTP_EXPIRED' ||
+    error.code === 'OTP_INVALID' ||
+    error.code === 'OTP_RESEND_COOLDOWN' ||
+    error.code === 'OTP_SEND_UNAVAILABLE' ||
     error.code === 'INSUFFICIENT_PERMISSION' ||
     error.status === 401 ||
     error.status === 403 ||
-    error.status === 429
+    error.status === 410 ||
+    error.status === 422 ||
+    error.status === 429 ||
+    error.status === 503
   ) {
     return error.message;
   }

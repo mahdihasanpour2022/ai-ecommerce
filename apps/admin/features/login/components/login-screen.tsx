@@ -2,15 +2,18 @@
 
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
-import { useAuth } from '../../auth/auth-provider';
-import { safeReturnDestination } from '../../auth/return-destination';
-import { StatusPanel } from '../../components/status-panel';
+import { App } from 'antd';
+import { useAuth } from '../../../app/auth/auth-provider';
+import { safeReturnDestination } from '../../../app/auth/return-destination';
+import { StatusPanel } from '../../../app/components/status-panel';
+import { AdminHttpError } from '../../../app/http/http-client';
 import { LoginForm } from './login-form';
-import type { LoginValues } from './login-schema';
+import type { MobileLoginValues, OtpLoginValues } from '../schemas/login-schema';
 
 export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>) {
   const router = useRouter();
-  const { state, login } = useAuth();
+  const { message } = App.useApp();
+  const { state, requestOtp, verifyOtp } = useAuth();
   const destination = safeReturnDestination(returnTo);
 
   useEffect(() => {
@@ -23,10 +26,26 @@ export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>)
     }
   }, [state]);
 
-  async function handleSubmit(values: LoginValues) {
-    if (state.phase !== 'unauthenticated' || state.submitting) return;
+  async function handleOtpRequest(values: MobileLoginValues) {
+    if (state.phase !== 'unauthenticated' || state.submitting !== null) return;
     try {
-      await login(values.identifier, values.password);
+      await requestOtp(values.mobile);
+    } catch (error) {
+      if (
+        error instanceof AdminHttpError &&
+        error.status === 403 &&
+        error.code === 'ADMIN_ACCESS_REQUIRED'
+      ) {
+        await message.error(error.message);
+      }
+      // The provider exposes only the safe, localized failure state.
+    }
+  }
+
+  async function handleOtpVerification(values: OtpLoginValues) {
+    if (state.phase !== 'unauthenticated' || state.submitting !== null) return;
+    try {
+      await verifyOtp(values.code);
     } catch {
       // The provider exposes only the safe, localized failure state.
     }
@@ -61,12 +80,14 @@ export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>)
               ورود به پنل مدیریت
             </h1>
             <p className="mb-0 mt-2 text-sm leading-8 text-muted">
-              برای مدیریت محصولات و سفارش‌ها وارد حساب خود شوید.
+              شماره موبایل دارای دسترسی را وارد کنید تا کد ورود برای شما ارسال شود.
             </p>
             <LoginForm
+              flow={state.flow}
               submitting={state.submitting}
               error={state.message}
-              onSubmit={handleSubmit}
+              onRequestOtp={handleOtpRequest}
+              onVerifyOtp={handleOtpVerification}
             />
           </div>
         </div>

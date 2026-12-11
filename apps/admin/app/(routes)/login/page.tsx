@@ -1,4 +1,4 @@
-import { LoginScreen } from './login-screen';
+import { LoginScreen } from '../../../features/login/components/login-screen';
 
 interface LoginPageProps {
   readonly searchParams: Promise<Record<string, string | string[] | undefined>>;

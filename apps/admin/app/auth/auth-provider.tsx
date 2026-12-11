@@ -11,10 +11,12 @@ import { performLogout } from './logout-flow';
 import { csrfCredentialStore } from '../http/csrf-credential';
 import { httpFailureChannel } from '../http/http-failure-channel';
 import { useAuthRQClient } from '../../hooks/auth/useAuthRQClient';
+import { AdminHttpError } from '../http/http-client';
 
 interface AuthContextValue {
   readonly state: AuthState;
-  login(identifier: string, password: string): Promise<void>;
+  requestOtp(mobile: string): Promise<void>;
+  verifyOtp(code: string): Promise<void>;
   logout(): Promise<void>;
   retryBootstrap(): void;
 }
@@ -43,10 +45,11 @@ export function AuthProvider({
   const [state, dispatch] = useReducer(
     authReducer,
     initialCurrent === null
-      ? { phase: 'unauthenticated', message: null, submitting: false }
+      ? { phase: 'bootstrapping' }
       : authReducer({ phase: 'bootstrapping' }, { type: 'authenticated', current: initialCurrent }),
   );
-  const loginGate = useRef(createSubmissionGate<readonly [string, string], void>());
+  const requestOtpGate = useRef(createSubmissionGate<readonly [string], void>());
+  const verifyOtpGate = useRef(createSubmissionGate<readonly [string], void>());
   const logoutGate = useRef(createSubmissionGate<readonly [], void>());
 
   useEffect(
@@ -57,23 +60,62 @@ export function AuthProvider({
     [queryClient],
   );
 
-  async function performLogin(identifier: string, password: string): Promise<void> {
-    dispatch({ type: 'login-started' });
+  useEffect(() => {
+    if (initialCurrent !== null) return;
+    const controller = new AbortController();
+    void api
+      .getOtpFlow(controller.signal)
+      .then((flow) => dispatch({ type: 'unauthenticated', flow }))
+      .catch((error: unknown) => {
+        if (error instanceof AdminHttpError && error.kind === 'canceled') return;
+        dispatchBootstrapFailure(error, dispatch, () => queryClient.clear());
+      });
+    return () => controller.abort();
+  }, [api, initialCurrent, queryClient]);
+
+  async function performOtpRequest(mobile: string): Promise<void> {
+    dispatch({ type: 'otp-request-started' });
+    try {
+      const flow = await api.requestOtp(mobile);
+      dispatch({ type: 'otp-requested', flow });
+    } catch (error) {
+      dispatch({ type: 'login-failed', message: mapLoginFailure(error) });
+      throw error;
+    }
+  }
+
+  async function performOtpVerification(code: string): Promise<void> {
+    dispatch({ type: 'otp-verify-started' });
     csrfCredentialStore.clear();
     queryClient.clear();
     try {
-      const current = await api.login(identifier, password);
+      const current = await api.verifyOtp(code);
       dispatch({ type: 'authenticated', current });
     } catch (error) {
       csrfCredentialStore.clear();
-      dispatch({ type: 'login-failed', message: mapLoginFailure(error) });
+      const resetFlow =
+        error instanceof AdminHttpError &&
+        [
+          'ADMIN_ACCESS_REQUIRED',
+          'AUTH_FLOW_INVALID',
+          'OTP_ATTEMPTS_EXCEEDED',
+          'OTP_EXPIRED',
+        ].includes(error.code)
+          ? { stage: 'MOBILE_REQUIRED' as const }
+          : undefined;
+      dispatch({
+        type: 'login-failed',
+        message: mapLoginFailure(error),
+        ...(resetFlow ? { flow: resetFlow } : {}),
+      });
       throw error;
     }
   }
 
   const value: AuthContextValue = {
     state,
-    login: (identifier, password) => loginGate.current.run(performLogin, identifier, password),
+    requestOtp: (mobile) => requestOtpGate.current.run(performOtpRequest, mobile),
+    verifyOtp: (code) => verifyOtpGate.current.run(performOtpVerification, code),
     logout: () =>
       logoutGate.current.run(() =>
         performLogout(api, csrfCredentialStore, dispatch, () => queryClient.clear()),
