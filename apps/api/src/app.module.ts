@@ -1,5 +1,6 @@
 import { DynamicModule, Module } from '@nestjs/common';
 
+import { AdminAccessModule } from './admin-access/admin-access.module.js';
 import { AuthenticationModule } from './authentication/authentication.module.js';
 import { CartModule } from './cart/cart.module.js';
 import { CatalogModule } from './catalog/catalog.module.js';
@@ -24,6 +25,7 @@ export class AppModule {
         ConfigurationModule.forRoot(environment),
         DatabaseModule,
         AuthenticationModule,
+        AdminAccessModule,
         CustomerAuthenticationModule,
         CustomerAddressModule,
         CatalogModule,

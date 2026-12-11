@@ -14,7 +14,8 @@ export class AdminOtpSecurity {
   // ظرفیت IP را پیش از lookup هویت رزرو می‌کند تا درخواست‌های هم‌زمان سقف را دور نزنند.
   reserve(request: IncomingMessage, now = Date.now()): AdminOtpIpReservation {
     const key = request.socket.remoteAddress ?? 'unknown';
-    const bucket = this.buckets.get(key) ?? { accepted: [], pending: new Map() };
+    const bucket =
+      this.buckets.get(key) ?? { accepted: [], pending: new Map<string, number>() };
     const cutoff = now - 86_400_000;
     bucket.accepted = bucket.accepted.filter((value) => value > cutoff);
     for (const [id, value] of bucket.pending) if (value <= cutoff) bucket.pending.delete(id);

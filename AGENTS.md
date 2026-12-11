@@ -17,10 +17,18 @@ Start with [the project overview](docs/00-project-overview.md). Detailed archite
 ## Owner-enforced low-consumption rules
 
 - Do not load the full documentation set, architecture documentation, Codebase Memory, Context7, or the web unless a genuine blocker makes that source necessary.
-- Do not run lint, typecheck, tests, or builds. At the end of the task, provide only the commands the owner needs to run those checks.
-- در پایان هر تسک، دستورات پیشنهادی را داخل یک code block با زبان powershell ارائه بده؛ ابتدا Set-Location با مسیر دقیق پروژه را بنویس، سپس هر دستور قابل‌کپی را در یک خط جدا قرار بده. از توضیح، bullet، دستور inline و ترکیب چند فرمان در یک خط خودداری کن و برای ابزارهای محلی از مسیر مستقیم node_modules\.bin استفاده کن.
-- Keep all progress commentary and the final report to no more than five lines each.
+- After changing code or documentation, review the diff and run the narrowest available relevant check in the terminal; an existing directly relevant test is allowed. Do not run broad lint, typecheck, test, or build gates when a smaller check covers the change.
+- فقط وقتی اجرای دستی لازم است، دلیل و دستورات دقیق را در پایان داخل یک code block با زبان powershell ارائه بده؛ ابتدا Set-Location با مسیر دقیق پروژه را بنویس، سپس هر دستور قابل‌کپی را در یک خط جدا قرار بده. از توضیح، bullet، دستور inline و ترکیب چند فرمان در یک خط خودداری کن و برای ابزارهای محلی از مسیر مستقیم node_modules\.bin استفاده کن.
+- Keep all progress commentary and the final report in Persian and to no more than five lines each; the final report names changed files, the main change, the check performed and its result, or the exact blocker.
 - Do not make any change outside the explicit scope of the task.
+
+## Per-task execution additions
+
+- Before starting each task, state its scope in one Persian sentence and then proceed.
+- Preserve existing project patterns and, within the requested change, account for security, accessibility, and performance without redesign, incidental refactoring, or extra features.
+- Add a short Persian comment above a new function or complex logic only when the reason for the decision is not clear from the code itself.
+- Create or edit tests only when the task text explicitly requests them, and keep requested tests focused on the task's primary behavior. Existing directly relevant tests may still be executed as validation.
+- If a check fails because of the change, read the output, fix the cause, and rerun that same check; report failures outside the task scope instead of expanding the change.
 
 ## Context hierarchy
 

@@ -18,16 +18,23 @@ const origin = 'http://localhost:3001';
 
 class FakeSender implements OtpSender {
   readonly commands: SendOtpCommand[] = [];
-  async send(command: SendOtpCommand): Promise<SendOtpOutcome> { this.commands.push(command); return { status: 'ACCEPTED' }; }
+  send(command: SendOtpCommand): Promise<SendOtpOutcome> {
+    this.commands.push(command);
+    return Promise.resolve({ status: 'ACCEPTED' });
+  }
 }
 
 function server(app: INestApplication): App { return app.getHttpServer() as App; }
 function cookie(response: Response, name: string): string {
-  const values = (response.headers as Record<string, unknown>)['set-cookie'];
+  const headers = response.headers as unknown as Record<
+    string,
+    string | string[] | undefined
+  >;
+  const values = headers['set-cookie'];
   assert.ok(Array.isArray(values));
-  const found = values.find((value) => typeof value === 'string' && value.startsWith(`${name}=`));
-  assert.equal(typeof found, 'string');
-  return (found as string).split(';')[0] as string;
+  const found = values.find((value) => value.startsWith(`${name}=`));
+  if (found === undefined) throw new Error(`Response cookie ${name} is unavailable.`);
+  return found.split(';')[0] as string;
 }
 
 void describe('Admin OTP authentication contract', { skip: databaseUrl === undefined, concurrency: 1 }, () => {
@@ -74,20 +81,25 @@ void describe('Admin OTP authentication contract', { skip: databaseUrl === undef
     const deniedMobile = uniqueMobile();
     await createAdmin(eligibleMobile);
     const accepted = await post('otp/request').send({ mobile: eligibleMobile }).expect(200);
+    const acceptedBody = accepted.body as unknown as {
+      singleResult: { stage: string };
+    };
     assert.equal(sender.commands.length, 1);
-    assert.equal(accepted.body.singleResult.stage, 'OTP_PENDING');
+    assert.equal(acceptedBody.singleResult.stage, 'OTP_PENDING');
     assert.match(cookie(accepted, 'admin_otp_flow'), /admin_otp_flow=/u);
     const denied = await post('otp/request').send({ mobile: deniedMobile }).expect(403);
-    assert.equal(denied.body.code, 'ADMIN_ACCESS_REQUIRED');
+    const deniedBody = denied.body as unknown as { code: string };
+    assert.equal(deniedBody.code, 'ADMIN_ACCESS_REQUIRED');
     assert.equal(sender.commands.length, 1);
     assert.equal(
       await prisma.adminOtpChallenge.count({ where: { adminUser: { mobile: eligibleMobile } } }),
       1,
     );
     const document = await request(server(app)).get('/api/docs-json').expect(200);
-    assert.ok('/api/v1/auth/otp/request' in document.body.paths);
-    assert.ok('/api/v1/auth/otp/verify' in document.body.paths);
-    assert.ok('/api/v1/auth/otp/flow' in document.body.paths);
+    const openApi = document.body as unknown as { paths: Record<string, unknown> };
+    assert.ok('/api/v1/auth/otp/request' in openApi.paths);
+    assert.ok('/api/v1/auth/otp/verify' in openApi.paths);
+    assert.ok('/api/v1/auth/otp/flow' in openApi.paths);
   });
 
   void test('creates the existing Admin session and rejects invalid, expired, and consumed codes', async () => {
@@ -97,7 +109,10 @@ void describe('Admin OTP authentication contract', { skip: databaseUrl === undef
     const flow = cookie(requested, 'admin_otp_flow');
     await post('otp/verify').set('Cookie', flow).send({ code: '000000' }).expect(422);
     const verified = await post('otp/verify').set('Cookie', flow).send({ code: sender.commands[0]?.code }).expect(200);
-    assert.equal(verified.body.singleResult.admin.mobile, authenticatedMobile);
+    const verifiedBody = verified.body as unknown as {
+      singleResult: { admin: { mobile: string } };
+    };
+    assert.equal(verifiedBody.singleResult.admin.mobile, authenticatedMobile);
     assert.match(cookie(verified, 'admin_access_token'), /admin_access_token=/u);
     await post('otp/verify').set('Cookie', flow).send({ code: sender.commands[0]?.code }).expect(401);
 
@@ -105,7 +120,15 @@ void describe('Admin OTP authentication contract', { skip: databaseUrl === undef
     await createAdmin(expiredMobile);
     const expiring = await post('otp/request').send({ mobile: expiredMobile }).expect(200);
     const expiredFlow = cookie(expiring, 'admin_otp_flow');
-    await prisma.adminOtpChallenge.updateMany({ where: { adminUser: { mobile: expiredMobile } }, data: { expiresAt: new Date(Date.now() - 1) } });
+    const expiredAt = new Date(Date.now() - 1);
+    await prisma.adminOtpChallenge.updateMany({
+      where: { adminUser: { mobile: expiredMobile } },
+      data: {
+        createdAt: new Date(expiredAt.getTime() - 120_000),
+        resendAvailableAt: new Date(expiredAt.getTime() - 60_000),
+        expiresAt: expiredAt,
+      },
+    });
     await post('otp/verify').set('Cookie', expiredFlow).send({ code: sender.commands[1]?.code }).expect(410);
   });
 
