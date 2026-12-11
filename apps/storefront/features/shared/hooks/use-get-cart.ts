@@ -9,13 +9,19 @@ import { useEffect } from 'react';
 import { toast } from 'sonner';
 
 // سبد کامل مشتری را فقط از مسیر احرازشدهٔ BFF دریافت می‌کند.
-export function useGetCart(enabled = true, notifyOnError = true) {
+export function useGetCart(
+  enabled = true,
+  notifyOnError = true,
+  alwaysRefetchOnMount = false,
+) {
   const response = useRQFetcher<CartResponse>({
     queryKey: cartKeys.full,
     url: ApiRoutes.cart,
     enabled,
     paginate: false,
     retry: false,
+    // صفحه مرور باید مستقل از بازه freshness عمومی، یک پاسخ تازه از Backend بگیرد.
+    ...(alwaysRefetchOnMount ? { refetchOnMount: 'always' as const } : {}),
     axiosConfig: {
       customerAuth: { refreshEligible: true },
     },

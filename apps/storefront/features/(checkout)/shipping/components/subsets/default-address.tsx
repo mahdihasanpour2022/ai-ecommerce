@@ -46,7 +46,7 @@ export const DefaultAddress = () => {
           <UiSpan variant="style_1" className="sr-only">
             در حال دریافت آدرس‌ها
           </UiSpan>
-          {Array.from({ length: 2 }, (_, index) => (
+          {Array.from({ length: 1 }, (_, index) => (
             <Skeleton className="h-32 w-full" key={`profile-address-loading-${index}`} />
           ))}
         </div>

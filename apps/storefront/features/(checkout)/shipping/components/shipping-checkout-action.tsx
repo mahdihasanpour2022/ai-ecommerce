@@ -78,7 +78,7 @@ export const ShippingCheckoutAction = ({
       {blocker ? (
         <UiP
           id="shipping-checkout-blocker"
-          className="text-nice-red! pt-4 text-xs font-bold!"
+          className="text-nice-red/70! pt-2 text-xs font-bold!"
           variant="style_7"
           role={cartFailed || addressesQuery.isError ? 'alert' : 'status'}
         >

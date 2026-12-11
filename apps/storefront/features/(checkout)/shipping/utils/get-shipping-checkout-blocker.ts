@@ -28,8 +28,8 @@ export function getShippingCheckoutBlocker({
   queriesLoading,
   queriesFailed,
 }: ShippingCheckoutValidationInput): string | null {
-  if (queriesLoading) return 'در حال دریافت اطلاعات سبد خرید و آدرس‌ها...';
-  if (queriesFailed) return 'دریافت اطلاعات ناموفق بود؛ دوباره تلاش کنید.';
+  if (queriesLoading) return 'در حال دریافت اطلاعات ...';
+  if (queriesFailed) return 'دریافت اطلاعات ناموفق بود؛ صفحه را رفرش کنید.';
   if (!cartExists) return 'سبد خریدی برای ادامه وجود ندارد.';
   if (!isCheckoutEligible) return 'برای ادامه، کالاهای ناموجود یا غیرفعال را از سبد حذف کنید.';
   if (!cartUpdatedAt || reviewedCartUpdatedAt !== cartUpdatedAt) {

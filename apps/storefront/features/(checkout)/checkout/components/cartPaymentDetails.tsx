@@ -16,6 +16,8 @@ export const CartPaymentDetails = () => {
   const markCartReviewed = useCheckoutStore((state) => state.markCartReviewed);
   const { data, isSuccess, isError, isPending, isFetching } = useGetCart();
   const cart = data?.singleResult;
+  const isReviewCartRefreshing = pathname === AppRoutes.checkoutReview && isFetching;
+  const showCartLoading = isPending || isReviewCartRefreshing;
 
   // نسخه فعلی سبد را فقط با اقدام صریح کاربر و پیش از ورود به مرحله ارسال تأیید می‌کند.
   const shippingHandler = () => {
@@ -37,7 +39,8 @@ export const CartPaymentDetails = () => {
         جزئیات پرداخت
       </UiHeading>
 
-      {isPending && (
+      {/* در مرحله مرور، قیمت‌های کش‌شده تا پایان دریافت پاسخ تازه Backend نمایش داده نمی‌شوند. */}
+      {showCartLoading && (
         <div
           className="mx-auto flex w-full flex-col items-center justify-start gap-4 p-1 pt-8"
           role="status"
@@ -57,7 +60,7 @@ export const CartPaymentDetails = () => {
         </div>
       )}
 
-      {isSuccess && cart && (
+      {isSuccess && cart && !showCartLoading && (
         <div className="">
           <ul className="space-y-4 pt-8 text-sm">
             <li className="flex items-center justify-between gap-4">
@@ -99,6 +102,28 @@ export const CartPaymentDetails = () => {
               </div>
             </li>
           </ul>
+          {/* اقدام نهایی فقط در خلاصه پرداخت Review نمایش داده می‌شود و تا اتصال امن Backend غیرفعال می‌ماند. */}
+          {pathname === AppRoutes.checkoutReview ? (
+            <div className="border-border mt-6 border-t pt-6">
+              <UiButton
+                type="button"
+                size="medium"
+                variant="style_5"
+                className="w-full!"
+                disabled
+                aria-describedby="review-payment-note"
+              >
+                ثبت سفارش و ادامه پرداخت
+              </UiButton>
+              <UiP
+                id="review-payment-note"
+                variant="style_7"
+                className="text-foreground/60 mt-3 text-xs"
+              >
+                ایجاد سفارش و شروع پرداخت پس از آماده‌شدن فرایند امن سمت سرور فعال می‌شود.
+              </UiP>
+            </div>
+          ) : null}
           {pathname === AppRoutes.checkoutCart ? (
             <UiButton
               size="medium"
