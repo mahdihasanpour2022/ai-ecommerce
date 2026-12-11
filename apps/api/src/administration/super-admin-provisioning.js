@@ -1,8 +1,16 @@
 import * as argon2 from 'argon2';
-import { containsControlCharacter, isValidAdminEmail, isValidAdminPassword, isValidAdminUsername, normalizeAdminEmail, normalizeAdminUsername, } from './admin-credential-policy.js';
+import { normalizeIranianMobile } from '../customer-authentication/iranian-mobile.js';
 export const SUPER_ADMIN_ROLE_CODE = 'SUPER_ADMIN';
-export const ADMIN_ACCESS_PERMISSION_CODE = 'admin.access';
-const BOOTSTRAP_ADVISORY_LOCK_KEY = 7361340400000001n;
+const REQUIRED_SUPER_ADMIN_PERMISSION_CODES = [
+    'admin.access',
+    'admin.access.manage',
+    'catalog.read',
+    'catalog.manage',
+    'inventory.update',
+    'product.media.manage',
+    'settings.price.display.unit.update',
+];
+const PROVISIONING_ADVISORY_LOCK_KEY = 7361340400000003n;
 export const ARGON2_OPTIONS = Object.freeze({
     type: argon2.argon2id,
     version: 0x13,
@@ -19,79 +27,103 @@ export class ProvisioningError extends Error {
         this.name = 'ProvisioningError';
     }
 }
-function characterLength(value) {
-    return Array.from(value).length;
+function invalidInput(message) {
+    throw new ProvisioningError('INVALID_INPUT', message);
 }
-function invalidInput(field) {
-    throw new ProvisioningError('INVALID_INPUT', `Invalid provisioning input: ${field}.`);
-}
-export function parseSuperAdminInput(environment) {
-    const emailValue = environment.ADMIN_BOOTSTRAP_EMAIL;
-    const usernameValue = environment.ADMIN_BOOTSTRAP_USERNAME;
-    const displayNameValue = environment.ADMIN_BOOTSTRAP_DISPLAY_NAME;
-    const password = environment.ADMIN_BOOTSTRAP_PASSWORD;
-    const passwordConfirmation = environment.ADMIN_BOOTSTRAP_PASSWORD_CONFIRM;
-    if (emailValue === undefined)
-        invalidInput('email');
-    if (usernameValue === undefined)
-        invalidInput('username');
-    if (displayNameValue === undefined)
-        invalidInput('display name');
-    if (password === undefined)
-        invalidInput('password');
-    if (passwordConfirmation === undefined)
-        invalidInput('password confirmation');
-    const email = normalizeAdminEmail(emailValue);
-    const username = normalizeAdminUsername(usernameValue);
-    const displayName = displayNameValue.trim();
-    if (!isValidAdminEmail(email))
-        invalidInput('email');
-    if (!isValidAdminUsername(username))
-        invalidInput('username');
-    if (displayName.length === 0 ||
-        characterLength(displayName) > 120 ||
-        containsControlCharacter(displayName)) {
-        invalidInput('display name');
-    }
-    if (!isValidAdminPassword(password))
-        invalidInput('password');
-    if (password !== passwordConfirmation)
-        invalidInput('password confirmation');
-    return { email, username, displayName, password };
-}
+// هش credential قبلی را با پارامترهای امن و ثابت سازگار نگه می‌دارد.
 export async function hashAdminPassword(password) {
     return argon2.hash(password, ARGON2_OPTIONS);
 }
-export async function provisionFirstSuperAdmin(prisma, input) {
-    const passwordHash = await hashAdminPassword(input.password);
-    await prisma.$transaction(async (transaction) => {
+// ورودی محیطی را پیش از هر write به یک یا دو موبایل canonical یکتا تبدیل می‌کند.
+export function parseSuperAdminMobileInput(environment) {
+    const firstValue = environment.ADMIN_SUPER_ADMIN_MOBILE_1;
+    const secondValue = environment.ADMIN_SUPER_ADMIN_MOBILE_2;
+    if (firstValue === undefined || firstValue.length === 0)
+        invalidInput('The first Super Admin mobile is required.');
+    if (secondValue !== undefined && secondValue.length === 0)
+        invalidInput('The second Super Admin mobile must not be empty.');
+    const firstMobile = normalizeIranianMobile(firstValue);
+    const secondMobile = secondValue === undefined ? undefined : normalizeIranianMobile(secondValue);
+    if (firstMobile === null || secondMobile === null)
+        invalidInput('A Super Admin mobile is invalid.');
+    if (secondMobile === firstMobile)
+        invalidInput('Super Admin mobiles must be unique.');
+    return secondMobile === undefined
+        ? { mobiles: [firstMobile] }
+        : { mobiles: [firstMobile, secondMobile] };
+}
+function stateConflict(message) {
+    throw new ProvisioningError('STATE_CONFLICT', message);
+}
+// داده‌های مرجع لازم برای ورود و مدیریت دسترسی Super Admin را fail-closed بررسی می‌کند.
+async function requireSuperAdminRole(transaction) {
+    const role = await transaction.role.findUnique({
+        where: { code: SUPER_ADMIN_ROLE_CODE },
+        select: {
+            id: true,
+            permissions: {
+                where: { permission: { code: { in: [...REQUIRED_SUPER_ADMIN_PERMISSION_CODES] } } },
+                select: { permission: { select: { code: true } } },
+            },
+        },
+    });
+    const grantedCodes = new Set(role?.permissions.map(({ permission }) => permission.code));
+    if (role === null || REQUIRED_SUPER_ADMIN_PERMISSION_CODES.some((code) => !grantedCodes.has(code))) {
+        throw new ProvisioningError('REFERENCE_DATA_INVALID', 'Required Super Admin authorization reference data is unavailable.');
+    }
+    return role;
+}
+// وضعیت موجود را زیر lock به‌صورت idempotent به یک یا دو Super Admin موبایلی محدود می‌کند.
+export async function provisionMobileSuperAdmins(prisma, input) {
+    return prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw `
-        SELECT pg_advisory_xact_lock(${BOOTSTRAP_ADVISORY_LOCK_KEY})::text AS lock_result
+        SELECT pg_advisory_xact_lock(${PROVISIONING_ADVISORY_LOCK_KEY})::text AS lock_result
       `;
-        if ((await transaction.adminUser.count()) !== 0) {
-            throw new ProvisioningError('ALREADY_PROVISIONED', 'Initial Admin provisioning has already completed.');
-        }
-        const role = await transaction.role.findUnique({
-            where: { code: SUPER_ADMIN_ROLE_CODE },
-            select: {
-                id: true,
-                permissions: {
-                    where: { permission: { code: ADMIN_ACCESS_PERMISSION_CODE } },
-                    select: { permissionId: true },
-                },
-            },
+        const role = await requireSuperAdminRole(transaction);
+        const superAdmins = await transaction.adminUser.findMany({
+            where: { roles: { some: { roleId: role.id } } },
+            orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
+            select: { id: true, mobile: true, disabledAt: true },
         });
-        if (role === null || role.permissions.length !== 1) {
-            throw new ProvisioningError('REFERENCE_DATA_INVALID', 'Required authorization reference data is unavailable.');
+        if (superAdmins.length === 0 || superAdmins.length > 2)
+            stateConflict('The existing Super Admin count is ambiguous.');
+        if (superAdmins.some(({ disabledAt }) => disabledAt !== null))
+            stateConflict('A disabled Super Admin cannot be provisioned.');
+        if (superAdmins.length > input.mobiles.length)
+            stateConflict('The requested mobile count conflicts with existing Super Admins.');
+        if (superAdmins.length === 2) {
+            const existingMobiles = new Set(superAdmins.map(({ mobile }) => mobile));
+            if (input.mobiles.some((mobile) => !existingMobiles.has(mobile)))
+                stateConflict('Existing Super Admin mobiles do not match the requested state.');
+            return { adminUserIds: superAdmins.map(({ id }) => id), createdCount: 0, updatedCount: 0 };
         }
-        await transaction.adminUser.create({
-            data: {
-                email: input.email,
-                username: input.username,
-                displayName: input.displayName,
-                passwordHash,
-                roles: { create: { roleId: role.id } },
-            },
+        const existing = superAdmins[0];
+        if (existing === undefined)
+            stateConflict('The existing Super Admin is unavailable.');
+        const [firstMobile, secondMobile] = input.mobiles;
+        if (existing.mobile !== null && existing.mobile !== firstMobile)
+            stateConflict('The existing Super Admin mobile conflicts with the requested state.');
+        const conflictingUsers = await transaction.adminUser.findMany({
+            where: { mobile: { in: [...input.mobiles] }, id: { not: existing.id } },
+            select: { id: true },
         });
+        if (conflictingUsers.length !== 0)
+            stateConflict('A requested mobile already belongs to another Admin identity.');
+        let updatedCount = 0;
+        if (existing.mobile === null) {
+            await transaction.adminUser.update({ where: { id: existing.id }, data: { mobile: firstMobile } });
+            updatedCount = 1;
+        }
+        const adminUserIds = [existing.id];
+        let createdCount = 0;
+        if (secondMobile !== undefined) {
+            const created = await transaction.adminUser.create({
+                data: { mobile: secondMobile, roles: { create: { roleId: role.id } } },
+                select: { id: true },
+            });
+            adminUserIds.push(created.id);
+            createdCount = 1;
+        }
+        return { adminUserIds, createdCount, updatedCount };
     }, { maxWait: 10_000, timeout: 15_000 });
 }

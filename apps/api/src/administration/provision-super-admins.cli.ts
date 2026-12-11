@@ -1,6 +1,6 @@
-import { runCreateSuperAdminCli } from './create-super-admin.js';
+import { runProvisionSuperAdminsCli } from './provision-super-admins.js';
 
-void runCreateSuperAdminCli({
+void runProvisionSuperAdminsCli({
   argv: process.argv.slice(2),
   environment: process.env,
   io: {

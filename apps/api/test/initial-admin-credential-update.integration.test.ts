@@ -74,6 +74,7 @@ void describe(
         include: { sessions: { include: { refreshTokens: true } } },
       });
       assert.equal(updated.username, 'updated_admin');
+      assert.ok(updated.passwordHash);
       assert.equal(await argon2.verify(updated.passwordHash, '654321'), true);
       assert.ok(updated.sessions[0]?.revokedAt);
       const refresh = updated.sessions[0]?.refreshTokens[0];

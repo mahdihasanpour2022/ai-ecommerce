@@ -114,7 +114,7 @@ let AuthenticationRepository = (() => {
                     },
                 },
             });
-            if (admin === null)
+            if (admin === null || admin.passwordHash === null)
                 return null;
             return {
                 id: admin.id,

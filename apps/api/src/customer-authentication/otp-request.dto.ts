@@ -2,6 +2,7 @@ import { ApiProperty } from '@nestjs/swagger';
 
 import { MOBILE_INVALID_MESSAGE } from './customer-authentication.constants.js';
 import { CustomerAuthenticationError } from './customer-authentication.errors.js';
+import { normalizeIranianMobile } from './iranian-mobile.js';
 
 export class OtpRequestDto {
   @ApiProperty({
@@ -29,7 +30,7 @@ export interface OtpRequestInput {
   readonly mobile: string;
 }
 
-// ارقام فارسی و عربی و قالب‌های رایج شماره ایران را به یک مقدار canonical تبدیل می‌کند.
+// بدنهٔ درخواست را محدود نگه می‌دارد و موبایل را با normalizer مشترک معتبر می‌کند.
 export function parseOtpRequest(body: unknown): OtpRequestInput {
   if (body === null || Array.isArray(body) || typeof body !== 'object') {
     throw new CustomerAuthenticationError(422, 'MOBILE_INVALID', MOBILE_INVALID_MESSAGE);
@@ -38,19 +39,11 @@ export function parseOtpRequest(body: unknown): OtpRequestInput {
   if (Object.keys(record).length !== 1 || typeof record.mobile !== 'string') {
     throw new CustomerAuthenticationError(422, 'MOBILE_INVALID', MOBILE_INVALID_MESSAGE);
   }
-  const normalizedDigits = record.mobile
-    .trim()
-    .replace(/[۰-۹]/gu, (digit) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
-    .replace(/[٠-٩]/gu, (digit) => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)));
-  const localMatch = /^09\d{9}$/u.test(normalizedDigits);
-  const internationalMatch = /^\+989\d{9}$/u.test(normalizedDigits);
-  const prefixedMatch = /^00989\d{9}$/u.test(normalizedDigits);
-  if (!localMatch && !internationalMatch && !prefixedMatch) {
+  const mobile = normalizeIranianMobile(record.mobile);
+  if (mobile === null) {
     throw new CustomerAuthenticationError(422, 'MOBILE_INVALID', MOBILE_INVALID_MESSAGE);
   }
-  if (localMatch) return { mobile: `+98${normalizedDigits.slice(1)}` };
-  if (prefixedMatch) return { mobile: `+${normalizedDigits.slice(2)}` };
-  return { mobile: normalizedDigits };
+  return { mobile };
 }
 
 export function maskMobile(mobile: string): string {

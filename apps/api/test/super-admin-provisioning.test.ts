@@ -1,156 +1,73 @@
 import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 
-import * as argon2 from 'argon2';
-
-import { runCreateSuperAdminCli } from '../src/administration/create-super-admin.js';
+import { runProvisionSuperAdminsCli } from '../src/administration/provision-super-admins.js';
 import {
-  ARGON2_OPTIONS,
-  hashAdminPassword,
-  parseSuperAdminInput,
+  parseSuperAdminMobileInput,
   ProvisioningError,
 } from '../src/administration/super-admin-provisioning.js';
 
-function createPassword(): string {
-  return '654321';
-}
-
-function validEnvironmentInput(password = createPassword()) {
-  return {
-    ADMIN_BOOTSTRAP_EMAIL: '  First.Admin@Example.Invalid  ',
-    ADMIN_BOOTSTRAP_USERNAME: '  First_Admin  ',
-    ADMIN_BOOTSTRAP_DISPLAY_NAME: '  First Admin  ',
-    ADMIN_BOOTSTRAP_PASSWORD: password,
-    ADMIN_BOOTSTRAP_PASSWORD_CONFIRM: password,
-  };
-}
-
-void describe('first Super Admin provisioning input and hashing', () => {
-  void test('canonicalizes identity input without altering the password', () => {
-    const environment = validEnvironmentInput();
-    const result = parseSuperAdminInput(environment);
-
-    assert.equal(result.email, 'first.admin@example.invalid');
-    assert.equal(result.username, 'first_admin');
-    assert.equal(result.displayName, 'First Admin');
-    assert.equal(result.password, environment.ADMIN_BOOTSTRAP_PASSWORD);
+void describe('mobile Super Admin provisioning boundary', () => {
+  void test('canonicalizes one or two environment mobiles and rejects duplicates', () => {
+    assert.deepEqual(
+      parseSuperAdminMobileInput({ ADMIN_SUPER_ADMIN_MOBILE_1: ' ۰۹۲۱۷۱۰۱۷۰۰ ' }),
+      { mobiles: ['+989217101700'] },
+    );
+    assert.deepEqual(
+      parseSuperAdminMobileInput({
+        ADMIN_SUPER_ADMIN_MOBILE_1: '09217101700',
+        ADMIN_SUPER_ADMIN_MOBILE_2: '00989121234567',
+      }),
+      { mobiles: ['+989217101700', '+989121234567'] },
+    );
+    assert.throws(
+      () =>
+        parseSuperAdminMobileInput({
+          ADMIN_SUPER_ADMIN_MOBILE_1: '09217101700',
+          ADMIN_SUPER_ADMIN_MOBILE_2: '+989217101700',
+        }),
+      (error: unknown) => error instanceof ProvisioningError && error.code === 'INVALID_INPUT',
+    );
   });
 
-  const invalidInputs = [
-    ['missing email', { ADMIN_BOOTSTRAP_EMAIL: undefined }],
-    ['malformed email', { ADMIN_BOOTSTRAP_EMAIL: 'not-an-email' }],
-    ['missing username', { ADMIN_BOOTSTRAP_USERNAME: undefined }],
-    ['short username', { ADMIN_BOOTSTRAP_USERNAME: 'ab' }],
-    ['long username', { ADMIN_BOOTSTRAP_USERNAME: 'a'.repeat(21) }],
-    ['invalid username character', { ADMIN_BOOTSTRAP_USERNAME: 'admin-user' }],
-    ['empty display name', { ADMIN_BOOTSTRAP_DISPLAY_NAME: '   ' }],
-    ['short password', { ADMIN_BOOTSTRAP_PASSWORD: '12345' }],
-    ['long password', { ADMIN_BOOTSTRAP_PASSWORD: '1234567' }],
-    ['non-ASCII digit password', { ADMIN_BOOTSTRAP_PASSWORD: '۱۲۳۴۵۶' }],
-    ['non-numeric password', { ADMIN_BOOTSTRAP_PASSWORD: '12a456' }],
-    ['mismatched confirmation', { ADMIN_BOOTSTRAP_PASSWORD_CONFIRM: '456789' }],
-  ] as const;
-
-  for (const [label, override] of invalidInputs) {
-    void test(`rejects ${label}`, () => {
-      const input = { ...validEnvironmentInput(), ...override };
-      if ('ADMIN_BOOTSTRAP_PASSWORD' in override) {
-        input.ADMIN_BOOTSTRAP_PASSWORD_CONFIRM = input.ADMIN_BOOTSTRAP_PASSWORD;
-      }
-
-      assert.throws(
-        () => parseSuperAdminInput(input),
-        (error: unknown) => error instanceof ProvisioningError && error.code === 'INVALID_INPUT',
-      );
-    });
-  }
-
-  void test('creates unique verifiable Argon2id v19 hashes with approved parameters', async () => {
-    const password = createPassword();
-    const [firstHash, secondHash] = await Promise.all([
-      hashAdminPassword(password),
-      hashAdminPassword(password),
-    ]);
-
-    assert.notEqual(firstHash, secondHash);
-    const [empty, algorithm, version, parameters] = firstHash.split('$');
-    assert.equal(empty, '');
-    assert.equal(algorithm, 'argon2id');
-    assert.equal(version, 'v=19');
-    assert.deepEqual(parameters?.split(',').sort(), ['m=65536', 'p=1', 't=3']);
-    assert.equal(await argon2.verify(firstHash, password), true);
-    assert.equal(argon2.needsRehash(firstHash, ARGON2_OPTIONS), false);
-  });
-});
-
-void describe('first Super Admin CLI boundary', () => {
-  void test('consumes password variables and emits only a fixed success message', async () => {
-    const password = createPassword();
+  void test('consumes mobile variables and emits no mobile value', async () => {
     const environment: NodeJS.ProcessEnv = {
       DATABASE_URL: 'postgresql://local-user@localhost:5432/local-test',
-      ...validEnvironmentInput(password),
+      ADMIN_SUPER_ADMIN_MOBILE_1: '09217101700',
     };
     const stdout: string[] = [];
     const stderr: string[] = [];
-    let provisioned = false;
 
-    const exitCode = await runCreateSuperAdminCli({
+    const exitCode = await runProvisionSuperAdminsCli({
       argv: [],
       environment,
       io: { stdout: (message) => stdout.push(message), stderr: (message) => stderr.push(message) },
-      provision: (_databaseUrl, input) => {
-        assert.equal(input.password, password);
-        provisioned = true;
-        return Promise.resolve();
-      },
+      provision: () =>
+        Promise.resolve({ adminUserIds: ['safe-id'], createdCount: 0, updatedCount: 1 }),
     });
 
     assert.equal(exitCode, 0);
-    assert.equal(provisioned, true);
-    assert.deepEqual(stdout, ['First Super Admin provisioned successfully.']);
+    assert.equal(environment.ADMIN_SUPER_ADMIN_MOBILE_1, undefined);
     assert.deepEqual(stderr, []);
-    assert.equal(environment.ADMIN_BOOTSTRAP_PASSWORD, undefined);
-    assert.equal(environment.ADMIN_BOOTSTRAP_PASSWORD_CONFIRM, undefined);
-    assert.doesNotMatch(`${stdout.join(' ')} ${stderr.join(' ')}`, new RegExp(password, 'u'));
+    assert.doesNotMatch(stdout.join(' '), /09217101700|\+989217101700/u);
   });
 
-  void test('rejects command arguments and still consumes password variables', async () => {
+  void test('rejects arguments before provisioning and returns a fixed safe failure', async () => {
     const environment: NodeJS.ProcessEnv = {
       DATABASE_URL: 'postgresql://local-user@localhost:5432/local-test',
-      ...validEnvironmentInput(),
+      ADMIN_SUPER_ADMIN_MOBILE_1: '09217101700',
     };
     const stderr: string[] = [];
 
-    const exitCode = await runCreateSuperAdminCli({
-      argv: ['--password'],
+    const exitCode = await runProvisionSuperAdminsCli({
+      argv: ['--mobile'],
       environment,
       io: { stdout: () => undefined, stderr: (message) => stderr.push(message) },
-      provision: () =>
-        Promise.reject(new Error('Provisioning must not run for command arguments.')),
+      provision: () => Promise.reject(new Error('must not run')),
     });
 
     assert.equal(exitCode, 1);
     assert.deepEqual(stderr, ['Provisioning failed: required input is invalid.']);
-    assert.equal(environment.ADMIN_BOOTSTRAP_PASSWORD, undefined);
-    assert.equal(environment.ADMIN_BOOTSTRAP_PASSWORD_CONFIRM, undefined);
-  });
-
-  void test('maps database failures to a safe fixed message', async () => {
-    const environment: NodeJS.ProcessEnv = {
-      DATABASE_URL: 'postgresql://local-user@localhost:5432/local-test',
-      ...validEnvironmentInput(),
-    };
-    const stderr: string[] = [];
-
-    const exitCode = await runCreateSuperAdminCli({
-      argv: [],
-      environment,
-      io: { stdout: () => undefined, stderr: (message) => stderr.push(message) },
-      provision: () => Promise.reject(new Error('sensitive driver detail')),
-    });
-
-    assert.equal(exitCode, 1);
-    assert.deepEqual(stderr, ['Provisioning failed: database operation failed.']);
-    assert.doesNotMatch(stderr.join(' '), /sensitive|driver/iu);
+    assert.equal(environment.ADMIN_SUPER_ADMIN_MOBILE_1, undefined);
   });
 });

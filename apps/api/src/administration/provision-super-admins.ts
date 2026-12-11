@@ -2,15 +2,16 @@ import { PrismaPg } from '@prisma/adapter-pg';
 
 import { PrismaClient } from '../generated/prisma/client.js';
 import {
-  parseSuperAdminInput,
-  provisionFirstSuperAdmin,
+  parseSuperAdminMobileInput,
+  provisionMobileSuperAdmins,
   ProvisioningError,
-  type SuperAdminEnvironmentInput,
+  type SuperAdminMobileEnvironmentInput,
+  type SuperAdminProvisioningResult,
 } from './super-admin-provisioning.js';
 
-const PASSWORD_VARIABLES = [
-  'ADMIN_BOOTSTRAP_PASSWORD',
-  'ADMIN_BOOTSTRAP_PASSWORD_CONFIRM',
+const MOBILE_VARIABLES = [
+  'ADMIN_SUPER_ADMIN_MOBILE_1',
+  'ADMIN_SUPER_ADMIN_MOBILE_2',
 ] as const;
 
 export interface CliIo {
@@ -24,8 +25,8 @@ export interface CliOptions {
   io: CliIo;
   provision?: (
     databaseUrl: string,
-    input: ReturnType<typeof parseSuperAdminInput>,
-  ) => Promise<void>;
+    input: ReturnType<typeof parseSuperAdminMobileInput>,
+  ) => Promise<SuperAdminProvisioningResult>;
 }
 
 function requireDatabaseUrl(environment: NodeJS.ProcessEnv): string {
@@ -50,29 +51,26 @@ function requireDatabaseUrl(environment: NodeJS.ProcessEnv): string {
   return value;
 }
 
-function consumeEnvironmentInput(environment: NodeJS.ProcessEnv): SuperAdminEnvironmentInput {
-  const input: SuperAdminEnvironmentInput = {
-    ADMIN_BOOTSTRAP_EMAIL: environment.ADMIN_BOOTSTRAP_EMAIL,
-    ADMIN_BOOTSTRAP_USERNAME: environment.ADMIN_BOOTSTRAP_USERNAME,
-    ADMIN_BOOTSTRAP_DISPLAY_NAME: environment.ADMIN_BOOTSTRAP_DISPLAY_NAME,
-    ADMIN_BOOTSTRAP_PASSWORD: environment.ADMIN_BOOTSTRAP_PASSWORD,
-    ADMIN_BOOTSTRAP_PASSWORD_CONFIRM: environment.ADMIN_BOOTSTRAP_PASSWORD_CONFIRM,
+// موبایل‌ها را فقط از environment فرایند می‌خواند و پیش از ادامه از آن حذف می‌کند.
+function consumeEnvironmentInput(environment: NodeJS.ProcessEnv): SuperAdminMobileEnvironmentInput {
+  const input: SuperAdminMobileEnvironmentInput = {
+    ADMIN_SUPER_ADMIN_MOBILE_1: environment.ADMIN_SUPER_ADMIN_MOBILE_1,
+    ADMIN_SUPER_ADMIN_MOBILE_2: environment.ADMIN_SUPER_ADMIN_MOBILE_2,
   };
 
-  for (const variable of PASSWORD_VARIABLES) delete environment[variable];
-
+  for (const variable of MOBILE_VARIABLES) delete environment[variable];
   return input;
 }
 
 async function provisionUsingDatabase(
   databaseUrl: string,
-  input: ReturnType<typeof parseSuperAdminInput>,
-): Promise<void> {
+  input: ReturnType<typeof parseSuperAdminMobileInput>,
+): Promise<SuperAdminProvisioningResult> {
   const adapter = new PrismaPg({ connectionString: databaseUrl });
   const prisma = new PrismaClient({ adapter });
 
   try {
-    await provisionFirstSuperAdmin(prisma, input);
+    return await provisionMobileSuperAdmins(prisma, input);
   } finally {
     await prisma.$disconnect();
   }
@@ -83,29 +81,29 @@ function safeFailureMessage(error: unknown): string {
     switch (error.code) {
       case 'INVALID_INPUT':
         return 'Provisioning failed: required input is invalid.';
-      case 'ALREADY_PROVISIONED':
-        return 'Provisioning failed: an Admin already exists.';
       case 'REFERENCE_DATA_INVALID':
         return 'Provisioning failed: required authorization data is unavailable.';
+      case 'STATE_CONFLICT':
+        return 'Provisioning failed: existing Admin state conflicts with the request.';
     }
   }
-
   return 'Provisioning failed: database operation failed.';
 }
 
-export async function runCreateSuperAdminCli(options: CliOptions): Promise<number> {
+// مرز CLI هیچ argument نمی‌پذیرد و خروجی را به نتیجهٔ عملیاتی بدون موبایل یا secret محدود می‌کند.
+export async function runProvisionSuperAdminsCli(options: CliOptions): Promise<number> {
   const environmentInput = consumeEnvironmentInput(options.environment);
 
   try {
     if (options.argv.length !== 0) {
       throw new ProvisioningError('INVALID_INPUT', 'Command arguments are not accepted.');
     }
-
-    const input = parseSuperAdminInput(environmentInput);
+    const input = parseSuperAdminMobileInput(environmentInput);
     const databaseUrl = requireDatabaseUrl(options.environment);
-
-    await (options.provision ?? provisionUsingDatabase)(databaseUrl, input);
-    options.io.stdout('First Super Admin provisioned successfully.');
+    const result = await (options.provision ?? provisionUsingDatabase)(databaseUrl, input);
+    options.io.stdout(
+      `Super Admin provisioning completed: ${result.adminUserIds.length} identities, ${result.createdCount} created, ${result.updatedCount} updated.`,
+    );
     return 0;
   } catch (error) {
     options.io.stderr(safeFailureMessage(error));

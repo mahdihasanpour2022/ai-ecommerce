@@ -372,6 +372,7 @@ void describe(
       await login(context.app, admin.email, admin.password).expect(200);
       const after = await context.prisma.adminUser.findUniqueOrThrow({ where: { id: admin.id } });
       assert.notEqual(after.passwordHash, before.passwordHash);
+      assert.ok(after.passwordHash);
       assert.equal(
         argon2.needsRehash(after.passwordHash, {
           memoryCost: 65_536,

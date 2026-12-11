@@ -6,7 +6,7 @@
     "dev": "nest start --watch",
     "build": "nest build",
     "start": "node dist/main.js",
-    "admin:create-super-admin": "node dist/administration/create-super-admin.cli.js",
+    "admin:provision-super-admins": "node dist/administration/provision-super-admins.cli.js",
     "admin:update-initial-credentials": "node dist/administration/update-initial-admin-credentials.cli.js",
     "lint": "eslint .",
     "typecheck": "tsc --project tsconfig.json --noEmit",

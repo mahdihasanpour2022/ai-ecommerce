@@ -97,6 +97,7 @@ async function createAdmin(context: Context): Promise<AdminCredential> {
       roles: { create: { roleId: role.id } },
     },
   });
+  assert.ok(admin.email);
   return { id: admin.id, email: admin.email, password };
 }
 

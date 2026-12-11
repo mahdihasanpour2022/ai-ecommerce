@@ -79,7 +79,7 @@ export async function updateInitialAdminCredentials(
       if (admin === undefined) {
         throw new CredentialUpdateError('ADMIN_STATE_INVALID', 'Initial Admin is unavailable.');
       }
-      if (!LEGACY_USERNAME_PATTERN.test(admin.username)) {
+      if (admin.username === null || !LEGACY_USERNAME_PATTERN.test(admin.username)) {
         throw new CredentialUpdateError(
           'ALREADY_UPDATED',
           'Initial Admin credentials have already been updated.',

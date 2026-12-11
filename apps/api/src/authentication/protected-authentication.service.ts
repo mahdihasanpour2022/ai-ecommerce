@@ -176,6 +176,14 @@ export class ProtectedAuthenticationService {
     if (session.adminUser.disabledAt !== null) {
       throw new AuthenticationError(401, 'ACCOUNT_DISABLED', ACCOUNT_DISABLED_MESSAGE);
     }
+    // تا پیاده‌سازی flow ورود OTP، session بدون profile قدیمی fail-closed می‌ماند.
+    if (session.adminUser.email === null || session.adminUser.displayName === null) {
+      throw new AuthenticationError(
+        401,
+        'AUTHENTICATION_REQUIRED',
+        AUTHENTICATION_REQUIRED_MESSAGE,
+      );
+    }
     const roles = [...new Set(session.adminUser.roles.map(({ role }) => role.code))].sort();
     const permissions = [
       ...new Set(
