@@ -3,12 +3,12 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { useEffect } from 'react';
-import { useAuth } from '../../auth/auth-provider';
-import { loginDestination } from '../../auth/return-destination';
-import { LogoutButton } from '../../components/logout-button';
-import { classNames } from '../../components/shared/class-names';
-import { StatusPanel } from '../../components/status-panel';
-import { ThemeToggle } from '../../components/theme-toggle';
+import { useAuth } from '@/app/auth/auth-provider';
+import { loginDestination } from '@/app/auth/return-destination';
+import { LogoutButton } from '@/app/components/logout-button';
+import { classNames } from '@/app/components/shared/class-names';
+import { StatusPanel } from '@/app/components/status-panel';
+import { ThemeToggle } from '@/app/components/theme-toggle';
 
 const routes = [
   { name: 'صفحه اصلی', href: '/' },
@@ -18,7 +18,42 @@ const routes = [
   { name: 'مدیریت رنگ‌ها', href: '/colors' },
   { name: 'مدیریت سایزها', href: '/sizes' },
   { name: 'مدیریت تگ‌ها', href: '/tags' },
+  {
+    name: 'مدیریت دسترسی‌ها',
+    href: '/access-management',
+    requiredPermission: 'admin.access.manage',
+  },
 ] as const;
+
+interface AdminNavigationProps {
+  readonly pathname: string;
+  readonly permissions: readonly string[];
+}
+
+export function AdminNavigation({ pathname, permissions }: AdminNavigationProps) {
+  return (
+    <nav aria-label="ناوبری پنل مدیریت">
+      {routes
+        .filter(
+          (route) =>
+            !('requiredPermission' in route) || permissions.includes(route.requiredPermission),
+        )
+        .map((route) => (
+          <Link
+            key={route.name}
+            className={classNames(
+              'flex min-h-11 items-center rounded-xl px-3 py-2.5 font-bold no-underline transition-colors',
+              pathname === route.href ? 'bg-brand-soft text-brand-ink' : 'text-muted',
+            )}
+            href={route.href}
+            aria-current={pathname === route.href ? 'page' : undefined}
+          >
+            {route.name}
+          </Link>
+        ))}
+    </nav>
+  );
+}
 
 export function ProtectedAdminShell({ children }: Readonly<{ children: ReactNode }>) {
   const pathname = usePathname();
@@ -71,21 +106,10 @@ export function ProtectedAdminShell({ children }: Readonly<{ children: ReactNode
           className="bg-surface shadow-panel w-full rounded-2xl p-5 lg:w-64"
           aria-label="نوار کناری پنل مدیریت"
         >
-          <nav aria-label="ناوبری پنل مدیریت">
-            {routes.map((route) => (
-              <Link
-                key={route.name}
-                className={classNames(
-                  'flex min-h-11 items-center rounded-xl px-3 py-2.5 font-bold no-underline transition-colors',
-                  pathname === route.href ? 'bg-brand-soft text-brand-ink' : 'text-muted',
-                )}
-                href={route.href}
-                aria-current={pathname === route.href ? 'page' : undefined}
-              >
-                {route.name}
-              </Link>
-            ))}
-          </nav>
+          <AdminNavigation
+            pathname={pathname}
+            permissions={state.current.authorization.permissions}
+          />
         </aside>
 
         <main className="bg-surface shadow-panel min-w-0 flex-1 rounded-2xl p-5">{children}</main>

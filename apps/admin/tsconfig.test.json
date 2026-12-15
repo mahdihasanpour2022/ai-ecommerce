@@ -17,6 +17,8 @@
     "app/auth/submission-gate.ts",
     "features/login/**/*.ts",
     "features/login/**/*.tsx",
+    "features/access-management/**/*.ts",
+    "features/access-management/**/*.tsx",
     "app/admin-ui-provider.tsx",
     "app/document-shell.tsx",
     "app/http/**/*.ts",
