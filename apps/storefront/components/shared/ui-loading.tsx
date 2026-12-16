@@ -21,7 +21,7 @@ export function UiLoading({
     <div
       {...attributes}
       className={clsx(
-        'flex min-h-60 flex-col items-center justify-center gap-2 p-5 text-center sm:p-10',
+        'flex h-screen! min-h-60! flex-col items-center justify-center gap-2 p-1 text-center sm:p-10',
         fullscreen && 'bg-background min-h-dvh',
         className,
       )}

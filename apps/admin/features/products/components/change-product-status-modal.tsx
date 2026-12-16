@@ -99,9 +99,6 @@ export function ChangeProductStatusModal({
           {errors.status ? (
             <UiForm.Error id="product-next-status-error">{errors.status.message}</UiForm.Error>
           ) : null}
-          {statusesQuery.isError ? (
-            <UiForm.Error>دریافت وضعیت‌های محصول ناموفق بود. دوباره تلاش کنید.</UiForm.Error>
-          ) : null}
         </UiForm.Field>
 
         <UiForm.Actions>

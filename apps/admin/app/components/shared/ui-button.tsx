@@ -12,7 +12,7 @@ const VARIANT_CLASSES = {
     'text-accent-foreground shadow-sm hover:bg-brand-soft/20 border-gray-300 dark:border-gray-700',
   danger: 'border-red-700 bg-red-700 text-white hover:bg-red-800',
   dangerSubtle:
-    'border-red-200 bg-red-400 text-white! border-red-400 hover:border-red-300 hover:bg-white hover:text-red-400! dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70',
+    'border-red-200 bg-red-400! text-white! border-red-400 hover:border-red-300 hover:bg-white hover:text-red-400! dark:border-red-900 dark:bg-red-950/40 dark:text-red-300 dark:hover:bg-red-950/70',
 } as const;
 
 const SIZE_CLASSES = {

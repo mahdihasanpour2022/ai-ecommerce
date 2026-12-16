@@ -160,9 +160,6 @@ export function EditProductModal({ product, pending, onCancel, onSubmit }: EditP
                   {errors.categoryId.message}
                 </UiForm.Error>
               ) : null}
-              {categories.isError ? (
-                <UiForm.Error>دریافت دسته‌بندی‌ها ناموفق بود.</UiForm.Error>
-              ) : null}
             </UiForm.Field>
           </div>
           <UiForm.Field>
@@ -271,7 +268,6 @@ export function EditProductModal({ product, pending, onCancel, onSubmit }: EditP
               {errors.tag ? (
                 <UiForm.Error id="edit-product-tag-error">{errors.tag.message}</UiForm.Error>
               ) : null}
-              {tags.isError ? <UiForm.Error>دریافت تگ‌ها ناموفق بود.</UiForm.Error> : null}
             </UiForm.Field>
           </div>
         </fieldset>

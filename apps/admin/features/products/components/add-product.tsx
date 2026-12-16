@@ -3,7 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useQueryClient } from '@tanstack/react-query';
 import { App } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import type { DefaultValues } from 'react-hook-form';
 import { Controller, useFieldArray, useForm } from 'react-hook-form';
 import { UiButton } from '../../../app/components/shared/ui-button';
@@ -46,7 +46,6 @@ export default function AddProduct({ onCreated }: Readonly<{ onCreated?: () => v
   const [open, setOpen] = useState(false);
   const [imageInputKey, setImageInputKey] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const submissionErrorRef = useRef<HTMLParagraphElement>(null);
   const { message } = App.useApp();
   const categories = useGetCategories({
     page: 1,
@@ -92,10 +91,6 @@ export default function AddProduct({ onCreated }: Readonly<{ onCreated?: () => v
     remove: removeSpecification,
   } = useFieldArray({ control, name: 'specifications' });
   const submitting = createProduct.isPending || uploadProductImage.isPending || isSubmitting;
-
-  useEffect(() => {
-    if (createProduct.error) submissionErrorRef.current?.focus();
-  }, [createProduct.error]);
 
   const close = () => {
     if (submitting) return;
@@ -266,11 +261,6 @@ export default function AddProduct({ onCreated }: Readonly<{ onCreated?: () => v
                     {errors.categoryId.message}
                   </UiForm.Error>
                 ) : null}
-                {categories.isError ? (
-                  <UiForm.Error>
-                    دریافت دسته‌بندی‌ها ناموفق بود. فرم را ببندید و دوباره تلاش کنید.
-                  </UiForm.Error>
-                ) : null}
               </UiForm.Field>
             </div>
             <UiForm.Field>
@@ -388,11 +378,6 @@ export default function AddProduct({ onCreated }: Readonly<{ onCreated?: () => v
                 />
                 {errors.tag ? (
                   <UiForm.Error id="product-tag-error">{errors.tag.message}</UiForm.Error>
-                ) : null}
-                {tags.isError ? (
-                  <UiForm.Error>
-                    دریافت تگ‌ها ناموفق بود. فرم را ببندید و دوباره تلاش کنید.
-                  </UiForm.Error>
                 ) : null}
               </UiForm.Field>
             </div>
@@ -602,24 +587,8 @@ export default function AddProduct({ onCreated }: Readonly<{ onCreated?: () => v
                 })}
               </div>
 
-              {sizes.isError ? (
-                <UiForm.Error>
-                  دریافت گزینه‌های سایز ناموفق بود. فرم را ببندید و دوباره تلاش کنید.
-                </UiForm.Error>
-              ) : null}
-              {colors.isError ? (
-                <UiForm.Error>
-                  دریافت گزینه‌های رنگ ناموفق بود. فرم را ببندید و دوباره تلاش کنید.
-                </UiForm.Error>
-              ) : null}
             </div>
           </fieldset>
-
-          {createProduct.error ? (
-            <UiForm.SubmissionError ref={submissionErrorRef}>
-              {createProduct.error.message}
-            </UiForm.SubmissionError>
-          ) : null}
 
           <UiForm.Actions>
             <UiButton variant="secondary" disabled={submitting} onClick={close}>

@@ -8,8 +8,8 @@ import { UiButton } from '@/app/components/shared/ui-button';
 import { UiLoading } from '@/app/components/shared/ui-loading';
 import { normalizeHttpFailure } from '@/app/http/http-client';
 import { AdminAccessList } from '@/features/access-management/components/admin-access-list';
-import { CreateAdminAccessModal } from '@/features/access-management/components/create-admin-access-modal';
-import { RevokeAdminAccessModal } from '@/features/access-management/components/revoke-admin-access-modal';
+import { CreateAdminAccessModal } from '@/features/access-management/components/modals/create-admin-access-modal';
+import { RevokeAdminAccessModal } from '@/features/access-management/components/modals/revoke-admin-access-modal';
 import { useCreateAdminAccess } from '@/features/access-management/hooks/use-create-admin-access';
 import { useGetAdminAccess } from '@/features/access-management/hooks/use-get-admin-access';
 import { useRevokeAdminAccess } from '@/features/access-management/hooks/use-revoke-admin-access';
@@ -43,9 +43,9 @@ function AuthorizedAccessManagement() {
   const [revoking, setRevoking] = useState<AdminAccess | null>(null);
   const mutating = createAccess.isPending || revokeAccess.isPending;
 
-  async function submitCreate({ mobile }: AdminAccessFormValues): Promise<void> {
+  async function submitCreate(values: AdminAccessFormValues): Promise<void> {
     try {
-      const response = await createAccess.mutateAsync({ mobile });
+      const response = await createAccess.mutateAsync(values);
       setCreating(false);
       await message.success(response.message);
     } catch (error) {

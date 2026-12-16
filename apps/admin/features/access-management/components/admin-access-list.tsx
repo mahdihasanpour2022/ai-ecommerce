@@ -54,12 +54,20 @@ export function AdminAccessList({ accesses, pending, onRevoke }: AdminAccessList
         {accesses.map((access) => (
           <article key={access.id} className="rounded-xl border border-border bg-surface-subtle p-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <bdi dir="ltr" className="font-bold text-foreground">
-                {access.mobile}
-              </bdi>
+              <p className="m-0 font-bold text-foreground">{access.displayName ?? 'نام ثبت نشده'}</p>
               <RoleLabel role={access.role} />
             </div>
             <dl className="my-4 grid gap-2 text-sm">
+              <div className="flex flex-wrap justify-between gap-2">
+                <dt className="text-muted">شماره موبایل</dt>
+                <dd className="m-0 text-foreground"><bdi dir="ltr">{access.mobile}</bdi></dd>
+              </div>
+              <div className="flex flex-wrap justify-between gap-2">
+                <dt className="text-muted">آخرین بازدید</dt>
+                <dd className="m-0 text-foreground">
+                  {access.lastVisitedAt ? formatPersianDateTime(access.lastVisitedAt) : 'هنوز وارد نشده'}
+                </dd>
+              </div>
               <div className="flex flex-wrap justify-between gap-2">
                 <dt className="text-muted">تاریخ ایجاد</dt>
                 <dd className="m-0 text-foreground">{formatPersianDateTime(access.createdAt)}</dd>
@@ -75,8 +83,10 @@ export function AdminAccessList({ accesses, pending, onRevoke }: AdminAccessList
           <caption className="sr-only">فهرست دسترسی‌های فعال ادمین</caption>
           <thead className="bg-surface-subtle text-muted">
             <tr>
+              <th className="px-4 py-3 text-start font-bold" scope="col">نام و نام خانوادگی</th>
               <th className="px-4 py-3 text-start font-bold" scope="col">شماره موبایل</th>
               <th className="px-4 py-3 text-start font-bold" scope="col">نقش</th>
+              <th className="px-4 py-3 text-start font-bold" scope="col">آخرین بازدید</th>
               <th className="px-4 py-3 text-start font-bold" scope="col">تاریخ ایجاد</th>
               <th className="px-4 py-3 text-start font-bold" scope="col">عملیات</th>
             </tr>
@@ -84,8 +94,12 @@ export function AdminAccessList({ accesses, pending, onRevoke }: AdminAccessList
           <tbody>
             {accesses.map((access) => (
               <tr key={access.id} className="border-t border-border">
+                <td className="px-4 py-4 font-medium">{access.displayName ?? 'نام ثبت نشده'}</td>
                 <td className="px-4 py-4"><bdi dir="ltr">{access.mobile}</bdi></td>
                 <td className="px-4 py-4"><RoleLabel role={access.role} /></td>
+                <td className="whitespace-nowrap px-4 py-4">
+                  {access.lastVisitedAt ? formatPersianDateTime(access.lastVisitedAt) : 'هنوز وارد نشده'}
+                </td>
                 <td className="whitespace-nowrap px-4 py-4">{formatPersianDateTime(access.createdAt)}</td>
                 <td className="max-w-xs px-4 py-4">
                   <AccessAction access={access} pending={pending} onRevoke={onRevoke} />

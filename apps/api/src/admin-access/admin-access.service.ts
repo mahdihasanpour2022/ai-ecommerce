@@ -12,7 +12,10 @@ export class AdminAccessService {
   }
 
   create(input: CreateAdminAccessInput): Promise<AdminAccessResponseDto> {
-    return this.repository.createOrReenable(input.mobile);
+    return this.repository.createOrReenable(
+      input.mobile,
+      `${input.firstName} ${input.lastName}`,
+    );
   }
 
   revoke(id: string): Promise<void> {

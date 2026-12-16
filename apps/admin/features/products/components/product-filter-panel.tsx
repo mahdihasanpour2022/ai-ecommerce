@@ -156,9 +156,6 @@ export function ProductFilterPanel({ filters, onApply, onClear }: ProductFilterP
                     </UiForm.Select>
                   )}
                 />
-                {categories.isError ? (
-                  <UiForm.Error>دریافت دسته‌بندی‌ها ناموفق بود.</UiForm.Error>
-                ) : null}
               </UiForm.Field>
 
               <UiForm.Field>
@@ -187,7 +184,6 @@ export function ProductFilterPanel({ filters, onApply, onClear }: ProductFilterP
                     </UiForm.Select>
                   )}
                 />
-                {sizes.isError ? <UiForm.Error>دریافت سایزها ناموفق بود.</UiForm.Error> : null}
               </UiForm.Field>
 
               <UiForm.Field>
@@ -211,7 +207,6 @@ export function ProductFilterPanel({ filters, onApply, onClear }: ProductFilterP
                     </UiForm.Select>
                   )}
                 />
-                {colors.isError ? <UiForm.Error>دریافت رنگ‌ها ناموفق بود.</UiForm.Error> : null}
               </UiForm.Field>
 
               <UiForm.Field>
@@ -239,7 +234,6 @@ export function ProductFilterPanel({ filters, onApply, onClear }: ProductFilterP
                     </UiForm.Select>
                   )}
                 />
-                {statuses.isError ? <UiForm.Error>دریافت وضعیت‌ها ناموفق بود.</UiForm.Error> : null}
               </UiForm.Field>
 
               <UiForm.Field>

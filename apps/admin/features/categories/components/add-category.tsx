@@ -2,8 +2,9 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import { App } from 'antd';
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
+import { normalizeHttpFailure } from '@/app/http/http-client';
 import { UiButton } from '../../../app/components/shared/ui-button';
 import { UiForm } from '../../../app/components/shared/ui-form';
 import { UiImageInput } from '../../../app/components/shared/ui-image-input';
@@ -20,7 +21,6 @@ export default function AddCategory({ onCreated }: Readonly<{ onCreated?: () => 
   const [open, setOpen] = useState(false);
   const [imageInputKey, setImageInputKey] = useState(0);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const submissionErrorRef = useRef<HTMLParagraphElement>(null);
   const { message } = App.useApp();
   const categories = useGetCategories({ page: 1, pageSize: CATEGORY_OPTIONS_PAGE_SIZE });
   const createCategory = useCreateCategory();
@@ -39,10 +39,6 @@ export default function AddCategory({ onCreated }: Readonly<{ onCreated?: () => 
     shouldFocusError: true,
   });
   const submitting = createCategory.isPending || isSubmitting;
-
-  useEffect(() => {
-    if (createCategory.error) submissionErrorRef.current?.focus();
-  }, [createCategory.error]);
 
   const close = () => {
     if (submitting) return;
@@ -64,8 +60,11 @@ export default function AddCategory({ onCreated }: Readonly<{ onCreated?: () => 
       setOpen(false);
       onCreated?.();
       await message.success(response.message);
-    } catch {
-      return;
+    } catch (error) {
+      await message.error({
+        key: 'category-create-error',
+        content: normalizeHttpFailure(error).message,
+      });
     }
   });
 
@@ -174,12 +173,6 @@ export default function AddCategory({ onCreated }: Readonly<{ onCreated?: () => 
               <UiForm.Error id="category-parent-error">{errors.parentId.message}</UiForm.Error>
             ) : null}
           </UiForm.Field>
-
-          {createCategory.error ? (
-            <UiForm.SubmissionError ref={submissionErrorRef}>
-              {createCategory.error.message}
-            </UiForm.SubmissionError>
-          ) : null}
 
           <UiForm.Actions>
             <UiButton variant="secondary" disabled={submitting} onClick={close}>

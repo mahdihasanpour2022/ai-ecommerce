@@ -21,7 +21,13 @@ export class AdminAccessRepository {
       select: {
         id: true,
         mobile: true,
+        displayName: true,
         createdAt: true,
+        sessions: {
+          orderBy: { lastUsedAt: 'desc' },
+          take: 1,
+          select: { lastUsedAt: true },
+        },
         roles: {
           where: { role: { code: { in: [...ACCESS_ROLE_CODES] } } },
           select: { role: { select: { code: true } } },
@@ -32,7 +38,7 @@ export class AdminAccessRepository {
   }
 
   // قفل تراکنشی موبایل، نتیجه درخواست‌های هم‌زمان create و re-enable را قطعی می‌کند.
-  async createOrReenable(mobile: string): Promise<AdminAccessResponseDto> {
+  async createOrReenable(mobile: string, displayName: string): Promise<AdminAccessResponseDto> {
     try {
       return await this.prisma.$transaction(async (transaction) => {
         await transaction.$queryRaw`
@@ -55,22 +61,50 @@ export class AdminAccessRepository {
         const admin =
           existing === null
             ? await transaction.adminUser.create({
-                data: { mobile, roles: { create: { roleId: role.id } } },
-                select: { id: true, mobile: true, createdAt: true },
+                data: { mobile, displayName, roles: { create: { roleId: role.id } } },
+                select: {
+                  id: true,
+                  mobile: true,
+                  displayName: true,
+                  createdAt: true,
+                  sessions: {
+                    orderBy: { lastUsedAt: 'desc' },
+                    take: 1,
+                    select: { lastUsedAt: true },
+                  },
+                },
               })
             : await transaction.adminUser.update({
                 where: { id: existing.id },
                 data: {
                   disabledAt: null,
+                  displayName,
                   roles: {
                     deleteMany: {},
                     create: { roleId: role.id },
                   },
                 },
-                select: { id: true, mobile: true, createdAt: true },
+                select: {
+                  id: true,
+                  mobile: true,
+                  displayName: true,
+                  createdAt: true,
+                  sessions: {
+                    orderBy: { lastUsedAt: 'desc' },
+                    take: 1,
+                    select: { lastUsedAt: true },
+                  },
+                },
               });
 
-        return { ...admin, role: 'ADMIN' };
+        return {
+          id: admin.id,
+          mobile: admin.mobile,
+          displayName: admin.displayName,
+          role: 'ADMIN',
+          createdAt: admin.createdAt,
+          lastVisitedAt: admin.sessions[0]?.lastUsedAt ?? null,
+        };
       });
     } catch (error) {
       if (error instanceof AdminAccessError) throw error;
@@ -122,12 +156,21 @@ export class AdminAccessRepository {
   private toResponse(admin: {
     readonly id: string;
     readonly mobile: string;
+    readonly displayName: string | null;
     readonly createdAt: Date;
+    readonly sessions: readonly { readonly lastUsedAt: Date }[];
     readonly roles: readonly { readonly role: { readonly code: string } }[];
   }): AdminAccessResponseDto {
     const role = admin.roles.some(({ role: item }) => item.code === 'SUPER_ADMIN')
       ? 'SUPER_ADMIN'
       : 'ADMIN';
-    return { id: admin.id, mobile: admin.mobile, role, createdAt: admin.createdAt };
+    return {
+      id: admin.id,
+      mobile: admin.mobile,
+      displayName: admin.displayName,
+      role,
+      createdAt: admin.createdAt,
+      lastVisitedAt: admin.sessions[0]?.lastUsedAt ?? null,
+    };
   }
 }

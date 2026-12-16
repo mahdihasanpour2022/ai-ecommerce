@@ -27,17 +27,18 @@ export function CreateAdminAccessModal({
     handleSubmit,
     register,
     reset,
-    formState: { errors, isSubmitting },
+    formState: { errors, isSubmitting, isValid },
   } = useForm<AdminAccessFormValues>({
     resolver: zodResolver(adminAccessSchema),
-    defaultValues: { mobile: '' },
-    mode: 'onSubmit',
+    defaultValues: { firstName: '', lastName: '', mobile: '' },
+    mode: 'onChange',
+    reValidateMode: 'onChange',
     shouldFocusError: true,
   });
   const submitting = pending || isSubmitting;
 
   useEffect(() => {
-    if (open) reset({ mobile: '' });
+    if (open) reset({ firstName: '', lastName: '', mobile: '' });
   }, [open, reset]);
 
   const close = () => {
@@ -59,6 +60,44 @@ export function CreateAdminAccessModal({
       }}
     >
       <UiForm.Root onSubmit={(event) => void handleSubmit(onSubmit)(event)}>
+        <div className="grid gap-4 sm:grid-cols-2">
+          <UiForm.Field>
+            <UiForm.Label htmlFor="admin-access-first-name">نام</UiForm.Label>
+            <UiForm.TextInput
+              id="admin-access-first-name"
+              autoComplete="given-name"
+              maxLength={50}
+              required
+              disabled={submitting}
+              aria-invalid={errors.firstName ? 'true' : 'false'}
+              aria-describedby={errors.firstName ? 'admin-access-first-name-error' : undefined}
+              {...register('firstName')}
+            />
+            {errors.firstName ? (
+              <UiForm.Error id="admin-access-first-name-error">
+                {errors.firstName.message}
+              </UiForm.Error>
+            ) : null}
+          </UiForm.Field>
+          <UiForm.Field>
+            <UiForm.Label htmlFor="admin-access-last-name">نام خانوادگی</UiForm.Label>
+            <UiForm.TextInput
+              id="admin-access-last-name"
+              autoComplete="family-name"
+              maxLength={50}
+              required
+              disabled={submitting}
+              aria-invalid={errors.lastName ? 'true' : 'false'}
+              aria-describedby={errors.lastName ? 'admin-access-last-name-error' : undefined}
+              {...register('lastName')}
+            />
+            {errors.lastName ? (
+              <UiForm.Error id="admin-access-last-name-error">
+                {errors.lastName.message}
+              </UiForm.Error>
+            ) : null}
+          </UiForm.Field>
+        </div>
         <UiForm.Field>
           <UiForm.Label htmlFor="admin-access-mobile">شماره موبایل</UiForm.Label>
           <UiForm.TextInput
@@ -66,7 +105,10 @@ export function CreateAdminAccessModal({
             dir="ltr"
             inputMode="tel"
             autoComplete="tel"
-            placeholder="09123456789"
+            placeholder="شماره تلفن همراه خود را وارد کنید..."
+            className="text-xs! placeholder:text-gray-400!"
+            style={{ direction: 'rtl' }}
+            required
             disabled={submitting}
             aria-invalid={errors.mobile ? 'true' : 'false'}
             aria-describedby={errors.mobile ? 'admin-access-mobile-error' : undefined}
@@ -80,7 +122,7 @@ export function CreateAdminAccessModal({
           <UiButton type="button" variant="secondary" disabled={submitting} onClick={close}>
             انصراف
           </UiButton>
-          <UiButton type="submit" loading={submitting}>
+          <UiButton type="submit" loading={submitting} disabled={!isValid || submitting}>
             {submitting ? 'در حال ایجاد…' : 'ایجاد دسترسی'}
           </UiButton>
         </UiForm.Actions>

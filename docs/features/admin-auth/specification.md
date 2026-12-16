@@ -68,6 +68,8 @@ Under `/api/v1`:
 - `POST /auth/refresh`: validate the refresh cookie/session/CSRF as approved, rotate atomically, and issue replacement credentials.
 - `POST /auth/logout`: revoke the current session refresh capability and expire its authentication cookies; repeated logout behavior must be safely defined.
 - `GET /auth/me`: return `{ admin: { id, mobile, displayName? }, authorization: { roles, permissions } }`, with canonical mobile, sorted/deduplicated effective strings, and no token/session secret. Both `SUPER_ADMIN` and `ADMIN` require `admin.access`; only `SUPER_ADMIN` receives `admin.access.manage`.
+- `GET /admin-access`: return active `ADMIN` and `SUPER_ADMIN` identities with canonical mobile, optional `displayName`, Role, creation time, and nullable latest session activity as `lastVisitedAt`.
+- `POST /admin-access`: accept exact `{ mobile, firstName, lastName }`; require normalized Persian-only names, persist their combined value as `displayName`, and create or re-enable only the fixed `ADMIN` Role.
 
 The final runtime and OpenAPI contract contains no email/username/password login endpoint or fallback. Temporary coexistence during the staged switch is not a supported final behavior.
 
@@ -79,7 +81,7 @@ Each endpoint's implementation task has Swagger/OpenAPI impact. Its generated co
 
 The browser sends eligible cookies to the same-origin Admin BFF; JavaScript does not read either authentication token or construct a Bearer header. The default timeout is 20 seconds and may be overridden for a justified endpoint. Server responses store the session-bound CSRF token in a readable host-only `SameSite=Strict` cookie; the frontend sends it in `X-CSRF-Token` on every unsafe request and never stores it in Web Storage. `proxy.ts` resolves protected entry before rendering and seeds the safe current snapshot without browser `/auth/csrf` plus `/auth/me` bootstrap calls.
 
-The existing `/login` route is a two-stage mobile-to-OTP flow and recovers its authoritative stage through `/auth/otp/flow` on reload. It displays `403 ADMIN_ACCESS_REQUIRED` using the Backend Persian message without a frontend translation map. The authenticated header displays `displayName ?? mobile`; mobile text uses an explicit left-to-right bidi boundary. The `/access-management` navigation and route content are visible only with the `admin.access.manage` snapshot, while the Backend guard remains authoritative.
+The existing `/login` route is a two-stage mobile-to-OTP flow and recovers its authoritative stage through `/auth/otp/flow` on reload. It displays `403 ADMIN_ACCESS_REQUIRED` using the Backend Persian message without a frontend translation map. The authenticated header displays `displayName ?? mobile`; mobile text uses an explicit left-to-right bidi boundary. The `/access-management` navigation and route content are visible only with the `admin.access.manage` snapshot, while the Backend guard remains authoritative. Its create form requires first name, last name, and mobile before enabling submission; both names accept Persian letters only. The responsive list shows the combined name and the latest visit for both Admin Roles, with an explicit never-visited state.
 
 Return destinations are allowlisted application-relative paths only. Absolute/protocol-relative URLs, backslashes, control characters, and unknown routes fall back to the protected Admin home.
 

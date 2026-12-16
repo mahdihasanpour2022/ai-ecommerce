@@ -13,7 +13,22 @@ function normalizeMobile(value: string): string {
   return digits;
 }
 
+const PERSIAN_NAME_PATTERN = /^[آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی]+(?:[ ‌][آابپتثجچحخدذرزژسشصضطظعغفقکگلمنوهی]+)*$/u;
+
+const persianName = (label: string) => z
+  .string()
+  .transform((value) => value.trim().replace(/\s+/gu, ' '))
+  .pipe(
+    z
+      .string()
+      .min(1, `${label} را وارد کنید.`)
+      .max(50, `${label} نمی‌تواند بیشتر از ۵۰ نویسه باشد.`)
+      .regex(PERSIAN_NAME_PATTERN, `${label} باید فقط با حروف فارسی نوشته شود.`),
+  );
+
 export const adminAccessSchema = z.object({
+  firstName: persianName('نام'),
+  lastName: persianName('نام خانوادگی'),
   mobile: z
     .string()
     .transform(normalizeMobile)

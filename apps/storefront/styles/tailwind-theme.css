@@ -15,6 +15,7 @@
   --color-nice-blue: var(--nice-blue);
 
   --shadow-product-card: 0 1px 7px 4px rgba(0, 0, 0, 0.05);
+  --shadow-product-card-inset: inset 0 0px 8px 4px rgba(0, 0, 0, 0.05);
 
   --font-sans: var(--font-iran-sans), Tahoma, Arial, sans-serif;
   --font-mono: Tahoma, ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;

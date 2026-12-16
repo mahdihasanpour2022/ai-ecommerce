@@ -84,23 +84,6 @@ function ErrorMessage({ className, role = 'alert', ...attributes }: HTMLAttribut
   );
 }
 
-const SubmissionError = forwardRef<HTMLParagraphElement, HTMLAttributes<HTMLParagraphElement>>(
-  function UiFormSubmissionError({ className, role = 'alert', ...attributes }, ref) {
-    return (
-      <p
-        ref={ref}
-        className={classNames(
-          'm-0 rounded-xl border-s-4 border-danger bg-red-50 px-4 py-3 text-sm leading-7 text-red-900 dark:bg-red-950/30 dark:text-red-200',
-          className,
-        )}
-        role={role}
-        tabIndex={-1}
-        {...attributes}
-      />
-    );
-  },
-);
-
 function Actions({ className, ...attributes }: HTMLAttributes<HTMLDivElement>) {
   return (
     <div
@@ -119,6 +102,5 @@ export const UiForm = {
   Select,
   Option,
   Error: ErrorMessage,
-  SubmissionError,
   Actions,
 } as const;

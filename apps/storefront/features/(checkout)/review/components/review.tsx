@@ -102,7 +102,7 @@ export const Review = () => {
         <UiHeading type="h2" variant="style_1" className="text-base whitespace-normal">
           اقلام سفارش
         </UiHeading>
-        <ul className="border-border mt-4 grid max-h-52 grid-cols-1 gap-3 overflow-y-auto rounded-xl border p-1 xl:grid-cols-2">
+        <ul className="border-border shadow-product-card-inset mt-4 grid max-h-52 grid-cols-1 gap-3 overflow-y-auto rounded-r-xl border p-6 xl:grid-cols-2">
           {cart.items.map((item) => (
             <li
               key={item.cartItemId}
@@ -194,7 +194,6 @@ export const Review = () => {
           </dl>
         </article>
       </div>
-
     </section>
   );
 };

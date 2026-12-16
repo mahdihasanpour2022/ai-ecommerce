@@ -25,10 +25,10 @@ export const OurSuggestion = () => {
       </div>
       {isLoading ? (
         <div className="h-64 w-full">
-          <Skeleton className="h-full w-full bg-gray-200" />
+          <Skeleton className="h-full w-full bg-gray-200 rounded-none!" />
         </div>
       ) : (
-        <div className="grid h-fit w-full grid-cols-5 gap-0">
+        <div className="grid h-fit w-full md:grid-cols-5 grid-cols-2 gap-0">
           {ourSuggestProducts.map((product) => (
             <CollectionProductCard
               key={product.id}

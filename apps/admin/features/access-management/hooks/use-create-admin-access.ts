@@ -13,7 +13,7 @@ export function useCreateAdminAccess() {
     request: {
       method: 'post',
       url: '/admin-access',
-      body: ({ mobile }) => ({ mobile }),
+      body: ({ mobile, firstName, lastName }) => ({ mobile, firstName, lastName }),
     },
     invalidateQueryKeys: [adminAccessKeys.list()],
   });

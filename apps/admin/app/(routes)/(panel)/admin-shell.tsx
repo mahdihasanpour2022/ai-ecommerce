@@ -1,28 +1,28 @@
 'use client';
-import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
-import type { ReactNode } from 'react';
-import { useEffect } from 'react';
 import { useAuth } from '@/app/auth/auth-provider';
 import { loginDestination } from '@/app/auth/return-destination';
 import { LogoutButton } from '@/app/components/logout-button';
 import { classNames } from '@/app/components/shared/class-names';
 import { StatusPanel } from '@/app/components/status-panel';
 import { ThemeToggle } from '@/app/components/theme-toggle';
+import Link from 'next/link';
+import { usePathname, useRouter } from 'next/navigation';
+import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 
 const routes = [
   { name: 'صفحه اصلی', href: '/' },
-  { name: 'مدیریت دسته‌بندی‌ها', href: '/categories' },
-  { name: 'مدیریت محصولات', href: '/products' },
-  { name: 'مدیریت بنرها', href: '/banners' },
-  { name: 'مدیریت رنگ‌ها', href: '/colors' },
-  { name: 'مدیریت سایزها', href: '/sizes' },
-  { name: 'مدیریت تگ‌ها', href: '/tags' },
   {
     name: 'مدیریت دسترسی‌ها',
     href: '/access-management',
     requiredPermission: 'admin.access.manage',
   },
+  { name: 'مدیریت بنرها', href: '/banners' },
+  { name: 'مدیریت دسته‌بندی‌ها', href: '/categories' },
+  { name: 'مدیریت محصولات', href: '/products' },
+  { name: 'مدیریت رنگ‌ها', href: '/colors' },
+  { name: 'مدیریت سایزها', href: '/sizes' },
+  { name: 'مدیریت تگ‌ها', href: '/tags' },
 ] as const;
 
 interface AdminNavigationProps {
@@ -43,7 +43,7 @@ export function AdminNavigation({ pathname, permissions }: AdminNavigationProps)
             key={route.name}
             className={classNames(
               'flex min-h-11 items-center rounded-xl px-3 py-2.5 font-bold no-underline transition-colors',
-              pathname === route.href ? 'bg-brand-soft text-brand-ink' : 'text-muted',
+              pathname === route.href ? 'text-brand-soft/80' : 'text-muted',
             )}
             href={route.href}
             aria-current={pathname === route.href ? 'page' : undefined}

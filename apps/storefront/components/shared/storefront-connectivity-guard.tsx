@@ -75,7 +75,11 @@ export function StorefrontConnectivityGuard({ children }: Readonly<{ children: R
   }, [checkConnection]);
 
   if (status === 'checking') {
-    return <UiLoading fullscreen message="" />;
+    return (
+      <div className="flex max-h-screen! max-w-screen! items-center justify-center">
+        <UiLoading fullscreen message=''/>
+      </div>
+    );
   }
 
   if (status === 'offline') {

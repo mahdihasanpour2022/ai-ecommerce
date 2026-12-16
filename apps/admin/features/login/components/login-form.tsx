@@ -46,7 +46,8 @@ export function LoginForm(props: LoginFormProps) {
             dir="ltr"
             required
             maxLength={14}
-            placeholder="۰۹۱۲۱۲۳۴۵۶۷"
+            placeholder="۰۹***********"
+            className="placeholder:text-gray-300!"
             aria-invalid={mobileForm.formState.errors.mobile ? 'true' : 'false'}
             aria-describedby={mobileForm.formState.errors.mobile ? 'mobile-error' : undefined}
             disabled={requestPending}
@@ -58,9 +59,6 @@ export function LoginForm(props: LoginFormProps) {
             </UiForm.Error>
           ) : null}
         </UiForm.Field>
-        {props.error ? (
-          <UiForm.SubmissionError id="login-error">{props.error}</UiForm.SubmissionError>
-        ) : null}
         <UiButton
           className="w-full"
           type="submit"
@@ -79,7 +77,7 @@ export function LoginForm(props: LoginFormProps) {
   });
   return (
     <UiForm.Root className="mt-6 gap-4" onSubmit={(event) => void submitOtp(event)}>
-      <p className="m-0 text-sm leading-7 text-muted">
+      <p className="text-muted m-0 text-sm leading-7">
         کد ارسال‌شده به <bdi dir="ltr">{props.flow.maskedMobile}</bdi> را وارد کنید.
       </p>
       <UiForm.Field>
@@ -106,15 +104,7 @@ export function LoginForm(props: LoginFormProps) {
           </UiForm.Error>
         ) : null}
       </UiForm.Field>
-      {props.error ? (
-        <UiForm.SubmissionError id="login-error">{props.error}</UiForm.SubmissionError>
-      ) : null}
-      <UiButton
-        className="w-full"
-        type="submit"
-        disabled={verifyPending}
-        loading={verifyPending}
-      >
+      <UiButton className="w-full" type="submit" disabled={verifyPending} loading={verifyPending}>
         {verifyPending ? 'در حال بررسی…' : 'تأیید و ورود'}
       </UiButton>
     </UiForm.Root>

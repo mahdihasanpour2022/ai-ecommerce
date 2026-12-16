@@ -1,15 +1,15 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
-import { useEffect } from 'react';
-import { App } from 'antd';
 import { useAuth } from '@/app/auth/auth-provider';
 import { safeReturnDestination } from '@/app/auth/return-destination';
-import { ThemeToggle } from '@/app/components/theme-toggle';
 import { StatusPanel } from '@/app/components/status-panel';
-import { AdminHttpError } from '@/app/http/http-client';
+import { ThemeToggle } from '@/app/components/theme-toggle';
+import { normalizeHttpFailure } from '@/app/http/http-client';
 import { LoginForm } from '@/features/login/components/login-form';
 import type { MobileLoginValues, OtpLoginValues } from '@/features/login/schemas/login-schema';
+import { App } from 'antd';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
 export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>) {
   const router = useRouter();
@@ -21,25 +21,15 @@ export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>)
     if (state.phase === 'authenticated') router.replace(destination);
   }, [destination, router, state.phase]);
 
-  useEffect(() => {
-    if (state.phase === 'unauthenticated' && state.message) {
-      document.getElementById('login-error')?.focus();
-    }
-  }, [state]);
-
   async function handleOtpRequest(values: MobileLoginValues) {
     if (state.phase !== 'unauthenticated' || state.submitting !== null) return;
     try {
       await requestOtp(values.mobile);
     } catch (error) {
-      if (
-        error instanceof AdminHttpError &&
-        error.status === 403 &&
-        error.code === 'ADMIN_ACCESS_REQUIRED'
-      ) {
-        await message.error(error.message);
-      }
-      // The provider exposes only the safe, localized failure state.
+      await message.error({
+        key: 'admin-login-request-error',
+        content: normalizeHttpFailure(error).message,
+      });
     }
   }
 
@@ -47,8 +37,11 @@ export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>)
     if (state.phase !== 'unauthenticated' || state.submitting !== null) return;
     try {
       await verifyOtp(values.code);
-    } catch {
-      // The provider exposes only the safe, localized failure state.
+    } catch (error) {
+      await message.error({
+        key: 'admin-login-verification-error',
+        content: normalizeHttpFailure(error).message,
+      });
     }
   }
 
@@ -58,19 +51,19 @@ export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>)
   }
 
   return (
-    <main className="grid min-h-screen items-start bg-surface p-0 md:place-items-center md:bg-login-page md:p-6 lg:p-8">
+    <main className="bg-surface md:bg-login-page grid min-h-screen items-start p-0 md:place-items-center md:p-6 lg:p-8">
       <section
-        className="grid min-h-screen w-full grid-cols-1 border-0 bg-surface shadow-none md:min-h-login-shell md:max-w-login-shell md:grid-cols-login-shell md:overflow-hidden md:rounded-3xl md:border md:border-border md:shadow-login-shell"
+        className="bg-surface md:min-h-login-shell md:max-w-login-shell md:grid-cols-login-shell md:border-border md:shadow-login-shell grid min-h-screen w-full grid-cols-1 border-0 shadow-none md:overflow-hidden md:rounded-3xl md:border"
         aria-labelledby="login-title"
       >
         <div className="flex min-h-screen min-w-0 flex-col p-6 sm:p-10 md:min-h-0 lg:p-12">
           <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3 text-sm font-extrabold text-foreground">
+            <div className="text-foreground flex items-center gap-3 text-sm font-extrabold">
               <span
-                className="grid size-8 place-items-center rounded-xl bg-login-mark text-white shadow-login-mark"
+                className="bg-login-mark shadow-login-mark grid size-8 place-items-center rounded-xl text-white"
                 aria-hidden="true"
               >
-                ن
+                elix
               </span>
               <span>پنل مدیریت فروشگاه</span>
             </div>
@@ -78,13 +71,13 @@ export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>)
           </div>
           <div className="my-auto w-full max-w-sm py-8">
             <h1
-              className="m-0 text-2xl font-bold leading-snug tracking-tight lg:text-3xl"
+              className="m-0 text-2xl leading-snug font-bold tracking-tight lg:text-3xl"
               id="login-title"
             >
               ورود به پنل مدیریت
             </h1>
-            <p className="mb-0 mt-2 text-sm leading-8 text-muted">
-              شماره موبایل دارای دسترسی را وارد کنید تا کد ورود برای شما ارسال شود.
+            <p className="text-muted mt-2 mb-0 text-sm leading-8">
+              شماره موبایل خود را جهت ارسال کد وارد کنید.
             </p>
             <LoginForm
               flow={state.flow}
@@ -96,18 +89,18 @@ export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>)
           </div>
         </div>
         <aside
-          className="relative hidden min-w-0 flex-col justify-center overflow-hidden bg-login-showcase p-8 text-white isolate md:flex lg:p-16"
+          className="bg-login-showcase relative isolate hidden min-w-0 flex-col justify-center overflow-hidden p-8 text-white md:flex lg:p-16"
           aria-hidden="true"
         >
-          <div className="absolute -top-32 -right-44 -z-10 size-128 rounded-full border border-white/15 shadow-login-glow" />
+          <div className="shadow-login-glow absolute -top-32 -right-44 -z-10 size-128 rounded-full border border-white/15" />
           <div className="max-w-lg">
             <span className="inline-flex rounded-full border border-white/25 bg-white/10 px-3 py-1.5 text-xs font-bold">
               مدیریت یکپارچه
             </span>
-            <h2 className="mb-0 mt-3 text-3xl font-black leading-relaxed lg:text-4xl">
+            <h2 className="mt-3 mb-0 text-3xl leading-relaxed font-black lg:text-4xl">
               فروشگاهتان را مدیریت کنید
             </h2>
-            <p className="mb-0 mt-3 max-w-md text-sm leading-8 text-white/80">
+            <p className="mt-3 mb-0 max-w-md text-sm leading-8 text-white/80">
               محصولات، موجودی و عملکرد فروش در یک فضای ساده و حرفه‌ای.
             </p>
           </div>
