@@ -377,6 +377,7 @@ export function ProductTable({
       title: 'عملیات',
       key: 'actions',
       align: 'center',
+      fixed: 'right',
       render: (_value, product) => (
         <ProductActionMenu
           product={product}
