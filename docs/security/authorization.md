@@ -6,14 +6,16 @@ Use backend-enforced role-based access control (RBAC) for the independent Admin 
 
 The approved Admin access contract has two Roles: `SUPER_ADMIN` and `ADMIN`. An active Admin must hold effective `admin.access` to receive an Admin OTP, establish a session, or continue Admin application access. `/auth/me`, Bootstrap, and OTP verification return `id`, canonical `mobile`, and optional `displayName` as safe Admin identity plus sorted, deduplicated `roles` and effective `permissions` string arrays; they never return a wildcard or treat frontend state as authority.
 
-The accepted permission registry is `admin.access`, `admin.access.manage`, `catalog.read`, `catalog.manage`, `inventory.update`, `product.media.manage`, and `settings.price.display.unit.update`. The grants are fixed as follows:
+The accepted permission registry is `admin.access`, `admin.access.manage`, `catalog.read`, `catalog.manage`, `customer.read`, `inventory.update`, `product.media.manage`, and `settings.price.display.unit.update`. The grants are fixed as follows:
 
 | Role          | Effective permissions                                                                                                                                                                  |
 | ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `SUPER_ADMIN` | Every registered permission, including `admin.access.manage`, through explicit persisted grants                                                                                        |
-| `ADMIN`       | `admin.access`, `catalog.read`, `catalog.manage`, `inventory.update`, `product.media.manage`, and `settings.price.display.unit.update`; never `admin.access.manage`                    |
+| `SUPER_ADMIN` | Every registered permission, including `admin.access.manage` and `customer.read`, through explicit persisted grants                                                                    |
+| `ADMIN`       | `admin.access`, `catalog.read`, `catalog.manage`, `customer.read`, `inventory.update`, `product.media.manage`, and `settings.price.display.unit.update`; never `admin.access.manage`    |
 
 `admin.access.manage` is the Backend authority for listing, creating, re-enabling, and revoking Admin access. Its UI route and navigation visibility are usability controls for `SUPER_ADMIN`, not substitutes for the Backend guard. The access-management API can create or re-enable only `ADMIN`; it cannot create, promote, or revoke `SUPER_ADMIN`. Super Admin provisioning or transfer remains restricted to the trusted operational command and one or two environment-supplied canonical mobile numbers.
+
+`customer.read` is the Backend authority for reading the registered-customer list and is granted only to `ADMIN` and `SUPER_ADMIN`. The customer-management guard resolves current effective permissions for every request, fails closed when the permission is absent, and the response contract must never expose Customer Session secrets or recovery data.
 
 Revoking an `ADMIN` is a soft disable: set `disabledAt`, invalidate open Admin OTP challenges, and revoke all active sessions in one transaction. `SUPER_ADMIN` rows remain visible but cannot be revoked through the ordinary access-management operation. Public Active-catalog and display-setting reads continue to use explicit public DTOs and require no Admin permission.
 

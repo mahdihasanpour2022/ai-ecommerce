@@ -7,6 +7,7 @@ const REQUIRED_SUPER_ADMIN_PERMISSION_CODES = [
   'admin.access.manage',
   'catalog.read',
   'catalog.manage',
+  'customer.read',
   'inventory.update',
   'product.media.manage',
   'settings.price.display.unit.update',
