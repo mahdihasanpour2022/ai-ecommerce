@@ -9,6 +9,7 @@ import { ConfigurationModule } from './config/configuration.module.js';
 import type { ApiEnvironment } from './config/environment.js';
 import { CustomerAuthenticationModule } from './customer-authentication/customer-authentication.module.js';
 import { CustomerAddressModule } from './customer-address/customer-address.module.js';
+import { CustomerManagementModule } from './customer-management/customer-management.module.js';
 import { DatabaseModule } from './database/database.module.js';
 import { FavoriteModule } from './favorite/favorite.module.js';
 import { LocationModule } from './location/location.module.js';
@@ -28,6 +29,7 @@ export class AppModule {
         AdminAccessModule,
         CustomerAuthenticationModule,
         CustomerAddressModule,
+        CustomerManagementModule,
         CatalogModule,
         CartModule,
         CheckoutDraftModule,
