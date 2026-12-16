@@ -80,11 +80,8 @@ enum CheckoutDraftStatus {
 
 model AdminUser {
   id            String              @id(map: "admin_users_pkey") @default(uuid()) @db.Uuid
-  mobile        String?             @unique(map: "admin_users_mobile_key") @db.VarChar(13)
-  email         String?             @unique(map: "admin_users_email_key") @db.VarChar(254)
-  username      String?             @unique(map: "admin_users_username_key") @db.VarChar(20)
+  mobile        String              @unique(map: "admin_users_mobile_key") @db.VarChar(13)
   displayName   String?             @map("display_name") @db.VarChar(120)
-  passwordHash  String?             @map("password_hash") @db.VarChar(255)
   disabledAt    DateTime?           @map("disabled_at") @db.Timestamptz(3)
   createdAt     DateTime            @default(now()) @map("created_at") @db.Timestamptz(3)
   updatedAt     DateTime            @updatedAt @map("updated_at") @db.Timestamptz(3)
@@ -182,17 +179,6 @@ model RefreshToken {
   @@index([expiresAt], map: "refresh_tokens_expires_at_idx")
   @@index([recoveryExpiresAt], map: "refresh_tokens_recovery_expires_at_idx")
   @@map("refresh_tokens")
-}
-
-model AdminLoginThrottle {
-  identifierKey   Bytes     @id(map: "admin_login_throttles_pkey") @map("identifier_key") @db.ByteA
-  windowStartedAt DateTime? @map("window_started_at") @db.Timestamptz(3)
-  failureCount    Int       @default(0) @map("failure_count")
-  delayUntil      DateTime? @map("delay_until") @db.Timestamptz(3)
-  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(3)
-
-  @@index([updatedAt], map: "admin_login_throttles_updated_at_idx")
-  @@map("admin_login_throttles")
 }
 
 model AuthSessionRefreshThrottle {

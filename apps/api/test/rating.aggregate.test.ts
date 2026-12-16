@@ -12,12 +12,12 @@ void describe('Product rating batched aggregate query', () => {
     let queryCount = 0;
     const client = {
       // اجرای query را می‌شمارد تا رشد تعداد محصولات باعث الگوی N+1 نشود.
-      $queryRaw: async () => {
+      $queryRaw: () => {
         queryCount += 1;
-        return [
+        return Promise.resolve([
           { productId: firstProductId, rateScore: 4.3, rateCount: 3 },
           { productId: secondProductId, rateScore: 5, rateCount: 1 },
-        ];
+        ]);
       },
     } as unknown as Pick<Prisma.TransactionClient, '$queryRaw'>;
 
@@ -32,9 +32,9 @@ void describe('Product rating batched aggregate query', () => {
     let queryCount = 0;
     const client = {
       // صفحه خالی نباید query تجمیعی بی‌استفاده به دیتابیس بفرستد.
-      $queryRaw: async () => {
+      $queryRaw: () => {
         queryCount += 1;
-        return [];
+        return Promise.resolve([]);
       },
     } as unknown as Pick<Prisma.TransactionClient, '$queryRaw'>;
 

@@ -74,13 +74,15 @@ void describe(
       });
       createdAdminIds.push(admin.id);
       const credentials = await crypto.issueLoginCredentials(admin.id);
+      const now = new Date();
       await prisma.authSession.create({
         data: {
           id: credentials.sessionId,
           adminUserId: admin.id,
           csrfTokenHash: credentials.csrfTokenHash,
           expiresAt: credentials.sessionExpiresAt,
-          lastUsedAt: new Date(),
+          createdAt: now,
+          lastUsedAt: now,
           refreshThrottle: { create: { windowStartedAt: null, attemptCount: 0 } },
         },
       });

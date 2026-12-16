@@ -8,7 +8,6 @@ import {
   timingSafeEqual,
 } from 'node:crypto';
 import { Inject, Injectable } from '@nestjs/common';
-import * as argon2 from 'argon2';
 import { SignJWT } from 'jose';
 
 import type { ApiEnvironment } from '../config/environment.js';
@@ -52,37 +51,7 @@ export interface StoredRecoveryEnvelope {
 
 @Injectable()
 export class AuthenticationCrypto {
-  private readonly dummyHash: Promise<string>;
-
-  constructor(@Inject(API_ENVIRONMENT) private readonly environment: ApiEnvironment) {
-    this.dummyHash = argon2.hash(randomBytes(32), this.argonOptions());
-  }
-
-  identifierKey(identifier: string): Uint8Array<ArrayBuffer> {
-    return Uint8Array.from(
-      createHmac('sha256', this.environment.authentication.loginThrottleHmacKey)
-        .update(identifier, 'utf8')
-        .digest(),
-    );
-  }
-
-  async verifyPassword(passwordHash: string | null, password: string): Promise<boolean> {
-    const hash = passwordHash ?? (await this.dummyHash);
-    try {
-      const valid = await argon2.verify(hash, password);
-      return passwordHash !== null && valid;
-    } catch {
-      return false;
-    }
-  }
-
-  passwordNeedsRehash(passwordHash: string): boolean {
-    return argon2.needsRehash(passwordHash, this.argonOptions());
-  }
-
-  async hashPassword(password: string): Promise<string> {
-    return argon2.hash(password, this.argonOptions());
-  }
+  constructor(@Inject(API_ENVIRONMENT) private readonly environment: ApiEnvironment) {}
 
   async issueLoginCredentials(
     adminUserId: string,
@@ -260,15 +229,4 @@ export class AuthenticationCrypto {
     return Uint8Array.from(createHash('sha256').update(value, 'utf8').digest());
   }
 
-  private argonOptions(): argon2.HashOptions & { raw: false } {
-    return {
-      raw: false,
-      type: argon2.argon2id,
-      version: 0x13,
-      memoryCost: this.environment.authentication.argon2MemoryKiB,
-      timeCost: this.environment.authentication.argon2TimeCost,
-      parallelism: this.environment.authentication.argon2Parallelism,
-      hashLength: 32,
-    };
-  }
 }

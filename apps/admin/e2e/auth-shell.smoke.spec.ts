@@ -17,6 +17,8 @@ test('validates mobile, preserves 403, verifies OTP, and navigates safely', asyn
   const mobile = page.getByRole('textbox', { name: 'شماره موبایل' });
   await page.evaluate(() => (document.activeElement as HTMLElement | null)?.blur());
   await page.keyboard.press('Tab');
+  await expect(page.locator('button[aria-pressed]')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(mobile).toBeFocused();
 
   await page.getByRole('button', { name: 'دریافت کد ورود' }).click();
@@ -55,6 +57,36 @@ test('validates mobile, preserves 403, verifies OTP, and navigates safely', asyn
   await page.getByRole('button', { name: 'تأیید و ورود' }).click();
   await expect(page).toHaveURL('/');
   await expect(page.getByTestId('admin-shell')).toBeVisible();
+  const accessManagementLink = page.locator('a[href="/access-management"]');
+  await expect(accessManagementLink).toBeVisible();
+  await accessManagementLink.click();
+  await expect(page).toHaveURL('/access-management');
+  await expect(page.getByRole('row', { name: /\+989122222222/u })).toBeVisible();
+
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect(page.getByRole('main')).toBeVisible();
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      ),
+    ).toBe(false);
+  }
+
+  const themeToggle = page.locator('button[aria-pressed]');
+  await expect(themeToggle).toHaveAttribute('aria-pressed', 'false');
+  await themeToggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  for (const width of [360, 768, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth > document.documentElement.clientWidth,
+      ),
+    ).toBe(false);
+  }
+  await themeToggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
 });
 
 test('renders Admin routes inside the shared authenticated shell', async ({ page }) => {
@@ -63,6 +95,7 @@ test('renders Admin routes inside the shared authenticated shell', async ({ page
     { name: 'admin_refresh_token', value: 'synthetic-refresh', domain: '127.0.0.1', path: '/' },
     { name: 'admin_access_token', value: 'synthetic-access', domain: '127.0.0.1', path: '/' },
     { name: 'e2e_auth', value: 'authenticated', domain: '127.0.0.1', path: '/' },
+    { name: 'e2e_role', value: 'admin', domain: '127.0.0.1', path: '/' },
   ]);
 
   await page.setViewportSize({ width: 375, height: 812 });
@@ -77,6 +110,12 @@ test('renders Admin routes inside the shared authenticated shell', async ({ page
     'page',
   );
   await expect(page.locator('a[href^="/catalog"]')).toHaveCount(0);
+  await expect(page.locator('a[href="/access-management"]')).toHaveCount(0);
+  await page.goto('/access-management');
+  await expect(
+    page.locator('section[role="alert"][aria-labelledby="access-forbidden-title"]'),
+  ).toBeVisible();
+  await page.goto('/');
 
   const shellStyles = await page.getByTestId('admin-shell').evaluate((element) => {
     const styles = getComputedStyle(element);

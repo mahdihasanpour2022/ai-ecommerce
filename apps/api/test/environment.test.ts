@@ -57,10 +57,6 @@ void describe('API environment parsing', () => {
       /^Error: Invalid CORS_ALLOWED_ORIGINS:/,
     );
     assert.throws(
-      () => parseEnvironment(validEnvironmentSource({ AUTH_LOGIN_THROTTLE_HMAC_KEY: 'short' })),
-      /^Error: Invalid AUTH_LOGIN_THROTTLE_HMAC_KEY:/,
-    );
-    assert.throws(
       () => parseEnvironment(validEnvironmentSource({ AUTH_JWT_ACTIVE_KID: 'untrusted-key-id' })),
       /^Error: Invalid AUTH_JWT_ACTIVE_KID:/,
     );
@@ -106,7 +102,7 @@ void describe('API environment parsing', () => {
       () =>
         parseEnvironment(
           validEnvironmentSource({
-            AUTH_CSRF_HMAC_KEYS: JSON.stringify({ shared: sharedKey }),
+            AUTH_CSRF_HMAC_KEYS: JSON.stringify({ shared: sharedKey, duplicate: sharedKey }),
             AUTH_CSRF_ACTIVE_KID: 'shared',
           }),
         ),
@@ -118,7 +114,7 @@ void describe('API environment parsing', () => {
           validEnvironmentSource({
             AUTH_REFRESH_RECOVERY_KEYRING: JSON.stringify({
               activeKid: 'shared',
-              keys: { shared: sharedKey },
+              keys: { shared: Buffer.alloc(32, 11).toString('base64') },
             }),
           }),
         ),

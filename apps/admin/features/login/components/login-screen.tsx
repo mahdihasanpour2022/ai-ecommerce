@@ -3,12 +3,13 @@
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 import { App } from 'antd';
-import { useAuth } from '../../../app/auth/auth-provider';
-import { safeReturnDestination } from '../../../app/auth/return-destination';
-import { StatusPanel } from '../../../app/components/status-panel';
-import { AdminHttpError } from '../../../app/http/http-client';
-import { LoginForm } from './login-form';
-import type { MobileLoginValues, OtpLoginValues } from '../schemas/login-schema';
+import { useAuth } from '@/app/auth/auth-provider';
+import { safeReturnDestination } from '@/app/auth/return-destination';
+import { ThemeToggle } from '@/app/components/theme-toggle';
+import { StatusPanel } from '@/app/components/status-panel';
+import { AdminHttpError } from '@/app/http/http-client';
+import { LoginForm } from '@/features/login/components/login-form';
+import type { MobileLoginValues, OtpLoginValues } from '@/features/login/schemas/login-schema';
 
 export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>) {
   const router = useRouter();
@@ -63,14 +64,17 @@ export function LoginScreen({ returnTo }: Readonly<{ returnTo: string | null }>)
         aria-labelledby="login-title"
       >
         <div className="flex min-h-screen min-w-0 flex-col p-6 sm:p-10 md:min-h-0 lg:p-12">
-          <div className="flex items-center gap-3 text-sm font-extrabold text-foreground">
-            <span
-              className="grid size-8 place-items-center rounded-xl bg-login-mark text-white shadow-login-mark"
-              aria-hidden="true"
-            >
-              ن
-            </span>
-            <span>پنل مدیریت فروشگاه</span>
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 text-sm font-extrabold text-foreground">
+              <span
+                className="grid size-8 place-items-center rounded-xl bg-login-mark text-white shadow-login-mark"
+                aria-hidden="true"
+              >
+                ن
+              </span>
+              <span>پنل مدیریت فروشگاه</span>
+            </div>
+            <ThemeToggle />
           </div>
           <div className="my-auto w-full max-w-sm py-8">
             <h1

@@ -1,5 +1,3 @@
-import * as argon2 from 'argon2';
-
 import type { PrismaClient, Prisma } from '../generated/prisma/client.js';
 import { normalizeIranianMobile } from '../otp/iranian-mobile.js';
 
@@ -14,14 +12,6 @@ const REQUIRED_SUPER_ADMIN_PERMISSION_CODES = [
   'settings.price.display.unit.update',
 ] as const;
 const PROVISIONING_ADVISORY_LOCK_KEY = 7_361_340_400_000_003n;
-export const ARGON2_OPTIONS = Object.freeze({
-  type: argon2.argon2id,
-  version: 0x13,
-  memoryCost: 65_536,
-  timeCost: 3,
-  parallelism: 1,
-  hashLength: 32,
-});
 
 export type ProvisioningErrorCode =
   | 'INVALID_INPUT'
@@ -55,11 +45,6 @@ export interface SuperAdminProvisioningResult {
 
 function invalidInput(message: string): never {
   throw new ProvisioningError('INVALID_INPUT', message);
-}
-
-// هش credential قبلی را با پارامترهای امن و ثابت سازگار نگه می‌دارد.
-export async function hashAdminPassword(password: string): Promise<string> {
-  return argon2.hash(password, ARGON2_OPTIONS);
 }
 
 // ورودی محیطی را پیش از هر write به یک یا دو موبایل canonical یکتا تبدیل می‌کند.
@@ -163,7 +148,7 @@ export async function provisionMobileSuperAdmins(
       const existing = superAdmins[0];
       if (existing === undefined) stateConflict('The existing Super Admin is unavailable.');
       const [firstMobile, secondMobile] = input.mobiles;
-      if (existing.mobile !== null && existing.mobile !== firstMobile) {
+      if (existing.mobile !== firstMobile) {
         stateConflict('The existing Super Admin mobile conflicts with the requested state.');
       }
 
@@ -173,15 +158,6 @@ export async function provisionMobileSuperAdmins(
       });
       if (conflictingUsers.length !== 0) {
         stateConflict('A requested mobile already belongs to another Admin identity.');
-      }
-
-      let updatedCount = 0;
-      if (existing.mobile === null) {
-        await transaction.adminUser.update({
-          where: { id: existing.id },
-          data: { mobile: firstMobile },
-        });
-        updatedCount = 1;
       }
 
       const adminUserIds = [existing.id];
@@ -198,7 +174,7 @@ export async function provisionMobileSuperAdmins(
         createdCount = 1;
       }
 
-      return { adminUserIds, createdCount, updatedCount };
+      return { adminUserIds, createdCount, updatedCount: 0 };
     },
     { maxWait: 10_000, timeout: 15_000 },
   );

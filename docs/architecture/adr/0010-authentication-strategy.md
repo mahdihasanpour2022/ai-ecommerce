@@ -1,6 +1,8 @@
 # 0010: Authentication Strategy
 
-**Status:** Superseded in part by [ADR 0013](0013-adopt-admin-bff-authentication.md)
+**Status:** Superseded by [ADR 0013](0013-adopt-admin-bff-authentication.md) and the implemented [Admin authentication specification](../../features/admin-auth/specification.md)
+
+This ADR records the initial session/rotation security decisions only. Its direct-browser transport, password-login, two-cookie CSRF-delivery, and single-Role assumptions are not current contracts; the linked specification and security documents are authoritative.
 
 ## Context
 
@@ -18,7 +20,7 @@ Refresh rotation includes configuration-driven `REFRESH_REUSE_GRACE_SECONDS=10`.
 
 Model `AdminUser`, browser/device `AuthSession`, and rotating `RefreshToken` history as separate concepts. Normal logout revokes the current session; disabling the Admin makes every session unusable. Provision the first Super Admin only through a secure trusted administrative CLI/script that fails safely after initial provisioning. Backend authorization and Admin/session status remain current server-side authority.
 
-Sprint 1 starts with only the `SUPER_ADMIN` Role and `admin.access` Permission. Failed login conditions are enumeration-safe and uniformly return `INVALID_CREDENTIALS`; post-authentication disablement returns `ACCOUNT_DISABLED`. Passwords use Argon2id with the accepted 64 MiB/three-iteration/parallelism-one baseline. Account/IP login and session/IP refresh throttles use the accepted configurable limits without permanent lockout or Redis dependence.
+The initial credential and authorization model described by this ADR has been replaced by canonical mobile OTP plus fixed `SUPER_ADMIN`/`ADMIN` grants. Admin OTP and Refresh throttles remain bounded and independent, without permanent lockout or Redis dependence in the current single-instance deployment model.
 
 ## Reasons
 

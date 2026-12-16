@@ -57,14 +57,10 @@ void describe(
       }
     }
 
-    async function createSuperAdmin(mobile: string | null = null) {
+    async function createSuperAdmin(mobile: string) {
       return prisma.adminUser.create({
         data: {
           mobile,
-          email: mobile === null ? 'legacy-admin@example.invalid' : null,
-          username: mobile === null ? 'legacy_admin' : null,
-          displayName: mobile === null ? 'Legacy Admin' : null,
-          passwordHash: mobile === null ? 'legacy-hash' : null,
           roles: { create: { roleId } },
         },
       });
@@ -88,21 +84,20 @@ void describe(
       await prisma.$disconnect();
     });
 
-    void test('attaches one mobile to the unique legacy Super Admin', async () => {
-      const legacy = await createSuperAdmin();
+    void test('preserves the matching unique mobile Super Admin', async () => {
+      const existing = await createSuperAdmin(FIRST_MOBILE);
       const result = await provisionMobileSuperAdmins(prisma, { mobiles: [FIRST_MOBILE] });
 
       assert.deepEqual(result, {
-        adminUserIds: [legacy.id],
+        adminUserIds: [existing.id],
         createdCount: 0,
-        updatedCount: 1,
+        updatedCount: 0,
       });
-      assert.equal((await prisma.adminUser.findUniqueOrThrow({ where: { id: legacy.id } })).mobile, FIRST_MOBILE);
       assert.equal(await prisma.adminUser.count(), 1);
     });
 
-    void test('attaches the first mobile and creates a second mobile-only Super Admin', async () => {
-      const legacy = await createSuperAdmin();
+    void test('creates a second mobile-only Super Admin', async () => {
+      const existing = await createSuperAdmin(FIRST_MOBILE);
       const result = await provisionMobileSuperAdmins(prisma, {
         mobiles: [FIRST_MOBILE, SECOND_MOBILE],
       });
@@ -112,16 +107,13 @@ void describe(
       });
 
       assert.equal(result.createdCount, 1);
-      assert.equal(result.updatedCount, 1);
-      assert.deepEqual(new Set(result.adminUserIds), new Set([legacy.id, created.id]));
-      assert.equal(created.email, null);
-      assert.equal(created.username, null);
-      assert.equal(created.passwordHash, null);
+      assert.equal(result.updatedCount, 0);
+      assert.deepEqual(new Set(result.adminUserIds), new Set([existing.id, created.id]));
       assert.deepEqual(created.roles.map(({ roleId: assignedRoleId }) => assignedRoleId), [roleId]);
     });
 
     void test('is idempotent when the requested two-mobile state already exists', async () => {
-      await createSuperAdmin();
+      await createSuperAdmin(FIRST_MOBILE);
       const input = { mobiles: [FIRST_MOBILE, SECOND_MOBILE] } as const;
       const first = await provisionMobileSuperAdmins(prisma, input);
       const repeated = await provisionMobileSuperAdmins(prisma, input);
@@ -133,15 +125,17 @@ void describe(
     });
 
     void test('rolls back on a requested-mobile conflict', async () => {
-      const legacy = await createSuperAdmin();
-      await prisma.adminUser.create({ data: { mobile: FIRST_MOBILE } });
+      const existing = await createSuperAdmin(SECOND_MOBILE);
 
       await assert.rejects(
         provisionMobileSuperAdmins(prisma, { mobiles: [FIRST_MOBILE] }),
         (error: unknown) =>
           error instanceof ProvisioningError && error.code === 'STATE_CONFLICT',
       );
-      assert.equal((await prisma.adminUser.findUniqueOrThrow({ where: { id: legacy.id } })).mobile, null);
+      assert.equal(
+        (await prisma.adminUser.findUniqueOrThrow({ where: { id: existing.id } })).mobile,
+        SECOND_MOBILE,
+      );
     });
 
     void test('rejects more than two existing Super Admins without changing them', async () => {

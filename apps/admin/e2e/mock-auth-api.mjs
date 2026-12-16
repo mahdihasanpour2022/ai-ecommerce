@@ -124,8 +124,70 @@ const server = createServer(async (request, response) => {
             mobile: '+989217101700',
             displayName: 'مدیر فروشگاه',
           },
-          authorization: { roles: ['SUPER_ADMIN'], permissions: ['admin.access'] },
+          authorization: {
+            roles: ['SUPER_ADMIN'],
+            permissions: ['admin.access', 'admin.access.manage'],
+          },
         },
+        details: null,
+      }),
+    );
+    return;
+  }
+
+  if (request.method === 'GET' && request.url === '/api/v1/admin-access') {
+    if (state.e2e_auth !== 'authenticated') {
+      response.writeHead(401).end(
+        JSON.stringify({
+          statusCode: 401,
+          hasError: true,
+          code: 'AUTHENTICATION_REQUIRED',
+          message: 'نشست معتبر نیست.',
+          count: 0,
+          result: null,
+          singleResult: null,
+          details: null,
+        }),
+      );
+      return;
+    }
+    if (state.e2e_role === 'admin') {
+      response.writeHead(403).end(
+        JSON.stringify({
+          statusCode: 403,
+          hasError: true,
+          code: 'INSUFFICIENT_PERMISSION',
+          message: 'مجوز لازم برای انجام این عملیات را ندارید.',
+          count: 0,
+          result: null,
+          singleResult: null,
+          details: null,
+        }),
+      );
+      return;
+    }
+    response.writeHead(200).end(
+      JSON.stringify({
+        statusCode: 200,
+        hasError: false,
+        code: 'ADMIN_ACCESS_LISTED',
+        message: 'فهرست دسترسی‌های ادمین دریافت شد.',
+        count: 2,
+        result: [
+          {
+            id: '55555555-5555-4555-8555-555555555555',
+            mobile: '+989217101700',
+            role: 'SUPER_ADMIN',
+            createdAt: '2026-12-11T10:00:00.000Z',
+          },
+          {
+            id: '66666666-6666-4666-8666-666666666666',
+            mobile: '+989122222222',
+            role: 'ADMIN',
+            createdAt: '2026-12-10T10:00:00.000Z',
+          },
+        ],
+        singleResult: null,
         details: null,
       }),
     );
@@ -340,7 +402,23 @@ const server = createServer(async (request, response) => {
           mobile: '+989217101700',
           displayName: 'مدیر فروشگاه',
         },
-        authorization: { roles: ['SUPER_ADMIN'], permissions: ['admin.access'] },
+        authorization:
+          state.e2e_role === 'admin'
+            ? {
+                roles: ['ADMIN'],
+                permissions: [
+                  'admin.access',
+                  'catalog.read',
+                  'catalog.manage',
+                  'inventory.update',
+                  'product.media.manage',
+                  'settings.price.display.unit.update',
+                ],
+              }
+            : {
+                roles: ['SUPER_ADMIN'],
+                permissions: ['admin.access', 'admin.access.manage'],
+              },
       },
       details: null,
     }),

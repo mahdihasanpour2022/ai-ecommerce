@@ -54,7 +54,6 @@ export class AdminOtpRepository {
         },
         adminUser: {
           disabledAt: null,
-          mobile: { not: null },
           roles: {
             some: {
               role: {

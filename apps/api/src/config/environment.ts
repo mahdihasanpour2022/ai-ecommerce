@@ -19,15 +19,6 @@ export interface AuthenticationEnvironment {
   readonly jwtIssuer: string;
   readonly jwtAudience: string;
   readonly corsAllowedOrigins: ReadonlySet<string>;
-  readonly argon2MemoryKiB: number;
-  readonly argon2TimeCost: number;
-  readonly argon2Parallelism: number;
-  readonly loginAccountFailureLimit: number;
-  readonly loginWindowSeconds: number;
-  readonly loginInitialDelaySeconds: number;
-  readonly loginMaxDelaySeconds: number;
-  readonly loginIpLimit: number;
-  readonly loginThrottleHmacKey: Buffer;
   readonly csrfHmacKeys: ReadonlyMap<string, Buffer>;
   readonly csrfActiveKid: string;
   readonly refreshRecoveryKeys: ReadonlyMap<string, Buffer>;
@@ -260,18 +251,6 @@ function parseOrigins(value: string | undefined): ReadonlySet<string> {
   return result;
 }
 
-function parseHmacKey(value: string | undefined): Buffer {
-  const input = required({ AUTH_LOGIN_THROTTLE_HMAC_KEY: value }, 'AUTH_LOGIN_THROTTLE_HMAC_KEY');
-  if (!/^[A-Za-z0-9+/]+={0,2}$/u.test(input)) {
-    invalid('AUTH_LOGIN_THROTTLE_HMAC_KEY', 'expected base64 encoding of at least 32 random bytes');
-  }
-  const key = Buffer.from(input, 'base64');
-  if (key.length < 32 || key.toString('base64').replace(/=+$/u, '') !== input.replace(/=+$/u, '')) {
-    invalid('AUTH_LOGIN_THROTTLE_HMAC_KEY', 'expected base64 encoding of at least 32 random bytes');
-  }
-  return key;
-}
-
 function decodeBase64Key(value: unknown, name: string): Buffer {
   if (typeof value !== 'string' || !/^[A-Za-z0-9+/]+={0,2}$/u.test(value)) {
     invalid(name, 'expected base64 encoding of at least 32 random bytes');
@@ -297,7 +276,6 @@ function parseCustomerAuthentication(
     'CUSTOMER_AUTH_MOBILE_THROTTLE_HMAC_KEY',
   );
   const existingKeys = [
-    authentication.loginThrottleHmacKey,
     ...authentication.csrfHmacKeys.values(),
     ...authentication.refreshRecoveryKeys.values(),
   ];
@@ -331,7 +309,6 @@ function parseAdminOtp(
     'ADMIN_AUTH_MOBILE_THROTTLE_HMAC_KEY',
   );
   const existingKeys = [
-    authentication.loginThrottleHmacKey,
     ...authentication.csrfHmacKeys.values(),
     ...authentication.refreshRecoveryKeys.values(),
     customer.otpHmacKey,
@@ -345,7 +322,6 @@ function parseAdminOtp(
 
 function parseCsrfKeyConfiguration(
   source: EnvironmentSource,
-  loginThrottleHmacKey: Buffer,
 ): { keys: ReadonlyMap<string, Buffer>; activeKid: string } {
   const activeKid = required(source, 'AUTH_CSRF_ACTIVE_KID');
   if (!KID_PATTERN.test(activeKid)) {
@@ -368,7 +344,7 @@ function parseCsrfKeyConfiguration(
     }
     const key = decodeBase64Key(encodedKey, 'AUTH_CSRF_HMAC_KEYS');
     const fingerprint = key.toString('base64');
-    if (fingerprints.has(fingerprint) || key.equals(loginThrottleHmacKey)) {
+    if (fingerprints.has(fingerprint)) {
       invalid('AUTH_CSRF_HMAC_KEYS', 'keys must be unique and independent');
     }
     fingerprints.add(fingerprint);
@@ -446,41 +422,12 @@ function parseAuthentication(source: EnvironmentSource): AuthenticationEnvironme
   if (refreshTokenTtlSeconds <= accessTokenTtlSeconds) {
     invalid('REFRESH_TOKEN_TTL', 'must exceed ACCESS_TOKEN_TTL');
   }
-  const loginInitialDelaySeconds = parsePositiveInteger(
-    source.AUTH_LOGIN_INITIAL_DELAY_SECONDS,
-    'AUTH_LOGIN_INITIAL_DELAY_SECONDS',
-    30,
-  );
-  const loginMaxDelaySeconds = parsePositiveInteger(
-    source.AUTH_LOGIN_MAX_DELAY_SECONDS,
-    'AUTH_LOGIN_MAX_DELAY_SECONDS',
-    900,
-  );
-  if (loginInitialDelaySeconds > loginMaxDelaySeconds) {
-    invalid('AUTH_LOGIN_INITIAL_DELAY_SECONDS', 'must not exceed AUTH_LOGIN_MAX_DELAY_SECONDS');
-  }
-  const argon2MemoryKiB = parsePositiveInteger(
-    source.AUTH_ARGON2_MEMORY_KIB,
-    'AUTH_ARGON2_MEMORY_KIB',
-    65_536,
-  );
-  const argon2TimeCost = parsePositiveInteger(
-    source.AUTH_ARGON2_TIME_COST,
-    'AUTH_ARGON2_TIME_COST',
-    3,
-  );
-  if (argon2MemoryKiB < 65_536) invalid('AUTH_ARGON2_MEMORY_KIB', 'must be at least 65536');
-  if (argon2TimeCost < 3) invalid('AUTH_ARGON2_TIME_COST', 'must be at least 3');
   const jwtIssuer = source.AUTH_JWT_ISSUER ?? 'e-commerce-api';
   const jwtAudience = source.AUTH_JWT_AUDIENCE ?? 'e-commerce-admin';
   if (jwtIssuer.length === 0) invalid('AUTH_JWT_ISSUER', 'expected a non-empty exact issuer');
   if (jwtAudience.length === 0) invalid('AUTH_JWT_AUDIENCE', 'expected a non-empty exact audience');
-  const loginThrottleHmacKey = parseHmacKey(source.AUTH_LOGIN_THROTTLE_HMAC_KEY);
-  const csrfKeys = parseCsrfKeyConfiguration(source, loginThrottleHmacKey);
-  const recoveryKeys = parseRecoveryKeyConfiguration(source, [
-    loginThrottleHmacKey,
-    ...csrfKeys.keys.values(),
-  ]);
+  const csrfKeys = parseCsrfKeyConfiguration(source);
+  const recoveryKeys = parseRecoveryKeyConfiguration(source, [...csrfKeys.keys.values()]);
   return Object.freeze({
     accessTokenTtlSeconds,
     refreshTokenTtlSeconds,
@@ -495,27 +442,6 @@ function parseAuthentication(source: EnvironmentSource): AuthenticationEnvironme
     jwtIssuer,
     jwtAudience,
     corsAllowedOrigins: parseOrigins(source.CORS_ALLOWED_ORIGINS),
-    argon2MemoryKiB,
-    argon2TimeCost,
-    argon2Parallelism: parsePositiveInteger(
-      source.AUTH_ARGON2_PARALLELISM,
-      'AUTH_ARGON2_PARALLELISM',
-      1,
-    ),
-    loginAccountFailureLimit: parsePositiveInteger(
-      source.AUTH_LOGIN_ACCOUNT_FAILURE_LIMIT,
-      'AUTH_LOGIN_ACCOUNT_FAILURE_LIMIT',
-      5,
-    ),
-    loginWindowSeconds: parsePositiveInteger(
-      source.AUTH_LOGIN_WINDOW_SECONDS,
-      'AUTH_LOGIN_WINDOW_SECONDS',
-      900,
-    ),
-    loginInitialDelaySeconds,
-    loginMaxDelaySeconds,
-    loginIpLimit: parsePositiveInteger(source.AUTH_LOGIN_IP_LIMIT, 'AUTH_LOGIN_IP_LIMIT', 20),
-    loginThrottleHmacKey,
     csrfHmacKeys: csrfKeys.keys,
     csrfActiveKid: csrfKeys.activeKid,
     refreshRecoveryKeys: recoveryKeys.keys,

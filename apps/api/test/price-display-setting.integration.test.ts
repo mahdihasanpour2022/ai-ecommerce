@@ -4,16 +4,16 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import * as argon2 from 'argon2';
 import request from 'supertest';
 import type { Response } from 'supertest';
 import type { App } from 'supertest/types';
 
 import { AppModule } from '../src/app.module.js';
 import { configureApplication } from '../src/application.js';
-import { ACCESS_COOKIE_NAME } from '../src/authentication/authentication.constants.js';
 import { LoginSecurity } from '../src/authentication/login-security.js';
+import { AuthenticationCrypto } from '../src/authentication/authentication.crypto.js';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { createAdminSessionFixture } from './admin-session.fixture.js';
 import { createTestEnvironment } from './test-environment.js';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -67,24 +67,13 @@ function responseBody<T>(response: Response): T {
   return (envelope.hasError ? envelope : (envelope.singleResult ?? envelope.result)) as T;
 }
 
-function responseCookies(response: Response): string[] {
-  const value = (response.headers as Record<string, unknown>)['set-cookie'];
-  assert.ok(Array.isArray(value));
-  return value as string[];
-}
-
-function cookiePair(cookies: readonly string[], name: string): string {
-  const cookie = cookies.find((candidate) => candidate.startsWith(`${name}=`));
-  assert.ok(cookie);
-  return cookie.slice(0, cookie.indexOf(';'));
-}
-
 void describe(
   'catalog price display-setting PostgreSQL and HTTP contracts',
   { skip: testDatabaseUrl === undefined, concurrency: 1 },
   () => {
     let app: INestApplication;
     let prisma: PrismaService;
+    let authenticationCrypto: AuthenticationCrypto;
     let loginSecurity: LoginSecurity;
     let superAdmin: SessionHeaders;
 
@@ -102,7 +91,6 @@ void describe(
     async function clearAll(): Promise<void> {
       await clearCatalog();
       await prisma.authSession.deleteMany();
-      await prisma.adminLoginThrottle.deleteMany();
       await prisma.adminUser.deleteMany();
       await prisma.role.deleteMany({ where: { code: { startsWith: 'TEST_SETTING_' } } });
       await prisma.priceDisplaySetting.upsert({
@@ -114,40 +102,20 @@ void describe(
     }
 
     async function createSession(roleCode = 'SUPER_ADMIN'): Promise<SessionHeaders> {
-      const role = await prisma.role.findUniqueOrThrow({ where: { code: roleCode } });
-      const password = '654321';
-      const email = `setting-${randomUUID()}@example.invalid`;
-      const admin = await prisma.adminUser.create({
-        data: {
-          email,
-          mobile: `+989${String(Number(BigInt(`0x${randomUUID().replaceAll('-', '').slice(0, 12)}`) % 1_000_000_000n)).padStart(9, '0')}`,
-          username: `u_${randomUUID().replaceAll('-', '').slice(0, 18)}`,
-          displayName: 'Price Setting Contract Admin',
-          passwordHash: await argon2.hash(password, {
-            type: argon2.argon2id,
-            memoryCost: 65_536,
-            timeCost: 3,
-            parallelism: 1,
-            hashLength: 32,
-          }),
-          roles: { create: { roleId: role.id } },
-        },
-        select: { id: true },
-      });
-      const login = await request(server(app))
-        .post('/api/v1/auth/login')
-        .set('Origin', allowedOrigin)
-        .set('Sec-Fetch-Site', 'same-origin')
-        .send({ identifier: email, password })
-        .expect(200);
+      const fixture = await createAdminSessionFixture(
+        prisma,
+        authenticationCrypto,
+        roleCode,
+        'Price Setting Contract Admin',
+      );
       const session = await prisma.authSession.findFirstOrThrow({
-        where: { adminUserId: admin.id },
+        where: { adminUserId: fixture.adminId },
         select: { id: true },
       });
       return {
-        accessCookie: cookiePair(responseCookies(login), ACCESS_COOKIE_NAME),
-        csrfToken: responseBody<{ csrfToken: string }>(login).csrfToken,
-        adminUserId: admin.id,
+        accessCookie: fixture.accessCookie,
+        csrfToken: fixture.csrfToken,
+        adminUserId: fixture.adminId,
         sessionId: session.id,
       };
     }
@@ -202,6 +170,7 @@ void describe(
       configureApplication(app, environment);
       await app.init();
       prisma = moduleRef.get(PrismaService);
+      authenticationCrypto = moduleRef.get(AuthenticationCrypto);
       loginSecurity = moduleRef.get(LoginSecurity);
       await clearAll();
       superAdmin = await createSession();

@@ -14,7 +14,6 @@ BEGIN
         'role_permissions',
         'auth_sessions',
         'refresh_tokens',
-        'admin_login_throttles',
         'auth_session_refresh_throttles',
         'admin_otp_challenges',
         'admin_otp_mobile_throttles'
@@ -24,6 +23,23 @@ BEGIN
             RAISE EXCEPTION 'Expected table % is missing', expected_table;
         END IF;
     END LOOP;
+
+    IF to_regclass('public.admin_login_throttles') IS NOT NULL OR EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'admin_users'
+          AND column_name IN ('email', 'username', 'password_hash')
+    ) OR EXISTS (
+        SELECT 1
+        FROM information_schema.columns
+        WHERE table_schema = 'public'
+          AND table_name = 'admin_users'
+          AND column_name = 'mobile'
+          AND is_nullable <> 'NO'
+    ) THEN
+        RAISE EXCEPTION 'Legacy Admin credentials remain or mobile is not required';
+    END IF;
 
     IF NOT EXISTS (
         SELECT 1
@@ -133,17 +149,13 @@ $$;
 
 INSERT INTO admin_users (
     id,
-    email,
-    username,
+    mobile,
     display_name,
-    password_hash,
     updated_at
 ) VALUES (
     '10000000-0000-4000-8000-000000000001',
-    'schema-test@example.invalid',
-    'schema_test_admin',
+    '+989000000001',
     'Schema Test Admin',
-    '$argon2id$test-fixture-not-a-credential',
     CURRENT_TIMESTAMP
 );
 
@@ -161,7 +173,7 @@ INSERT INTO admin_users (
     updated_at
 ) VALUES (
     '10000000-0000-4000-8000-000000000006',
-    '+989121234567',
+    '+989000000002',
     CURRENT_TIMESTAMP
 );
 
@@ -200,7 +212,7 @@ BEGIN
         INSERT INTO admin_users (id, mobile, updated_at)
         VALUES (
             '10000000-0000-4000-8000-000000000007',
-            '+989121234567',
+            '+989000000002',
             CURRENT_TIMESTAMP
         );
     EXCEPTION WHEN unique_violation THEN
@@ -314,106 +326,6 @@ DECLARE
     rejected BOOLEAN := FALSE;
 BEGIN
     BEGIN
-        INSERT INTO admin_users (
-            id,
-            email,
-            username,
-            display_name,
-            password_hash,
-            updated_at
-        ) VALUES (
-            '10000000-0000-4000-8000-000000000002',
-            'schema-test@example.invalid',
-            'different_username',
-            'Duplicate Admin',
-            '$argon2id$test-fixture-not-a-credential',
-            CURRENT_TIMESTAMP
-        );
-    EXCEPTION WHEN unique_violation THEN
-        rejected := TRUE;
-    END;
-
-    IF NOT rejected THEN
-        RAISE EXCEPTION 'Duplicate Admin email was accepted';
-    END IF;
-
-    rejected := FALSE;
-    BEGIN
-        INSERT INTO admin_users (
-            id,
-            email,
-            username,
-            display_name,
-            password_hash,
-            updated_at
-        ) VALUES (
-            '10000000-0000-4000-8000-000000000005',
-            'duplicate-username@example.invalid',
-            'schema_test_admin',
-            'Duplicate Username Admin',
-            '$argon2id$test-fixture-not-a-credential',
-            CURRENT_TIMESTAMP
-        );
-    EXCEPTION WHEN unique_violation THEN
-        rejected := TRUE;
-    END;
-
-    IF NOT rejected THEN
-        RAISE EXCEPTION 'Duplicate Admin username was accepted';
-    END IF;
-
-    rejected := FALSE;
-    BEGIN
-        INSERT INTO admin_users (
-            id,
-            email,
-            username,
-            display_name,
-            password_hash,
-            updated_at
-        ) VALUES (
-            '10000000-0000-4000-8000-000000000003',
-            'Not-Canonical@example.invalid',
-            'another_username',
-            'Invalid Admin',
-            '$argon2id$test-fixture-not-a-credential',
-            CURRENT_TIMESTAMP
-        );
-    EXCEPTION WHEN check_violation THEN
-        rejected := TRUE;
-    END;
-
-    IF NOT rejected THEN
-        RAISE EXCEPTION 'Non-canonical Admin email was accepted';
-    END IF;
-
-    rejected := FALSE;
-    BEGIN
-        INSERT INTO admin_users (
-            id,
-            email,
-            username,
-            display_name,
-            password_hash,
-            updated_at
-        ) VALUES (
-            '10000000-0000-4000-8000-000000000004',
-            'username-test@example.invalid',
-            'Invalid-Username',
-            'Invalid Username Admin',
-            '$argon2id$test-fixture-not-a-credential',
-            CURRENT_TIMESTAMP
-        );
-    EXCEPTION WHEN check_violation THEN
-        rejected := TRUE;
-    END;
-
-    IF NOT rejected THEN
-        RAISE EXCEPTION 'Non-canonical Admin username was accepted';
-    END IF;
-
-    rejected := FALSE;
-    BEGIN
         INSERT INTO admin_user_roles (admin_user_id, role_id)
         SELECT
             '10000000-0000-4000-8000-000000000001',
@@ -522,18 +434,6 @@ BEGIN
 
     IF NOT rejected THEN
         RAISE EXCEPTION 'Malformed CSRF hash was accepted';
-    END IF;
-
-    rejected := FALSE;
-    BEGIN
-        INSERT INTO admin_login_throttles (identifier_key, failure_count)
-        VALUES (decode(repeat('77', 32), 'hex'), -1);
-    EXCEPTION WHEN check_violation THEN
-        rejected := TRUE;
-    END;
-
-    IF NOT rejected THEN
-        RAISE EXCEPTION 'Negative login throttle count was accepted';
     END IF;
 
     rejected := FALSE;

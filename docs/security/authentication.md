@@ -132,7 +132,7 @@ Safe post-login return destinations are application-relative allowlisted paths. 
 
 ## Accepted persistence boundary and deferred decisions
 
-- The owner-approved staged target adds canonical unique Admin mobile identity, independent Admin OTP challenge/mobile-throttle persistence, safe historical challenge retention, fixed expiry, and cleanup indexes without reusing Customer records. Legacy email/username/password columns remain nullable only during migration and are removed after every active Admin has a canonical mobile.
+- The implemented final schema requires canonical unique Admin mobile identity and keeps independent Admin OTP challenge/mobile-throttle persistence, safe historical challenge retention, fixed expiry, and cleanup indexes without reusing Customer records. The reviewed final migration first rejects any active Admin without a canonical mobile, then removes the legacy email, username, password-hash, and password-login throttle persistence; no legacy credential fallback remains.
 - Production secret-provider integration, long-term security-event retention, distributed throttling, and operational key-rotation runbooks remain release/deployment work; their absence does not permit source-controlled secrets or horizontal deployment with per-process-only limiting.
 - Admin BFF adoption is accepted in ADR 0013. Storefront Customer authentication now implements the same architectural pattern through an independent BFF, credentials, persistence, and contracts.
 

@@ -58,11 +58,10 @@ import {
 import { AuthenticationError } from './authentication.errors.js';
 import { readCookie } from './cookie.js';
 import { safeInternalHttpException, toAuthenticationHttpException } from './authentication-http.js';
-import { AuthenticationService } from './authentication.service.js';
 import { BootstrapAuthenticationService } from './bootstrap-authentication.service.js';
 import { LoginSecurity } from './login-security.js';
 import { LogoutAuthenticationService } from './logout-authentication.service.js';
-import { ApiErrorDto, LoginRequestDto, LoginResponseDto, parseLoginRequest } from './login.dto.js';
+import { ApiErrorDto } from './login.dto.js';
 import {
   CsrfResponseDto,
   AuthenticationBootstrapResponseDto,
@@ -84,7 +83,6 @@ interface ErrorEnvelope {
 @Controller('auth')
 export class AuthenticationController {
   constructor(
-    private readonly authentication: AuthenticationService,
     private readonly adminOtp: AdminOtpService,
     private readonly adminOtpSecurity: AdminOtpSecurity,
     private readonly bootstrapAuthentication: BootstrapAuthenticationService,
@@ -448,100 +446,12 @@ export class AuthenticationController {
       const flow = readCookie(request, ADMIN_OTP_FLOW_COOKIE_NAME);
       if (flow.kind !== 'present' || !/^[A-Za-z0-9_-]{43}$/u.test(flow.value)) return { stage: 'MOBILE_REQUIRED' };
       const challenge = await this.adminOtp.flow(flow.value);
-      if (challenge === null || challenge.adminUser.mobile === null) {
+      if (challenge === null) {
         response.setHeader('Set-Cookie', this.serializeExpiredAdminOtpFlowCookie());
         return { stage: 'MOBILE_REQUIRED' };
       }
       return { stage: 'OTP_PENDING', maskedMobile: maskAdminMobile(challenge.adminUser.mobile), expiresAt: challenge.expiresAt.toISOString(), resendAvailableAt: challenge.resendAvailableAt.toISOString() };
     } catch (error) { throw this.adminOtpHttpError(error, response); }
-  }
-
-  @Post('login')
-  @HttpCode(200)
-  @ApiSuccess({ code: 'LOGIN_SUCCESS', message: 'ورود با موفقیت انجام شد.', kind: 'single' })
-  @ApiOperation({ summary: 'Establish an Admin browser session' })
-  @ApiBody({ type: LoginRequestDto })
-  @ApiResponse({
-    status: 200,
-    type: LoginResponseDto,
-    description: 'Session established. Authentication tokens are issued only as HttpOnly cookies.',
-    headers: {
-      'Set-Cookie': {
-        description: 'Host-only Access and Refresh HttpOnly cookies.',
-        schema: { type: 'string' },
-      },
-      'Cache-Control': {
-        description: 'Always no-store.',
-        schema: { type: 'string', example: 'no-store' },
-      },
-    },
-  })
-  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'Malformed login request.' })
-  @ApiResponse({
-    status: 403,
-    type: ApiErrorDto,
-    description: 'Untrusted Origin/Referer or Fetch Metadata.',
-  })
-  @ApiResponse({
-    status: 401,
-    type: ApiErrorDto,
-    description: 'Generic invalid credentials response.',
-  })
-  @ApiResponse({
-    status: 429,
-    type: ApiErrorDto,
-    description: 'Generic authentication throttle response.',
-    headers: {
-      'Retry-After': {
-        description: 'Seconds until another attempt is allowed.',
-        schema: { type: 'integer', minimum: 1 },
-      },
-    },
-  })
-  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure response.' })
-  async login(
-    @Body() body: unknown,
-    @Req() request: IncomingMessage,
-    @Res({ passthrough: true }) response: ServerResponse,
-  ): Promise<LoginResponseDto> {
-    response.setHeader('Cache-Control', 'no-store');
-    try {
-      this.security.assertRequestBoundary(request);
-      this.security.consumeIpAttempt(request);
-      const input = parseLoginRequest(body);
-      const credentials = await this.authentication.login(input);
-      response.setHeader('Set-Cookie', [
-        this.serializeCookie(
-          ACCESS_COOKIE_NAME,
-          credentials.accessToken,
-          credentials.accessExpiresAt,
-        ),
-        this.serializeCookie(
-          REFRESH_COOKIE_NAME,
-          credentials.refreshToken,
-          credentials.sessionExpiresAt,
-        ),
-        this.serializeCsrfCookie(credentials.csrfToken, credentials.sessionExpiresAt),
-      ]);
-      const current = await this.protectedAuthentication.authenticateSession(credentials.sessionId);
-      return this.authenticationResponse(current, credentials.csrfToken);
-    } catch (error) {
-      if (error instanceof AuthenticationError) {
-        if (error.retryAfterSeconds !== undefined) {
-          response.setHeader('Retry-After', String(error.retryAfterSeconds));
-        }
-        throw new HttpException(this.errorEnvelope(error), error.statusCode);
-      }
-      throw new HttpException(
-        {
-          statusCode: 500,
-          code: 'INTERNAL_SERVER_ERROR',
-          message: 'خطای داخلی سرور رخ داد.',
-          details: [],
-        } satisfies ErrorEnvelope,
-        500,
-      );
-    }
   }
 
   private errorEnvelope(error: AuthenticationError): ErrorEnvelope {

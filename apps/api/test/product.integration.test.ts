@@ -4,16 +4,16 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import * as argon2 from 'argon2';
 import request from 'supertest';
 import type { Response } from 'supertest';
 import type { App } from 'supertest/types';
 
 import { AppModule } from '../src/app.module.js';
 import { configureApplication } from '../src/application.js';
-import { ACCESS_COOKIE_NAME } from '../src/authentication/authentication.constants.js';
 import { LoginSecurity } from '../src/authentication/login-security.js';
+import { AuthenticationCrypto } from '../src/authentication/authentication.crypto.js';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { createAdminSessionFixture } from './admin-session.fixture.js';
 import { createTestEnvironment } from './test-environment.js';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -106,13 +106,6 @@ function server(app: INestApplication): App {
   return app.getHttpServer() as App;
 }
 
-function responseCookies(response: Response): string[] {
-  const value = (response.headers as Record<string, unknown>)['set-cookie'];
-  assert.ok(Array.isArray(value));
-  assert.ok((value as unknown[]).every((cookie) => typeof cookie === 'string'));
-  return value as string[];
-}
-
 function responseBody<T>(response: Response): T {
   const value = response.body as unknown;
   if (typeof value !== 'object' || value === null || !('hasError' in value)) return value as T;
@@ -137,18 +130,13 @@ function responseBody<T>(response: Response): T {
   return (envelope.hasError ? envelope : (envelope.singleResult ?? envelope.result)) as T;
 }
 
-function cookiePair(cookies: readonly string[], name: string): string {
-  const cookie = cookies.find((candidate) => candidate.startsWith(`${name}=`));
-  assert.ok(cookie);
-  return cookie.slice(0, cookie.indexOf(';'));
-}
-
 void describe(
   'protected Admin Product and Variant PostgreSQL and HTTP contract',
   { skip: testDatabaseUrl === undefined, concurrency: 1 },
   () => {
     let app: INestApplication;
     let prisma: PrismaService;
+    let authenticationCrypto: AuthenticationCrypto;
     let loginSecurity: LoginSecurity;
     let superAdmin: SessionHeaders;
 
@@ -166,42 +154,18 @@ void describe(
     async function clearAll(): Promise<void> {
       await clearCatalog();
       await prisma.authSession.deleteMany();
-      await prisma.adminLoginThrottle.deleteMany();
       await prisma.adminUser.deleteMany();
       await prisma.role.deleteMany({ where: { code: { startsWith: 'TEST_PRODUCT_' } } });
       loginSecurity.resetForTests();
     }
 
     async function createSession(roleCode = 'SUPER_ADMIN'): Promise<SessionHeaders> {
-      const role = await prisma.role.findUniqueOrThrow({ where: { code: roleCode } });
-      const password = '654321';
-      const email = `product-${randomUUID()}@example.invalid`;
-      await prisma.adminUser.create({
-        data: {
-          email,
-          mobile: `+989${String(Number(BigInt(`0x${randomUUID().replaceAll('-', '').slice(0, 12)}`) % 1_000_000_000n)).padStart(9, '0')}`,
-          username: `u_${randomUUID().replaceAll('-', '').slice(0, 18)}`,
-          displayName: 'Product Contract Admin',
-          passwordHash: await argon2.hash(password, {
-            type: argon2.argon2id,
-            memoryCost: 65_536,
-            timeCost: 3,
-            parallelism: 1,
-            hashLength: 32,
-          }),
-          roles: { create: { roleId: role.id } },
-        },
-      });
-      const login = await request(server(app))
-        .post('/api/v1/auth/login')
-        .set('Origin', allowedOrigin)
-        .set('Sec-Fetch-Site', 'same-origin')
-        .send({ identifier: email, password })
-        .expect(200);
-      return {
-        accessCookie: cookiePair(responseCookies(login), ACCESS_COOKIE_NAME),
-        csrfToken: responseBody<{ csrfToken: string }>(login).csrfToken,
-      };
+      return createAdminSessionFixture(
+        prisma,
+        authenticationCrypto,
+        roleCode,
+        'Product Contract Admin',
+      );
     }
 
     function mutation(
@@ -282,6 +246,7 @@ void describe(
       configureApplication(app, environment);
       await app.init();
       prisma = moduleRef.get(PrismaService);
+      authenticationCrypto = moduleRef.get(AuthenticationCrypto);
       loginSecurity = moduleRef.get(LoginSecurity);
       await clearAll();
       superAdmin = await createSession();

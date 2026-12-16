@@ -13,7 +13,6 @@ interface IpBucket {
 
 @Injectable()
 export class LoginSecurity {
-  private readonly ipBuckets = new Map<string, IpBucket>();
   private readonly refreshIpBuckets = new Map<string, IpBucket>();
 
   constructor(@Inject(API_ENVIRONMENT) private readonly environment: ApiEnvironment) {}
@@ -40,16 +39,6 @@ export class LoginSecurity {
     ) {
       throw new AuthenticationError(403, 'ORIGIN_NOT_ALLOWED', INVALID_REQUEST_MESSAGE);
     }
-  }
-
-  consumeIpAttempt(request: IncomingMessage, now = Date.now()): void {
-    this.consumeIpBucket(
-      this.ipBuckets,
-      request,
-      this.environment.authentication.loginWindowSeconds,
-      this.environment.authentication.loginIpLimit,
-      now,
-    );
   }
 
   consumeRefreshIpAttempt(request: IncomingMessage, now = Date.now()): void {
@@ -88,7 +77,6 @@ export class LoginSecurity {
   }
 
   resetForTests(): void {
-    this.ipBuckets.clear();
     this.refreshIpBuckets.clear();
   }
 

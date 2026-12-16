@@ -23,13 +23,20 @@ void describe('Ghasedak OTP sender', () => {
   void test('maps the canonical mobile and approved template request exactly once', async () => {
     let capturedUrl = '';
     let capturedInit: RequestInit | undefined;
-    const request: typeof globalThis.fetch = async (input, init) => {
-      capturedUrl = String(input);
+    const request: typeof globalThis.fetch = (input, init) => {
+      capturedUrl =
+        typeof input === 'string'
+          ? input
+          : input instanceof URL
+            ? input.href
+            : input.url;
       capturedInit = init;
-      return new Response(JSON.stringify({ IsSuccess: true, StatusCode: 200 }), {
-        status: 200,
-        headers: { 'Content-Type': 'application/json' },
-      });
+      return Promise.resolve(
+        new Response(JSON.stringify({ IsSuccess: true, StatusCode: 200 }), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        }),
+      );
     };
     const command = createCommand();
     const sender = new GhasedakOtpSender(providerEnvironment, request);
@@ -41,7 +48,9 @@ void describe('Ghasedak OTP sender', () => {
     );
     assert.equal(capturedInit?.method, 'POST');
     assert.equal(new Headers(capturedInit?.headers).get('ApiKey'), 'private-test-key');
-    assert.deepEqual(JSON.parse(String(capturedInit?.body)), {
+    const requestBody = capturedInit?.body;
+    if (typeof requestBody !== 'string') throw new TypeError('Expected a string request body.');
+    assert.deepEqual(JSON.parse(requestBody) as unknown, {
       receptors: [{ mobile: '09217101700', clientReferenceId: command.clientReferenceId }],
       templateName: 'Ghasedak',
       inputs: [{ param: 'Code', value: '123456' }],
@@ -50,10 +59,14 @@ void describe('Ghasedak OTP sender', () => {
   });
 
   void test('maps explicit provider and client rejection to REJECTED', async () => {
-    const rejectedResponse: typeof globalThis.fetch = async () =>
-      new Response(JSON.stringify({ IsSuccess: false, StatusCode: 402 }), { status: 200 });
-    const badRequest: typeof globalThis.fetch = async () =>
-      new Response(JSON.stringify({ IsSuccess: false, StatusCode: 400 }), { status: 400 });
+    const rejectedResponse: typeof globalThis.fetch = () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ IsSuccess: false, StatusCode: 402 }), { status: 200 }),
+      );
+    const badRequest: typeof globalThis.fetch = () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ IsSuccess: false, StatusCode: 400 }), { status: 400 }),
+      );
 
     assert.deepEqual(
       await new GhasedakOtpSender(providerEnvironment, rejectedResponse).send(createCommand()),
@@ -66,10 +79,14 @@ void describe('Ghasedak OTP sender', () => {
   });
 
   void test('maps malformed success and server failure to UNKNOWN', async () => {
-    const malformed: typeof globalThis.fetch = async () =>
-      new Response(JSON.stringify({ message: 'missing acceptance flag' }), { status: 200 });
-    const serverFailure: typeof globalThis.fetch = async () =>
-      new Response(JSON.stringify({ IsSuccess: false, StatusCode: 503 }), { status: 503 });
+    const malformed: typeof globalThis.fetch = () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ message: 'missing acceptance flag' }), { status: 200 }),
+      );
+    const serverFailure: typeof globalThis.fetch = () =>
+      Promise.resolve(
+        new Response(JSON.stringify({ IsSuccess: false, StatusCode: 503 }), { status: 503 }),
+      );
 
     assert.deepEqual(
       await new GhasedakOtpSender(providerEnvironment, malformed).send(createCommand()),
@@ -83,9 +100,9 @@ void describe('Ghasedak OTP sender', () => {
 
   void test('does not retry timeout or expose provider secrets through its outcome', async () => {
     let attempts = 0;
-    const timedOut: typeof globalThis.fetch = async () => {
+    const timedOut: typeof globalThis.fetch = () => {
       attempts += 1;
-      throw new Error('private-test-key 123456 09217101700');
+      return Promise.reject(new Error('private-test-key 123456 09217101700'));
     };
     const outcome = await new GhasedakOtpSender(providerEnvironment, timedOut).send(createCommand());
 
@@ -96,9 +113,11 @@ void describe('Ghasedak OTP sender', () => {
 
   void test('rejects invalid commands without calling Ghasedak', async () => {
     let attempts = 0;
-    const request: typeof globalThis.fetch = async () => {
+    const request: typeof globalThis.fetch = () => {
       attempts += 1;
-      return new Response(JSON.stringify({ IsSuccess: true, StatusCode: 200 }), { status: 200 });
+      return Promise.resolve(
+        new Response(JSON.stringify({ IsSuccess: true, StatusCode: 200 }), { status: 200 }),
+      );
     };
     const sender = new GhasedakOtpSender(providerEnvironment, request);
 

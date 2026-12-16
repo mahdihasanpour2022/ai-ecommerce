@@ -23,6 +23,13 @@ const usernameMigration = readFileSync(
   resolve(apiRoot, 'prisma/migrations/20260905120000_add_admin_username/migration.sql'),
   'utf8',
 );
+const finalAdminCredentialMigration = readFileSync(
+  resolve(
+    apiRoot,
+    'prisma/migrations/20261215120000_finalize_admin_mobile_credentials/migration.sql',
+  ),
+  'utf8',
+);
 const categoryImageMigration = readFileSync(
   resolve(apiRoot, 'prisma/migrations/20260919172105_add_category_images/migration.sql'),
   'utf8',
@@ -47,6 +54,8 @@ const customerFavoriteMigration = readFileSync(
 );
 
 const approvedModels = [
+  'AdminOtpChallenge',
+  'AdminOtpMobileThrottle',
   'AdminUser',
   'Role',
   'Permission',
@@ -54,7 +63,6 @@ const approvedModels = [
   'RolePermission',
   'AuthSession',
   'RefreshToken',
-  'AdminLoginThrottle',
   'AuthSessionRefreshThrottle',
   'Customer',
   'CustomerOtpChallenge',
@@ -64,11 +72,19 @@ const approvedModels = [
   'CustomerOtpMobileThrottle',
   'CustomerAuthSessionRefreshThrottle',
   'CustomerFavoriteItem',
+  'CustomerAddress',
+  'Province',
+  'City',
   'Category',
   'CategoryImage',
   'CategoryImageCleanup',
   'Banner',
   'BannerImageCleanup',
+  'Cart',
+  'CartItem',
+  'CheckoutDraft',
+  'Order',
+  'OrderItem',
   'Product',
   'ProductVariant',
   'ProductColorOption',
@@ -77,6 +93,8 @@ const approvedModels = [
   'Inventory',
   'ProductImage',
   'ProductImageCleanup',
+  'ProductRating',
+  'ProductReview',
   'PriceDisplaySetting',
 ];
 
@@ -219,8 +237,7 @@ void describe('Prisma schema and reviewed migrations', () => {
     assert.doesNotMatch(customerFavoriteMigration, /\b(?:DROP|TRUNCATE)\b/iu);
   });
 
-  void test('adds a required canonical unique Admin username with safe legacy backfill', () => {
-    assert.match(schema, /username\s+String\s+@unique\(map: "admin_users_username_key"\)/u);
+  void test('records the historical Admin username backfill migration', () => {
     assert.match(usernameMigration, /^BEGIN;/u);
     assert.match(usernameMigration, /ADD COLUMN "username" VARCHAR\(20\)/u);
     assert.match(usernameMigration, /'legacy_' \|\| left\(replace\("id"::text/u);
@@ -229,6 +246,24 @@ void describe('Prisma schema and reviewed migrations', () => {
     assert.match(usernameMigration, /"admin_users_username_key"/u);
     assert.match(usernameMigration, /COMMIT;\s*$/u);
     assert.doesNotMatch(usernameMigration, /\b(?:DROP|TRUNCATE)\b/iu);
+  });
+
+  void test('finalizes the required mobile-only Admin credential without unsafe backfill', () => {
+    assert.match(schema, /mobile\s+String\s+@unique\(map: "admin_users_mobile_key"\)/u);
+    assert.doesNotMatch(schema, /\b(?:email|username|passwordHash)\b/u);
+    assert.doesNotMatch(schema, /model AdminLoginThrottle/u);
+    assert.match(finalAdminCredentialMigration, /^BEGIN;/u);
+    assert.match(
+      finalAdminCredentialMigration,
+      /WHERE "mobile" IS NULL/u,
+    );
+    assert.match(finalAdminCredentialMigration, /RAISE EXCEPTION/u);
+    assert.match(finalAdminCredentialMigration, /ALTER COLUMN "mobile" SET NOT NULL/u);
+    assert.match(finalAdminCredentialMigration, /DROP COLUMN "email"/u);
+    assert.match(finalAdminCredentialMigration, /DROP COLUMN "username"/u);
+    assert.match(finalAdminCredentialMigration, /DROP COLUMN "password_hash"/u);
+    assert.match(finalAdminCredentialMigration, /DROP TABLE "admin_login_throttles"/u);
+    assert.match(finalAdminCredentialMigration, /COMMIT;\s*$/u);
   });
 
   void test('inserts only the approved Sprint 1 RBAC reference grant', () => {

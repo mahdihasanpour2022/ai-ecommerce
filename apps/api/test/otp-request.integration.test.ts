@@ -26,22 +26,47 @@ class FakeOtpSender implements OtpSender {
   readonly commands: SendOtpCommand[] = [];
   outcome: SendOtpOutcome = { status: 'ACCEPTED' };
 
-  async send(command: SendOtpCommand): Promise<SendOtpOutcome> {
+  send(command: SendOtpCommand): Promise<SendOtpOutcome> {
     this.commands.push(command);
-    return this.outcome;
+    return Promise.resolve(this.outcome);
   }
+}
+
+interface OtpRequestResponseBody {
+  readonly code: string;
+  readonly singleResult: {
+    readonly expiresAt: string;
+    readonly maskedMobile: string;
+    readonly resendAvailableAt: string;
+    readonly stage: string;
+  };
+}
+
+interface ErrorResponseBody {
+  readonly code: string;
+}
+
+interface OpenApiResponseBody {
+  readonly paths: Record<
+    string,
+    { readonly post: { readonly responses: Record<string, unknown> } }
+  >;
 }
 
 function server(app: INestApplication): App {
   return app.getHttpServer() as App;
 }
 
+function responseBody<T>(response: { readonly body: unknown }): T {
+  return response.body as T;
+}
+
 function firstResponseCookie(headers: unknown): string {
   const value = (headers as Record<string, unknown>)['set-cookie'];
   assert.ok(Array.isArray(value));
-  const cookie = value[0];
-  assert.equal(typeof cookie, 'string');
-  return cookie as string;
+  const cookie: unknown = value[0];
+  if (typeof cookie !== 'string') throw new TypeError('Expected a response cookie.');
+  return cookie;
 }
 
 void describe(
@@ -95,9 +120,10 @@ void describe(
       const existing = await requestOtp('09217101700').expect(200).expect('Cache-Control', 'no-store');
       const fresh = await requestOtp('09120000000').expect(200);
       for (const response of [existing, fresh]) {
-        assert.equal(response.body.code, 'OTP_REQUESTED');
-        assert.equal(response.body.singleResult.stage, 'OTP_PENDING');
-        assert.deepEqual(Object.keys(response.body.singleResult).sort(), [
+        const body = responseBody<OtpRequestResponseBody>(response);
+        assert.equal(body.code, 'OTP_REQUESTED');
+        assert.equal(body.singleResult.stage, 'OTP_PENDING');
+        assert.deepEqual(Object.keys(body.singleResult).sort(), [
           'expiresAt',
           'maskedMobile',
           'resendAvailableAt',
@@ -121,7 +147,10 @@ void describe(
       );
 
       const openApi = await request(server(app)).get('/api/docs-json').expect(200);
-      const operation = openApi.body.paths['/api/v1/customer-auth/otp/request'].post;
+      const operation = responseBody<OpenApiResponseBody>(openApi).paths[
+        '/api/v1/customer-auth/otp/request'
+      ]?.post;
+      assert.ok(operation);
       assert.deepEqual(Object.keys(operation.responses).sort(), [
         '200',
         '403',
@@ -142,7 +171,10 @@ void describe(
       assert.ok(
         results
           .filter((response) => response.status === 429)
-          .every((response) => response.body.code === 'OTP_RESEND_NOT_READY'),
+          .every(
+            (response) =>
+              responseBody<ErrorResponseBody>(response).code === 'OTP_RESEND_NOT_READY',
+          ),
       );
       assert.equal(sender.commands.length, 1);
       assert.equal(await prisma.customerOtpChallenge.count(), 1);
@@ -151,7 +183,7 @@ void describe(
     void test('persists provider rejection and ambiguity without reporting successful delivery', async () => {
       sender.outcome = { status: 'REJECTED' };
       const rejected = await requestOtp('09217101700').expect(503);
-      assert.equal(rejected.body.code, 'OTP_SEND_UNAVAILABLE');
+      assert.equal(responseBody<ErrorResponseBody>(rejected).code, 'OTP_SEND_UNAVAILABLE');
       assert.match(firstResponseCookie(rejected.headers), /Max-Age=0/u);
       const failed = await prisma.customerOtpChallenge.findFirstOrThrow();
       assert.equal(failed.deliveryStatus, 'FAILED');
@@ -159,7 +191,7 @@ void describe(
 
       sender.outcome = { status: 'UNKNOWN' };
       const unknown = await requestOtp('09120000000').expect(503);
-      assert.equal(unknown.body.code, 'OTP_SEND_UNAVAILABLE');
+      assert.equal(responseBody<ErrorResponseBody>(unknown).code, 'OTP_SEND_UNAVAILABLE');
       assert.match(firstResponseCookie(unknown.headers), /HttpOnly/u);
       const ambiguous = await prisma.customerOtpChallenge.findFirstOrThrow({
         where: { mobile: '+989120000000' },

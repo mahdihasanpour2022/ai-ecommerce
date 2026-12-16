@@ -10,9 +10,9 @@ export class FakeOtpSender implements OtpSender {
   constructor(private outcome: SendOtpOutcome = { status: 'ACCEPTED' }) {}
 
   // فرمان‌ها را بدون ارسال شبکه ثبت و نتیجه قابل‌کنترل تست را برمی‌گرداند.
-  async send(command: SendOtpCommand): Promise<SendOtpOutcome> {
+  send(command: SendOtpCommand): Promise<SendOtpOutcome> {
     this.commands.push({ ...command });
-    return this.outcome;
+    return Promise.resolve(this.outcome);
   }
 
   setOutcome(outcome: SendOtpOutcome): void {

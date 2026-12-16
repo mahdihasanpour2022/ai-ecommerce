@@ -4,14 +4,13 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import * as argon2 from 'argon2';
 import request from 'supertest';
 import type { Response } from 'supertest';
 import type { App } from 'supertest/types';
 
 import { AppModule } from '../src/app.module.js';
 import { configureApplication } from '../src/application.js';
-import { ACCESS_COOKIE_NAME } from '../src/authentication/authentication.constants.js';
+import { AuthenticationCrypto } from '../src/authentication/authentication.crypto.js';
 import { LoginSecurity } from '../src/authentication/login-security.js';
 import {
   CUSTOMER_ACCESS_COOKIE_NAME,
@@ -20,6 +19,7 @@ import { CustomerSessionCrypto } from '../src/customer-authentication/customer-s
 import { PrismaService } from '../src/database/prisma.service.js';
 import { OrderItemStatus, OrderStatus, ProductStatus } from '../src/generated/prisma/enums.js';
 import { createTestEnvironment } from './test-environment.js';
+import { createAdminSessionFixture } from './admin-session.fixture.js';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 const allowedOrigin = 'http://localhost:3001';
@@ -74,6 +74,7 @@ void describe(
   () => {
     let app: INestApplication;
     let prisma: PrismaService;
+    let authenticationCrypto: AuthenticationCrypto;
     let sessionCrypto: CustomerSessionCrypto;
     let loginSecurity: LoginSecurity;
     let admin: AdminCredential;
@@ -203,41 +204,15 @@ void describe(
         .send({ score });
     }
 
-    // نشست Admin را از مسیر عمومی احراز هویت می‌سازد تا پاسخ محافظت‌شده واقعاً آزموده شود.
+    // نشست Admin را بدون وابستگی به قرارداد حذف‌شدهٔ password برای آزمون پاسخ محافظت‌شده می‌سازد.
     async function createAdmin(): Promise<AdminCredential> {
-      const role = await prisma.role.findUniqueOrThrow({ where: { code: 'SUPER_ADMIN' } });
-      const password = '654321';
-      const email = `rating-${randomUUID()}@example.invalid`;
-      const created = await prisma.adminUser.create({
-        data: {
-          email,
-          mobile: `+989${String(Number(BigInt(`0x${randomUUID().replaceAll('-', '').slice(0, 12)}`) % 1_000_000_000n)).padStart(9, '0')}`,
-          username: `u_${randomUUID().replaceAll('-', '').slice(0, 18)}`,
-          displayName: 'Rating Contract Admin',
-          passwordHash: await argon2.hash(password, {
-            type: argon2.argon2id,
-            memoryCost: 65_536,
-            timeCost: 3,
-            parallelism: 1,
-            hashLength: 32,
-          }),
-          roles: { create: { roleId: role.id } },
-        },
-        select: { id: true },
-      });
-      const login = await request(server(app))
-        .post('/api/v1/auth/login')
-        .set('Origin', allowedOrigin)
-        .set('Sec-Fetch-Site', 'same-origin')
-        .send({ identifier: email, password })
-        .expect(200);
-      const cookies = (login.headers as Record<string, unknown>)['set-cookie'];
-      assert.ok(Array.isArray(cookies));
-      const access = (cookies as string[]).find((cookie) =>
-        cookie.startsWith(`${ACCESS_COOKIE_NAME}=`),
+      const fixture = await createAdminSessionFixture(
+        prisma,
+        authenticationCrypto,
+        'SUPER_ADMIN',
+        'Rating Contract Admin',
       );
-      assert.ok(access);
-      return { id: created.id, accessCookie: access.slice(0, access.indexOf(';')) };
+      return { id: fixture.adminId, accessCookie: fixture.accessCookie };
     }
 
     void before(async () => {
@@ -250,6 +225,7 @@ void describe(
       configureApplication(app, environment);
       await app.init();
       prisma = moduleRef.get(PrismaService);
+      authenticationCrypto = moduleRef.get(AuthenticationCrypto);
       sessionCrypto = moduleRef.get(CustomerSessionCrypto);
       loginSecurity = moduleRef.get(LoginSecurity);
       await cleanupDomain();

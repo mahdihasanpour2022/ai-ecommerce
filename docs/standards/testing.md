@@ -84,8 +84,8 @@ Swagger/OpenAPI must match the tested implemented contract and remains independe
 
 As the related behavior is implemented, Admin Authentication coverage includes applicable outcomes from this set:
 
-- successful login and enumeration-safe equivalent outcomes for unknown identity, wrong password, disabled/inactive identity, and missing Admin eligibility;
-- Argon2id parameter/rehash behavior, equivalent dummy verification, account/IP login throttling, session/IP refresh throttling, `Retry-After`, and no permanent lockout;
+- eligible Admin OTP request/verification, explicit `ADMIN_ACCESS_REQUIRED` without challenge/provider activity, disabled/revoked access, expiry, attempt limits, single use, and current authorization recheck;
+- independent mobile/IP OTP throttling, session/IP refresh throttling, `Retry-After`, and no permanent lockout;
 - protected access without authentication;
 - Ed25519 JWT algorithm/key/type/issuer/audience/claim allowlisting and rejection of unknown or token-supplied trust material;
 - expired Access Token and successful silent refresh;
@@ -93,7 +93,7 @@ As the related behavior is implemented, Admin Authentication coverage includes a
 - concurrent eligible expiry producing one refresh operation and correctly retrying/settling waiters;
 - refresh failure, atomic rotation, exact-latest-token encrypted grace recovery for concurrent/lost responses, expired recovery material, and reuse outside accepted grace behavior;
 - current-session logout and disabled-Admin sessions becoming unusable;
-- login/pre-render Backend bootstrap, readable Strict CSRF-cookie restoration, CSRF rejection, exact-Origin controls, Fetch Metadata defense-in-depth, and unsafe-method enforcement;
+- OTP verification/pre-render Backend bootstrap, readable Strict CSRF-cookie restoration, CSRF rejection, exact-Origin controls, Fetch Metadata defense-in-depth, and unsafe-method enforcement;
 - network and timeout behavior where deterministic testing is practical.
 
 Tests must preserve the distinctions defined by the authentication specification: refreshable expiry, non-refreshable authentication failure, authorization failure, definitive Backend rejection, and ambiguous transport failure.

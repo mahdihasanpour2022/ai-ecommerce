@@ -7,7 +7,13 @@ import { AUTH_STATE_HEADER, decodeAuthenticationHeader } from '../app/auth/serve
 const originalFetch = globalThis.fetch;
 
 void test('runs the authentication proxy for every current Admin route', () => {
-  assert.deepEqual(config.matcher, ['/', '/login', '/categories', '/products']);
+  assert.deepEqual(config.matcher, [
+    '/',
+    '/login',
+    '/categories',
+    '/products',
+    '/access-management',
+  ]);
 });
 
 afterEach(() => {
@@ -39,7 +45,7 @@ void test('protects catalog routes and preserves their safe return destinations'
     calls += 1;
     return Promise.reject(new Error('must not call'));
   };
-  for (const pathname of ['/categories', '/products'] as const) {
+  for (const pathname of ['/categories', '/products', '/access-management'] as const) {
     const response = await proxy(request(pathname));
     assert.equal(response.status, 307);
     assert.equal(

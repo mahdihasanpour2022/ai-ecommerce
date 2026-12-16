@@ -15,7 +15,6 @@ export class AdminAccessRepository {
     const admins = await this.prisma.adminUser.findMany({
       where: {
         disabledAt: null,
-        mobile: { not: null },
         roles: { some: { role: { code: { in: [...ACCESS_ROLE_CODES] } } } },
       },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -71,8 +70,7 @@ export class AdminAccessRepository {
                 select: { id: true, mobile: true, createdAt: true },
               });
 
-        if (admin.mobile === null) throw new Error('Created Admin mobile is unavailable.');
-        return { ...admin, mobile: admin.mobile, role: 'ADMIN' };
+        return { ...admin, role: 'ADMIN' };
       });
     } catch (error) {
       if (error instanceof AdminAccessError) throw error;
@@ -123,11 +121,10 @@ export class AdminAccessRepository {
 
   private toResponse(admin: {
     readonly id: string;
-    readonly mobile: string | null;
+    readonly mobile: string;
     readonly createdAt: Date;
     readonly roles: readonly { readonly role: { readonly code: string } }[];
   }): AdminAccessResponseDto {
-    if (admin.mobile === null) throw new Error('Active Admin mobile is unavailable.');
     const role = admin.roles.some(({ role: item }) => item.code === 'SUPER_ADMIN')
       ? 'SUPER_ADMIN'
       : 'ADMIN';

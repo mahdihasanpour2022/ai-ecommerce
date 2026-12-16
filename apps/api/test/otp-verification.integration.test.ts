@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { createHash, randomUUID } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import type { INestApplication } from '@nestjs/common';
@@ -34,21 +34,43 @@ const allowedOrigin = 'http://localhost:3001';
 class FakeOtpSender implements OtpSender {
   readonly commands: SendOtpCommand[] = [];
 
-  async send(command: SendOtpCommand): Promise<SendOtpOutcome> {
+  send(command: SendOtpCommand): Promise<SendOtpOutcome> {
     this.commands.push(command);
-    return { status: 'ACCEPTED' };
+    return Promise.resolve({ status: 'ACCEPTED' });
   }
+}
+
+interface SuccessResponseBody {
+  readonly singleResult: unknown;
+}
+
+interface ErrorResponseBody {
+  readonly code: string;
+}
+
+interface OpenApiResponseBody {
+  readonly paths: Record<
+    string,
+    { readonly post: { readonly responses: Record<string, unknown> } }
+  >;
 }
 
 function server(app: INestApplication): App {
   return app.getHttpServer() as App;
 }
 
+function responseBody<T>(response: { readonly body: unknown }): T {
+  return response.body as T;
+}
+
 function responseCookies(headers: unknown): string[] {
   const value = (headers as Record<string, unknown>)['set-cookie'];
   assert.ok(Array.isArray(value));
-  assert.ok(value.every((cookie) => typeof cookie === 'string'));
-  return value as string[];
+  const cookies: unknown[] = value;
+  return cookies.map((cookie) => {
+    if (typeof cookie !== 'string') throw new TypeError('Expected a response cookie.');
+    return cookie;
+  });
 }
 
 function cookiePair(cookies: readonly string[], name: string): string {
@@ -135,7 +157,7 @@ void describe(
       const response = await verifyOtp(flow.flowCookie, flow.code)
         .expect(200)
         .expect('Cache-Control', 'no-store');
-      assert.deepEqual(response.body.singleResult, {
+      assert.deepEqual(responseBody<SuccessResponseBody>(response).singleResult, {
         nextStep: 'AUTHENTICATED',
         customer: {
           id: customer.id,
@@ -178,7 +200,9 @@ void describe(
     void test('rotates a verified new mobile only to a server-owned registration grant', async () => {
       const flow = await openFlow();
       const response = await verifyOtp(flow.flowCookie, flow.code).expect(200);
-      assert.deepEqual(response.body.singleResult, { nextStep: 'REGISTRATION_REQUIRED' });
+      assert.deepEqual(responseBody<SuccessResponseBody>(response).singleResult, {
+        nextStep: 'REGISTRATION_REQUIRED',
+      });
       const cookies = responseCookies(response.headers);
       assert.equal(cookies.length, 1);
       const grantToken = cookieValue(cookies, CUSTOMER_AUTH_FLOW_COOKIE_NAME);
@@ -190,7 +214,7 @@ void describe(
       assert.equal(await prisma.customerAuthSession.count(), 0);
 
       const replay = await verifyOtp(flow.flowCookie, flow.code).expect(401);
-      assert.equal(replay.body.code, 'AUTH_FLOW_INVALID');
+      assert.equal(responseBody<ErrorResponseBody>(replay).code, 'AUTH_FLOW_INVALID');
     });
 
     void test('counts malformed and incorrect codes and terminates exactly on the fifth failure', async () => {
@@ -199,11 +223,14 @@ void describe(
       const wrongCode = flow.code === '000000' ? '111111' : '000000';
       for (let index = 0; index < 3; index += 1) {
         const response = await verifyOtp(flow.flowCookie, wrongCode).expect(422);
-        assert.equal(response.body.code, 'OTP_INVALID');
+        assert.equal(responseBody<ErrorResponseBody>(response).code, 'OTP_INVALID');
         assert.equal(response.headers['set-cookie'], undefined);
       }
       const terminal = await verifyOtp(flow.flowCookie, wrongCode).expect(429);
-      assert.equal(terminal.body.code, 'OTP_ATTEMPTS_EXCEEDED');
+      assert.equal(
+        responseBody<ErrorResponseBody>(terminal).code,
+        'OTP_ATTEMPTS_EXCEEDED',
+      );
       assert.match(cookiePair(responseCookies(terminal.headers), CUSTOMER_AUTH_FLOW_COOKIE_NAME), /=$/u);
       const challenge = await prisma.customerOtpChallenge.findFirstOrThrow();
       assert.equal(challenge.failedAttemptCount, 5);
@@ -220,7 +247,7 @@ void describe(
         `${CUSTOMER_AUTH_FLOW_COOKIE_NAME}=${expired.flowToken}`,
         sender.commands.at(-1)?.code,
       ).expect(410);
-      assert.equal(expiredResponse.body.code, 'OTP_EXPIRED');
+      assert.equal(responseBody<ErrorResponseBody>(expiredResponse).code, 'OTP_EXPIRED');
 
       const disabledCustomer = await prisma.customer.create({
         data: {
@@ -235,7 +262,10 @@ void describe(
       });
       const disabled = await openFlow();
       const disabledResponse = await verifyOtp(disabled.flowCookie, disabled.code).expect(403);
-      assert.equal(disabledResponse.body.code, 'CUSTOMER_ACCOUNT_DISABLED');
+      assert.equal(
+        responseBody<ErrorResponseBody>(disabledResponse).code,
+        'CUSTOMER_ACCOUNT_DISABLED',
+      );
       assert.equal(await prisma.customerAuthSession.count(), 0);
       assert.ok((await prisma.customerOtpChallenge.findFirstOrThrow({ where: { mobile: '+989217101700' } })).verifiedAt);
     });
@@ -256,7 +286,10 @@ void describe(
 
     void test('publishes the exact verification responses in OpenAPI', async () => {
       const document = await request(server(app)).get('/api/docs-json').expect(200);
-      const operation = document.body.paths['/api/v1/customer-auth/otp/verify'].post;
+      const operation = responseBody<OpenApiResponseBody>(document).paths[
+        '/api/v1/customer-auth/otp/verify'
+      ]?.post;
+      assert.ok(operation);
       assert.deepEqual(Object.keys(operation.responses).sort(), [
         '200',
         '401',

@@ -7,7 +7,6 @@ import { after, before, beforeEach, describe, test } from 'node:test';
 
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import * as argon2 from 'argon2';
 import sharp from 'sharp';
 import request from 'supertest';
 import type { Response } from 'supertest';
@@ -15,9 +14,10 @@ import type { App } from 'supertest/types';
 
 import { AppModule } from '../src/app.module.js';
 import { configureApplication } from '../src/application.js';
-import { ACCESS_COOKIE_NAME } from '../src/authentication/authentication.constants.js';
 import { LoginSecurity } from '../src/authentication/login-security.js';
+import { AuthenticationCrypto } from '../src/authentication/authentication.crypto.js';
 import { PrismaService } from '../src/database/prisma.service.js';
+import { createAdminSessionFixture } from './admin-session.fixture.js';
 import { createTestEnvironment } from './test-environment.js';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
@@ -68,24 +68,13 @@ function body<T>(response: Response): T {
   return (envelope.hasError ? envelope : (envelope.singleResult ?? envelope.result)) as T;
 }
 
-function responseCookies(response: Response): string[] {
-  const value = (response.headers as Record<string, unknown>)['set-cookie'];
-  assert.ok(Array.isArray(value));
-  return value as string[];
-}
-
-function cookiePair(cookies: readonly string[], name: string): string {
-  const cookie = cookies.find((candidate) => candidate.startsWith(`${name}=`));
-  assert.ok(cookie);
-  return cookie.slice(0, cookie.indexOf(';'));
-}
-
 void describe(
   'secure Product Image PostgreSQL, storage, and HTTP contracts',
   { skip: testDatabaseUrl === undefined, concurrency: 1 },
   () => {
     let app: INestApplication;
     let prisma: PrismaService;
+    let authenticationCrypto: AuthenticationCrypto;
     let loginSecurity: LoginSecurity;
     let superAdmin: SessionHeaders;
     let storageRoot: string;
@@ -108,42 +97,18 @@ void describe(
     async function clearAll(): Promise<void> {
       await clearCatalog();
       await prisma.authSession.deleteMany();
-      await prisma.adminLoginThrottle.deleteMany();
       await prisma.adminUser.deleteMany();
       await prisma.role.deleteMany({ where: { code: { startsWith: 'TEST_IMAGE_' } } });
       loginSecurity.resetForTests();
     }
 
     async function createSession(roleCode = 'SUPER_ADMIN'): Promise<SessionHeaders> {
-      const role = await prisma.role.findUniqueOrThrow({ where: { code: roleCode } });
-      const password = '654321';
-      const email = `image-${randomUUID()}@example.invalid`;
-      await prisma.adminUser.create({
-        data: {
-          email,
-          mobile: `+989${String(Number(BigInt(`0x${randomUUID().replaceAll('-', '').slice(0, 12)}`) % 1_000_000_000n)).padStart(9, '0')}`,
-          username: `u_${randomUUID().replaceAll('-', '').slice(0, 18)}`,
-          displayName: 'Image Contract Admin',
-          passwordHash: await argon2.hash(password, {
-            type: argon2.argon2id,
-            memoryCost: 65_536,
-            timeCost: 3,
-            parallelism: 1,
-            hashLength: 32,
-          }),
-          roles: { create: { roleId: role.id } },
-        },
-      });
-      const login = await request(server(app))
-        .post('/api/v1/auth/login')
-        .set('Origin', allowedOrigin)
-        .set('Sec-Fetch-Site', 'same-origin')
-        .send({ identifier: email, password })
-        .expect(200);
-      return {
-        accessCookie: cookiePair(responseCookies(login), ACCESS_COOKIE_NAME),
-        csrfToken: body<{ csrfToken: string }>(login).csrfToken,
-      };
+      return createAdminSessionFixture(
+        prisma,
+        authenticationCrypto,
+        roleCode,
+        'Image Contract Admin',
+      );
     }
 
     function mutation(method: 'delete' | 'post' | 'put', path: string, session = superAdmin) {
@@ -225,6 +190,7 @@ void describe(
       configureApplication(app, environment);
       await app.init();
       prisma = moduleRef.get(PrismaService);
+      authenticationCrypto = moduleRef.get(AuthenticationCrypto);
       loginSecurity = moduleRef.get(LoginSecurity);
       [png, jpeg, webp] = await Promise.all([
         sharp({ create: { width: 4, height: 3, channels: 3, background: '#334455' } })

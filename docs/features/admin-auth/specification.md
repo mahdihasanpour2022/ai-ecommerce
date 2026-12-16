@@ -142,4 +142,4 @@ Tabs share cookies but may have separate JavaScript execution contexts. Rotation
 
 ## Accepted Persistence Contract
 
-The owner-approved target adds canonical unique Admin mobile identity, independent Admin OTP challenge and mobile-throttle persistence, fixed `ADMIN`/`SUPER_ADMIN` grants, soft access revocation, and staged removal of legacy email/username/password fields only after mobile backfill is proven complete. Each implementation stage must preserve existing Admin data and session security; this contract does not claim that later stages are already implemented.
+The implemented persistence contract uses canonical unique required Admin mobile identity, independent Admin OTP challenge and mobile-throttle persistence, fixed `ADMIN`/`SUPER_ADMIN` grants, and soft access revocation. The reviewed final migration rejects any active Admin without a canonical mobile before removing the legacy email, username, password-hash, and password-login throttle persistence; the final schema and runtime retain no legacy credential fallback.

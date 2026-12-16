@@ -62,7 +62,8 @@ void describe('Swagger exposure', () => {
 
       const body = response.body as OpenApiDocumentBody;
       assert.equal(body.info.title, 'E-Commerce API');
-      assert.ok('/api/v1/auth/login' in body.paths);
+      assert.ok('/api/v1/auth/otp/request' in body.paths);
+      assert.ok(!('/api/v1/auth/login' in body.paths));
       await request(getHttpServer(app)).get(`/${API_PREFIX}`).expect(404);
     });
   }

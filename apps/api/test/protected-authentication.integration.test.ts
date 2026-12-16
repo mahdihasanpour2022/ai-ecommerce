@@ -4,7 +4,6 @@ import { afterEach, beforeEach, describe, test } from 'node:test';
 
 import type { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
-import * as argon2 from 'argon2';
 import { SignJWT } from 'jose';
 import request from 'supertest';
 import type { Response } from 'supertest';
@@ -18,10 +17,17 @@ import {
   REFRESH_COOKIE_NAME,
 } from '../src/authentication/authentication.constants';
 import { AuthenticationCrypto } from '../src/authentication/authentication.crypto';
-import { AuthenticationRepository } from '../src/authentication/authentication.repository';
 import type { ApiEnvironment } from '../src/config/environment';
+import {
+  CUSTOMER_ACCESS_COOKIE_NAME,
+  CUSTOMER_REFRESH_COOKIE_NAME,
+} from '../src/customer-authentication/customer-authentication.constants';
 import { PrismaService } from '../src/database/prisma.service';
 import { createTestEnvironment } from './test-environment';
+import {
+  issueAdminSessionFixture,
+  persistAdminSessionFixture,
+} from './admin-session.fixture';
 
 const testDatabaseUrl = process.env.TEST_DATABASE_URL;
 const allowedOrigin = 'http://localhost:3001';
@@ -31,14 +37,11 @@ interface Context {
   environment: ApiEnvironment;
   prisma: PrismaService;
   crypto: AuthenticationCrypto;
-  repository: AuthenticationRepository;
 }
 
 interface AdminCredential {
   id: string;
-  email: string;
   mobile: string;
-  password: string;
 }
 
 function server(app: INestApplication): App {
@@ -77,41 +80,39 @@ async function startContext(
     environment,
     prisma: moduleRef.get(PrismaService),
     crypto: moduleRef.get(AuthenticationCrypto),
-    repository: moduleRef.get(AuthenticationRepository),
   };
 }
 
 async function createAdmin(context: Context): Promise<AdminCredential> {
   const role = await context.prisma.role.findUniqueOrThrow({ where: { code: 'SUPER_ADMIN' } });
-  const password = '654321';
   const mobile = `+989${String(Number(BigInt(`0x${randomUUID().replaceAll('-', '').slice(0, 12)}`) % 1_000_000_000n)).padStart(9, '0')}`;
   const admin = await context.prisma.adminUser.create({
     data: {
-      email: `protected-${randomUUID()}@example.invalid`,
       mobile,
-      username: `u_${randomUUID().replaceAll('-', '').slice(0, 18)}`,
       displayName: 'Protected Integration Admin',
-      passwordHash: await argon2.hash(password, {
-        type: argon2.argon2id,
-        memoryCost: 65_536,
-        timeCost: 3,
-        parallelism: 1,
-        hashLength: 32,
-      }),
       roles: { create: { roleId: role.id } },
     },
   });
-  assert.ok(admin.email);
-  return { id: admin.id, email: admin.email, mobile, password };
+  return { id: admin.id, mobile };
 }
 
-async function login(context: Context, admin: AdminCredential) {
-  return request(server(context.app))
-    .post('/api/v1/auth/login')
-    .set('Origin', allowedOrigin)
-    .set('Sec-Fetch-Site', 'same-origin')
-    .send({ identifier: admin.email, password: admin.password })
-    .expect(200);
+async function login(context: Context, admin: AdminCredential): Promise<Response> {
+  const fixture = await issueAdminSessionFixture(
+    context.prisma,
+    context.crypto,
+    admin.id,
+    admin.mobile,
+  );
+  return {
+    headers: {
+      'set-cookie': [
+        `${fixture.accessCookie}; Path=/`,
+        `${fixture.refreshCookie}; Path=/`,
+        `${CSRF_COOKIE_NAME}=${fixture.csrfToken}; Path=/`,
+      ],
+    },
+    body: { singleResult: { csrfToken: fixture.csrfToken } },
+  } as unknown as Response;
 }
 
 async function signAccess(
@@ -155,7 +156,6 @@ void describe(
       const context = await startContext();
       contexts.push(context);
       await context.prisma.authSession.deleteMany();
-      await context.prisma.adminLoginThrottle.deleteMany();
       await context.prisma.adminUser.deleteMany();
     });
 
@@ -163,7 +163,6 @@ void describe(
       const cleanup = contexts.find((context) => context.app !== undefined);
       if (cleanup !== undefined) {
         await cleanup.prisma.authSession.deleteMany();
-        await cleanup.prisma.adminLoginThrottle.deleteMany();
         await cleanup.prisma.adminUser.deleteMany();
         await cleanup.prisma.role.deleteMany({ where: { code: { startsWith: 'TEST_' } } });
       }
@@ -205,6 +204,7 @@ void describe(
           roles: ['SUPER_ADMIN', 'TEST_AUDITOR'],
           permissions: [
             'admin.access',
+            'admin.access.manage',
             'catalog.manage',
             'catalog.read',
             'inventory.update',
@@ -414,11 +414,10 @@ void describe(
         admin.id,
         new Date(Date.now() - 8 * 86_400_000),
       );
-      await oldContext.repository.commitSuccessfulLogin(
+      await persistAdminSessionFixture(
+        oldContext.prisma,
         admin.id,
-        oldContext.crypto.identifierKey(`expired-${randomUUID()}@example.invalid`),
         oldCredentials,
-        null,
         new Date(Date.now() - 8 * 86_400_000),
       );
       const expired = await request(server(oldContext.app))
@@ -512,6 +511,16 @@ void describe(
       assert.deepEqual(document.components.securitySchemes, {
         adminAccess: { type: 'apiKey', in: 'cookie', name: ACCESS_COOKIE_NAME },
         adminRefresh: { type: 'apiKey', in: 'cookie', name: REFRESH_COOKIE_NAME },
+        customerAccess: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: CUSTOMER_ACCESS_COOKIE_NAME,
+        },
+        customerRefresh: {
+          type: 'apiKey',
+          in: 'cookie',
+          name: CUSTOMER_REFRESH_COOKIE_NAME,
+        },
       });
       for (const path of ['/api/v1/auth/csrf', '/api/v1/auth/me']) {
         const operation = document.paths[path]?.get;
