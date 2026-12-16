@@ -21,13 +21,13 @@ export function LoginForm(props: LoginFormProps) {
     resolver: zodResolver(mobileLoginSchema),
     defaultValues: { mobile: '' },
     shouldFocusError: true,
-    mode: 'onSubmit',
+    mode: 'onChange',
   });
   const otpForm = useForm<OtpLoginValues>({
     resolver: zodResolver(otpLoginSchema),
     defaultValues: { code: '' },
     shouldFocusError: true,
-    mode: 'onSubmit',
+    mode: 'onChange',
   });
   const requestPending = props.submitting === 'request' || mobileForm.formState.isSubmitting;
   const verifyPending = props.submitting === 'verify' || otpForm.formState.isSubmitting;
@@ -92,7 +92,8 @@ export function LoginForm(props: LoginFormProps) {
           minLength={6}
           maxLength={6}
           pattern="[0-9۰-۹٠-٩]{6}"
-          placeholder="کد ۶ رقمی"
+          placeholder="کد را  وارد کنید ..."
+          style={{ direction: 'rtl' }}
           aria-invalid={otpForm.formState.errors.code ? 'true' : 'false'}
           aria-describedby={otpForm.formState.errors.code ? 'otp-code-error' : undefined}
           disabled={verifyPending}

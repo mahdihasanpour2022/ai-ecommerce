@@ -21,7 +21,7 @@ export const mobileLoginSchema = z.object({
   mobile: z
     .string()
     .transform(normalizeMobile)
-    .refine((value) => /^\+989\d{9}$/u.test(value), 'شماره موبایل معتبر ایران وارد کنید.'),
+    .refine((value) => /^\+989\d{9}$/u.test(value), 'فرمت شماره موبایل مجاز نیست.'),
 });
 
 export const otpLoginSchema = z.object({

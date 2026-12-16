@@ -22,7 +22,7 @@ test('validates mobile, preserves 403, verifies OTP, and navigates safely', asyn
   await expect(mobile).toBeFocused();
 
   await page.getByRole('button', { name: 'دریافت کد ورود' }).click();
-  await expect(page.getByText('شماره موبایل معتبر ایران وارد کنید.')).toBeVisible();
+  await expect(page.getByText('فرمت شماره موبایل مجاز نیست.')).toBeVisible();
 
   await mobile.fill('09120000000');
   await page.getByRole('button', { name: 'دریافت کد ورود' }).click();
