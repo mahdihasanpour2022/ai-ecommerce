@@ -16,7 +16,7 @@ export const OurSuggestion = () => {
   }, [data?.result]);
 
   return (
-    <section className="grid h-fit w-full px-6 sm:px-12 sm:py-8 lg:px-24 2xl:px-36">
+    <section className="grid h-fit w-full route-padding">
       <div className="flex h-fit w-full items-center justify-between gap-2 pb-3">
         <UiP variant="style_4" className="pb-0!">
           پیشنهاد ما

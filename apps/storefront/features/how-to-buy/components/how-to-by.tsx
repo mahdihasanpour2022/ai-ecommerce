@@ -30,7 +30,7 @@ const howToBySteps: Step[] = [
 
 export const HowToBuy = () => {
   return (
-    <section className="px-6 py-12 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36">
+    <section className="route-padding py-12">
       <div className="flex flex-col items-start justify-start gap-4">
         <UiP variant="style_7" className="text-nice-red">
           چگونه کالا را بخرم؟

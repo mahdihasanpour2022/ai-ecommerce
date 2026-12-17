@@ -1,13 +1,14 @@
-import { Footer, Header, NavBar } from '@/features/components/shared';
+import { Footer, Header, NavBarDesktop, NavBarMobile } from '@/features/components/shared';
 
 const ShopLayout = ({ children }: { children: React.ReactNode }) => {
   return (
-    <section>
+    <>
       <Header />
-      <NavBar />
+      <NavBarMobile />
+      <NavBarDesktop />
       {children}
       <Footer />
-    </section>
+    </>
   );
 };
 

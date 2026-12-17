@@ -14,7 +14,7 @@ export const AmazingProducts = () => {
   }, [data?.result]);
 
   return (
-    <div className="h-80 w-full px-0 py-2 sm:px-12 sm:pt-4 lg:px-24 2xl:px-36">
+    <div className="h-80 w-full px-0! py-2 route-padding">
       <div className="bg-nice-red flex h-full w-full flex-col items-center justify-start gap-2 overflow-hidden! py-4 pr-2 sm:flex-row sm:rounded-xl sm:pl-0.5">
         <div className="flex h-fit w-full flex-col items-center justify-between gap-4 pt-1 pb-0 sm:h-full sm:w-48 sm:pt-10! sm:pr-2 sm:pb-4">
           <UiP variant="style_2" className="mx-auto">

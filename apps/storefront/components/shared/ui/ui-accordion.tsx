@@ -3,12 +3,12 @@
 
 import clsx from 'clsx';
 import React, { createContext, ReactNode, useContext, useState } from 'react';
+import { twMerge } from 'tailwind-merge';
 import { ChevronIcon } from '../icons/chevron-icon';
-// import { twMerge } from 'tailwind-merge';
 
-// function cn(...inputs: any[]) {
-//   return twMerge(clsx(inputs));
-// }
+function cn(...inputs: any[]) {
+  return twMerge(clsx(inputs));
+}
 
 interface AccordionContextType {
   activeIds: string[];
@@ -48,9 +48,7 @@ export const UiAccordion = ({
 
   return (
     <AccordionContext.Provider value={{ activeIds, toggle }}>
-      <div className={clsx('w-full', ACCARDION_VARIANT_CLASSES[variant], className)}>
-        {children}
-      </div>
+      <div className={cn('w-full', ACCARDION_VARIANT_CLASSES[variant], className)}>{children}</div>
     </AccordionContext.Provider>
   );
 };
@@ -73,7 +71,7 @@ export const AccordionItem = ({
   className,
 }: AccordionItemProps) => {
   return (
-    <div className={clsx('py-1', ACCARDION_ITEM_VARIANT_CLASSES[variant], className)} data-id={id}>
+    <div className={cn('py-1', ACCARDION_ITEM_VARIANT_CLASSES[variant], className)} data-id={id}>
       {React.Children.map(children, (child) => {
         if (React.isValidElement(child)) {
           return React.cloneElement(child as React.ReactElement<any>, { id });
@@ -109,7 +107,7 @@ export const AccordionTrigger = ({
   return (
     <button
       onClick={() => context.toggle(id)}
-      className={clsx(
+      className={cn(
         'flex w-full items-center justify-between p-2 text-right transition-all sm:p-4',
         isActive ? 'text-nice-red/80 border-nice-red/80 font-bold!' : 'bg-white hover:bg-gray-50',
         ACCARDION_TRIGGER_VARIANT_CLASSES[variant],
@@ -117,7 +115,7 @@ export const AccordionTrigger = ({
       )}
     >
       {children}
-      <span className={clsx('transition-transform duration-200', isActive ? 'rotate-180' : '')}>
+      <span className={cn('transition-transform duration-200', isActive ? 'rotate-180' : '')}>
         <ChevronIcon direction="down" className="h-4 w-4 sm:h-5 sm:w-5" />
       </span>
     </button>
@@ -150,7 +148,7 @@ export const AccordionContent = ({
 
   return (
     <div
-      className={clsx(
+      className={cn(
         'overflow-hidden transition-[max-height] duration-900 ease-in-out',
         isActive ? 'max-h-24 opacity-100' : 'max-h-0 opacity-0',
         ACCARDION_CONTENT_VARIANT_CLASSES[variant],

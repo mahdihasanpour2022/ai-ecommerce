@@ -1,0 +1,116 @@
+@layer base {
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-iran-sans), Tahoma, Arial, sans-serif;
+  }
+
+  input[type='number'] {
+    appearance: textfield;
+  }
+
+  input[type='number']::-webkit-inner-spin-button,
+  input[type='number']::-webkit-outer-spin-button {
+    margin: 0;
+    appearance: none;
+  }
+}
+
+/* رنگ Autofill مرورگر را با سطح ورودی‌های نام هماهنگ نگه می‌دارد. */
+.auth-name-input:-webkit-autofill,
+.auth-name-input:-webkit-autofill:hover,
+.auth-name-input:-webkit-autofill:focus,
+.auth-name-input:-webkit-autofill:active {
+  caret-color: var(--foreground);
+  -webkit-text-fill-color: var(--foreground);
+  -webkit-box-shadow: 0 0 0 1000px var(--background) inset;
+}
+
+.scrollbar-white,
+.scrollbar-gray {
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+}
+
+.scrollbar-white {
+  scrollbar-color: rgba(255, 255, 255, 0.9) transparent;
+}
+
+.scrollbar-gray {
+  scrollbar-color: var(--muted) transparent;
+}
+
+.scrollbar-white::-webkit-scrollbar,
+.scrollbar-gray::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+.scrollbar-gray::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.scrollbar-white::-webkit-scrollbar-button,
+.scrollbar-gray::-webkit-scrollbar-button {
+  display: none;
+  min-width: 0;
+  min-height: 0;
+  width: 0;
+  height: 0;
+  border: 0;
+  background: transparent;
+  appearance: none;
+}
+
+.scrollbar-white::-webkit-scrollbar-track,
+.scrollbar-gray::-webkit-scrollbar-track,
+.scrollbar-white::-webkit-scrollbar-corner,
+.scrollbar-gray::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+.scrollbar-white::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+  background-clip: content-box;
+}
+
+.scrollbar-gray::-webkit-scrollbar-thumb {
+  border: 2px solid transparent;
+  border-radius: 9999px;
+  background: var(--nice-dark-gray);
+  background-clip: content-box;
+  cursor: pointer;
+}
+
+@supports selector(::-webkit-scrollbar) {
+  .scrollbar-white,
+  .scrollbar-gray {
+    scrollbar-color: auto;
+    scrollbar-width: auto;
+  }
+
+  .scrollbar-white::-webkit-scrollbar-button,
+  .scrollbar-gray::-webkit-scrollbar-button,
+  .scrollbar-white::-webkit-scrollbar-button:single-button,
+  .scrollbar-gray::-webkit-scrollbar-button:single-button,
+  .scrollbar-white::-webkit-scrollbar-button:horizontal:decrement,
+  .scrollbar-gray::-webkit-scrollbar-button:horizontal:decrement,
+  .scrollbar-white::-webkit-scrollbar-button:horizontal:increment,
+  .scrollbar-gray::-webkit-scrollbar-button:horizontal:increment,
+  .scrollbar-white::-webkit-scrollbar-button:vertical:decrement,
+  .scrollbar-gray::-webkit-scrollbar-button:vertical:decrement,
+  .scrollbar-white::-webkit-scrollbar-button:vertical:increment,
+  .scrollbar-gray::-webkit-scrollbar-button:vertical:increment {
+    display: none !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    width: 0 !important;
+    height: 0 !important;
+    border: 0;
+    background: transparent;
+    appearance: none;
+  }
+}

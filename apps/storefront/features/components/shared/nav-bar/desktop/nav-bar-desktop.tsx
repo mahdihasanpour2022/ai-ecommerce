@@ -1,25 +1,25 @@
 'use client';
 
-import { UiSpan } from '@/components/shared/ui';
+import { UiLink, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { Route } from '@/interfaces/route';
 import clsx from 'clsx';
-import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 
 const routes: Route[] = [
   { en_name: 'home', fa_name: 'صفحه اصلی', href: AppRoutes.home },
   { en_name: 'products', fa_name: 'محصولات', href: AppRoutes.products },
 ];
-export const NavBar = () => {
+export const NavBarDesktop = () => {
   const pathname = usePathname();
 
   return (
-    <div className="bg-foreground/4 flex h-16 w-full items-center justify-start gap-8 px-6 sm:px-12 lg:px-24 2xl:px-36">
+    <div className="bg-foreground/4 route-padding flex h-16 w-full items-center justify-start gap-8">
       {routes.map((route: Route) => (
-        <Link
+        <UiLink
           key={route.en_name}
           href={route.href}
+          variant="style_3"
           aria-current={pathname === route.href ? 'page' : undefined}
         >
           <UiSpan
@@ -31,7 +31,7 @@ export const NavBar = () => {
           >
             {route.fa_name}
           </UiSpan>
-        </Link>
+        </UiLink>
       ))}
     </div>
   );

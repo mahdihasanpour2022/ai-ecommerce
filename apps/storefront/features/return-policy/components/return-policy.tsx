@@ -1,7 +1,6 @@
 'use client';
 
-import { UiP } from '@/components/shared/ui';
-import { UiLi, UiUl } from '@/components/shared/ui';
+import { UiLi, UiP, UiUl } from '@/components/shared/ui';
 
 interface Step {
   fa_txt: string;
@@ -18,7 +17,7 @@ const returnPolicyStep: Step[] = [
 
 export const ReturnPolicy = () => {
   return (
-    <section className="px-6 pt-12 pb-48 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36">
+    <section className="route-padding pt-12 pb-48">
       <div className="flex flex-col items-start justify-start gap-4">
         <UiP variant="style_7" className="text-nice-red">
           شرایط مرجوع کردن کالا چیست؟

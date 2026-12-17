@@ -28,7 +28,7 @@ const faqs: QuestionResponse[] = [
 
 export const Faq = () => {
   return (
-    <section className="px-6 pt-12 pb-48 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36">
+    <section className="pt-12 pb-48 route-padding">
       <UiAccordion allowMultiple={false}>
         {faqs.map((faq) => (
           <UiAccordion.Item id={faq.id} key={faq.id}>

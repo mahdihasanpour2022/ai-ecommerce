@@ -29,6 +29,7 @@ const paths = {
   faq: '/faq',
   howToBy: '/how-to-by',
   returnPolicy: '/return-policy',
+  categories: '/categories',
 } as const;
 
 type AuthRoute = (typeof paths)[keyof Pick<typeof paths, 'auth' | 'verifyAuth' | 'registerAuth'>];

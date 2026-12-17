@@ -15,7 +15,7 @@ export const DiscountedProduct = () => {
   }, [data?.result]);
 
   return (
-    <section className="h-auto w-full px-6 py-4 sm:grid-cols-2 sm:px-12 sm:py-4 lg:grid-cols-4 lg:px-24 2xl:px-36">
+    <section className="route-padding h-auto w-full py-4 sm:grid-cols-2 lg:grid-cols-4">
       <div className="flex items-center justify-between gap-4 pb-3">
         <UiP variant="style_4" className="pb-0">
           پر تخفیف‌ها
@@ -29,7 +29,7 @@ export const DiscountedProduct = () => {
           ))}
         </div>
       ) : (
-        <div className="grid h-auto w-full grid-cols-1 sm:grid-cols-5 gap-4">
+        <div className="grid h-auto w-full grid-cols-1 gap-4 sm:grid-cols-5">
           {discountedProducts.map((product) => (
             <UiImage
               key={product.id}

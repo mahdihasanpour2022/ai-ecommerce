@@ -46,7 +46,7 @@ export const Product = ({ productId }: ProductProps) => {
   return (
     <article
       aria-labelledby="product-title"
-      className="relative flex w-full items-start! justify-start gap-3 px-6 pt-16 pb-5 sm:px-12 sm:pt-8 lg:px-24 2xl:px-36"
+      className="relative flex w-full items-start! justify-start gap-3 route-padding pt-16 pb-5"
     >
       <div className="flex w-9/12! flex-col items-center justify-center gap-4">
         <div className="border-foreground flex h-fit w-full flex-col items-stretch justify-between gap-3 lg:flex-row">

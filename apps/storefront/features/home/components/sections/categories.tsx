@@ -30,7 +30,7 @@ export const Categories = () => {
   }
 
   return (
-    <div className="flex w-full flex-wrap items-center justify-center gap-0! px-6 sm:gap-3 sm:px-12 sm:pt-2 lg:px-24 2xl:px-36">
+    <div className="route-padding flex w-full flex-wrap items-center justify-center gap-0! sm:gap-3">
       {categories.map((category) => (
         <UiButton
           key={category.id}

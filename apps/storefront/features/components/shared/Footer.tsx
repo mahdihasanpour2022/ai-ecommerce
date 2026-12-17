@@ -23,7 +23,7 @@ export const Footer = () => {
   return (
     <section className="w-full">
       <Seperator className="my-0! bg-gray-100!" />
-      <div className="h-fit w-full bg-gray-50 px-6 pb-16 sm:px-12 sm:pt-6 lg:px-24 2xl:px-36">
+      <div className="route-padding h-fit w-full bg-gray-50 pb-16">
         <UiImage
           alt="siteLogo"
           src={siteLogo}
