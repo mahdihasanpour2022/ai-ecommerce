@@ -130,7 +130,7 @@ export function useProductFilters() {
           params.set(name, value);
         }
       }
-      router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      router.replace(`${pathname}?${params.toString()}`, { scroll: true });
     },
     [pathname, router, serialized],
   );

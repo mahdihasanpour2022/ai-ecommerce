@@ -19,7 +19,7 @@ export function useUrlPage() {
     (nextPage: number) => {
       const params = new URLSearchParams(searchParams.toString());
       params.set('page', String(nextPage));
-      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+      router.push(`${pathname}?${params.toString()}`, { scroll: true });
     },
     [pathname, router, searchParams],
   );

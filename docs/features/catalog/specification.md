@@ -297,6 +297,7 @@ Implementation status: the bounded public Category tree, Active Product summary 
 | Method and path                                         | Success behavior                                                                                                 |
 | ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
 | `GET /api/v1/catalog/categories`                        | Complete six-level Category tree of at most 1,000 Categories; every node includes a nullable public Image `src`. |
+| `GET /api/v1/catalog/categories/page`                   | Deterministic page of root Categories with their subtrees. `page` defaults to 1 and `pageSize` defaults to 10, maximum 60. Pagination totals count roots. |
 | `GET /api/v1/catalog/category-images/{imageId}/content` | Controlled immutable public Category Image bytes.                                                                |
 | `GET /api/v1/catalog/products`                          | Page-bounded deterministic Active Product summaries; optional partial `name` search, repeated `categories`/`tags` filters, exact normalized active-Variant `color`/`size` filters, and inclusive Product price bounds. |
 | `GET /api/v1/catalog/product-options/colors`            | Database-owned public Product Persian/English color names and swatch hex values.                                  |

@@ -1,6 +1,7 @@
 export const ApiRoutes = {
   home_banners: '/catalog/banners',
   categories: '/catalog/categories',
+  categoryPage: '/catalog/categories/page',
   products: '/catalog/products',
   cart: '/cart',
   cartIndicator: '/cart/indicator',

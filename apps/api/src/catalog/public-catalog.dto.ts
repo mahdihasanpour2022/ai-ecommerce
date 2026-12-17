@@ -50,6 +50,33 @@ export class PublicCategoryDto {
   children!: PublicCategoryDto[];
 }
 
+export class PublicCategoryPageDto {
+  @ApiProperty({ type: () => PublicCategoryDto, isArray: true })
+  items!: PublicCategoryDto[];
+
+  @ApiProperty({ minimum: 1 })
+  page!: number;
+
+  @ApiProperty({ minimum: 1, maximum: 60, default: 10 })
+  pageSize!: number;
+
+  @ApiProperty({ minimum: 0 })
+  totalItems!: number;
+
+  @ApiProperty({ minimum: 0 })
+  totalPages!: number;
+}
+
+export function parsePublicCategoryPageQuery(query: unknown) {
+  if (query === null || Array.isArray(query) || typeof query !== 'object') fail();
+  const record = query as Record<string, unknown>;
+  if (Object.keys(record).some((key) => key !== 'page' && key !== 'pageSize')) fail();
+  const page = positiveInteger(record.page, 1);
+  const pageSize = positiveInteger(record.pageSize, 10, 60);
+  if ((page - 1) * pageSize > MAX_DATABASE_INTEGER) fail(['page']);
+  return { page, pageSize };
+}
+
 export class PublicProductCategoryDto {
   @ApiProperty({ format: 'uuid' })
   id!: string;

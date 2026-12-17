@@ -5,6 +5,7 @@ import { productSpecificationsToDto } from './product.dto.js';
 import { ProductError } from './product.errors.js';
 import type {
   PublicCategoryDto,
+  PublicCategoryPageDto,
   PublicProductDetailDto,
   PublicProductImageDto,
   PublicProductListQuery,
@@ -49,6 +50,18 @@ export class PublicCatalogService {
 
   async categories(): Promise<PublicCategoryDto[]> {
     return publicCategoryTree(await this.repository.categories());
+  }
+
+  async categoryPage({ page, pageSize }: Pick<PublicCategoryPageDto, 'page' | 'pageSize'>) {
+    const categories = await this.categories();
+    const start = (page - 1) * pageSize;
+    return {
+      items: categories.slice(start, start + pageSize),
+      page,
+      pageSize,
+      totalItems: categories.length,
+      totalPages: Math.ceil(categories.length / pageSize),
+    };
   }
 
   async products(query: PublicProductListQuery): Promise<PublicProductListResponseDto> {

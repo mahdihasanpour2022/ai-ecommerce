@@ -2,7 +2,7 @@ import { UiButton, UiImage, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 
 import { Skeleton } from '@/components/shared';
-import { useGetCategories } from '@/features/home/hooks/use-get-categories';
+import { useGetCategories } from '@/features/shared/hooks/use-get-categories';
 import { useRouter } from 'nextjs-toploader/app';
 import { useMemo } from 'react';
 
@@ -16,7 +16,7 @@ export const Categories = () => {
 
   const handler = (categoryId: string) => {
     const nextSearchParams = new URLSearchParams({ categories: categoryId });
-    router.replace(AppRoutes.productsWithSearchParams(nextSearchParams), { scroll: false });
+    router.push(AppRoutes.productsWithSearchParams(nextSearchParams), { scroll: true });
   };
 
   if (isPending || isLoading || categories.length === 0) {
@@ -30,25 +30,27 @@ export const Categories = () => {
   }
 
   return (
-    <div className="route-padding flex w-full flex-wrap items-center justify-center gap-0! sm:gap-3">
-      {categories.map((category) => (
-        <UiButton
-          key={category.id}
-          className="flex h-fit w-fit! flex-col items-center justify-center gap-0 px-2! sm:gap-1 sm:px-4!"
-          onClick={() => handler(category.id)}
-        >
-          <UiImage
-            alt={category.name}
-            src={category.src}
-            className="h-16! w-16! rounded-lg bg-contain bg-center sm:h-24! sm:w-24!"
-            width={350}
-            height={350}
-          />
-          <UiSpan variant="style_2" className="">
-            {category.name}
-          </UiSpan>
-        </UiButton>
-      ))}
+    <div className="route-padding w-full pt-3 sm:gap-3">
+      <div className="flex w-full flex-nowrap items-center justify-center gap-0! overflow-x-auto sm:pb-2">
+        {categories.map((category) => (
+          <UiButton
+            key={category.id}
+            className="flex h-fit w-fit! flex-col items-center justify-center gap-0 px-2! sm:gap-1 sm:px-4! border! border-border-foreground"
+            onClick={() => handler(category.id)}
+          >
+            <UiImage
+              alt={category.name}
+              src={category.src}
+              className="border-border size-12! min-w-12! shrink-0 rounded-full border bg-contain bg-center p-px sm:size-24! sm:min-w-24! sm:p-0"
+              width={350}
+              height={350}
+            />
+            <UiSpan variant="style_2" className="">
+              {category.name}
+            </UiSpan>
+          </UiButton>
+        ))}
+      </div>
     </div>
   );
 };

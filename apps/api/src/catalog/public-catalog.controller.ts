@@ -1,5 +1,12 @@
 import { Controller, Get, Param, Query, UseGuards } from '@nestjs/common';
-import { ApiExtension, ApiOperation, ApiParam, ApiQuery, ApiResponse, ApiTags } from '@nestjs/swagger';
+import {
+  ApiExtension,
+  ApiOperation,
+  ApiParam,
+  ApiQuery,
+  ApiResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 
 import { safeInternalHttpException } from '../authentication/authentication-http.js';
 import { ApiErrorDto } from '../authentication/login.dto.js';
@@ -9,8 +16,10 @@ import type { CurrentCustomerAuthentication } from '../customer-authentication/c
 import { ProductError, toProductHttpException } from './product.errors.js';
 import { ApiSuccess } from '../http/api-response.js';
 import {
+  parsePublicCategoryPageQuery,
   parsePublicProductListQuery,
   PublicCategoryDto,
+  PublicCategoryPageDto,
   publicCatalogUuid,
   PublicProductDetailDto,
   PublicProductListResponseDto,
@@ -40,6 +49,32 @@ export class PublicCatalogController {
   @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure response.' })
   categories(): Promise<PublicCategoryDto[]> {
     return this.handle(() => this.catalog.categories());
+  }
+
+  @Get('categories/page')
+  @ApiTags('site / categories')
+  @ApiExtension('x-api-response-kind', 'page')
+  @ApiSuccess({
+    code: 'CATEGORIES_FETCHED',
+    message: 'دسته‌بندی‌ها با موفقیت دریافت شدند.',
+    kind: 'page',
+    countProperty: 'totalItems',
+  })
+  @ApiOperation({ summary: 'Return a page of public root Categories with their subtrees' })
+  @ApiQuery({ name: 'page', required: false, type: Number, minimum: 1, example: 1 })
+  @ApiQuery({
+    name: 'pageSize',
+    required: false,
+    type: Number,
+    minimum: 1,
+    maximum: 60,
+    example: 10,
+  })
+  @ApiResponse({ status: 200, type: PublicCategoryPageDto })
+  @ApiResponse({ status: 400, type: ApiErrorDto, description: 'VALIDATION_FAILED.' })
+  @ApiResponse({ status: 500, type: ApiErrorDto, description: 'Safe internal failure response.' })
+  categoryPage(@Query() query: unknown): Promise<PublicCategoryPageDto> {
+    return this.handle(() => this.catalog.categoryPage(parsePublicCategoryPageQuery(query)));
   }
 
   @Get('product-options/colors')
@@ -106,7 +141,8 @@ export class PublicCatalogController {
     type: String,
     minLength: 0,
     maxLength: 200,
-    description: 'Case-insensitive partial Product-name search; a blank value returns an empty page.',
+    description:
+      'Case-insensitive partial Product-name search; a blank value returns an empty page.',
   })
   @ApiQuery({
     name: 'categories',

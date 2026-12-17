@@ -11,7 +11,7 @@ import {
 
 const HomeCmp = () => {
   return (
-    <main className="flex w-full flex-1 flex-col items-center gap-0">
+    <main className="flex w-full flex-1 flex-col items-center gap-0 pb-10">
       <TopSliders />
       <Categories />
       <AmazingProducts />

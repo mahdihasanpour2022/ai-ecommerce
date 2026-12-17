@@ -18,13 +18,13 @@ const StoreName = () => {
           src={siteLogo}
           width={300}
           height={300}
-          className="size-14 min-h-14 min-w-14 shrink-0 rounded-full"
+          className="size-10 sm:size-14 sm:min-h-14 min-w-10 shrink-0 rounded-full"
           variant="style_2"
         />
       </UiButton>
       <div className="flex min-w-0 flex-col items-start">
-        <UiHeading type="h1">فروشگاه عمو محسن</UiHeading>
-        <UiSpan className="whitespace-nowrap">فروش محصولات مختلف</UiSpan>
+        <UiHeading type="h1" variant='style_1'>فروشگاه عمو محسن</UiHeading>
+        <UiSpan className="whitespace-nowrap hidden sm:flex" variant='style_1' >فروش محصولات مختلف</UiSpan>
       </div>
     </div>
   );

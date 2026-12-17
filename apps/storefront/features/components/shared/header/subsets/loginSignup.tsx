@@ -22,7 +22,7 @@ function AnonymousLogin() {
     <UiButton
       variant="style_7"
       className="border-foreground/20! flex h-11! items-center justify-center gap-2 rounded-xl border! px-4!"
-      onClick={() => router.push(AppRoutes.auth, { scroll: false })}
+      onClick={() => router.push(AppRoutes.auth, { scroll: true })}
     >
       <Image className="h-6 w-5" src={loginIcon} sizes={CUSTOMER_ICON_SIZES} alt="" />
       <UiSpan className="py-0! whitespace-nowrap" variant="style_1">

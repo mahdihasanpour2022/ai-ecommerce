@@ -14,7 +14,7 @@ export const NavBarDesktop = () => {
   const pathname = usePathname();
 
   return (
-    <div className="bg-foreground/4 route-padding flex h-16 w-full items-center justify-start gap-8">
+    <div className="bg-foreground/5 route-padding hidden h-16! gap-8 sm:flex! sm:items-center sm:justify-start sm:pt-0!">
       {routes.map((route: Route) => (
         <UiLink
           key={route.en_name}

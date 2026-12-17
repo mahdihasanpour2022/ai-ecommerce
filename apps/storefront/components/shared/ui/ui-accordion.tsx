@@ -1,17 +1,17 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 'use client';
 
-import clsx from 'clsx';
-import React, { createContext, ReactNode, useContext, useState } from 'react';
+import { ChevronIcon } from '@/components/shared/icons/chevron-icon';
+import clsx, { type ClassValue } from 'clsx';
+import React, { createContext, type ReactNode, useContext, useId, useState } from 'react';
 import { twMerge } from 'tailwind-merge';
-import { ChevronIcon } from '../icons/chevron-icon';
 
-function cn(...inputs: any[]) {
+function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs));
 }
 
 interface AccordionContextType {
   activeIds: string[];
+  idPrefix: string;
   toggle: (id: string) => void;
 }
 
@@ -34,6 +34,7 @@ export const UiAccordion = ({
   variant = 'style_1',
   className,
 }: AccordionProps) => {
+  const idPrefix = useId();
   const [activeIds, setActiveIds] = useState<string[]>([]);
 
   const toggle = (id: string) => {
@@ -47,7 +48,7 @@ export const UiAccordion = ({
   };
 
   return (
-    <AccordionContext.Provider value={{ activeIds, toggle }}>
+    <AccordionContext.Provider value={{ activeIds, idPrefix, toggle }}>
       <div className={cn('w-full', ACCARDION_VARIANT_CLASSES[variant], className)}>{children}</div>
     </AccordionContext.Provider>
   );
@@ -73,8 +74,8 @@ export const AccordionItem = ({
   return (
     <div className={cn('py-1', ACCARDION_ITEM_VARIANT_CLASSES[variant], className)} data-id={id}>
       {React.Children.map(children, (child) => {
-        if (React.isValidElement(child)) {
-          return React.cloneElement(child as React.ReactElement<any>, { id });
+        if (React.isValidElement<{ id: string }>(child)) {
+          return React.cloneElement(child, { id });
         }
         return child;
       })}
@@ -103,9 +104,14 @@ export const AccordionTrigger = ({
   if (!context) throw new Error('AccordionTrigger must be used within Accordion');
 
   const isActive = context.activeIds.includes(id);
+  const itemId = `${context.idPrefix}-${encodeURIComponent(id)}`;
 
   return (
     <button
+      type="button"
+      id={`${itemId}-trigger`}
+      aria-expanded={isActive}
+      aria-controls={`${itemId}-panel`}
       onClick={() => context.toggle(id)}
       className={cn(
         'flex w-full items-center justify-between p-2 text-right transition-all sm:p-4',
@@ -115,7 +121,10 @@ export const AccordionTrigger = ({
       )}
     >
       {children}
-      <span className={cn('transition-transform duration-200', isActive ? 'rotate-180' : '')}>
+      <span
+        aria-hidden="true"
+        className={cn('transition-transform duration-200', isActive ? 'rotate-180' : '')}
+      >
         <ChevronIcon direction="down" className="h-4 w-4 sm:h-5 sm:w-5" />
       </span>
     </button>
@@ -144,18 +153,20 @@ export const AccordionContent = ({
 
   const isActive = context.activeIds.includes(id);
 
-  if (!isActive) return null;
-
+  const itemId = `${context.idPrefix}-${encodeURIComponent(id)}`;
   return (
     <div
-      className={cn(
-        'overflow-hidden transition-[max-height] duration-900 ease-in-out',
-        isActive ? 'max-h-24 opacity-100' : 'max-h-0 opacity-0',
-        ACCARDION_CONTENT_VARIANT_CLASSES[variant],
-        className,
-      )}
+      id={`${itemId}-panel`}
+      role="region"
+      aria-labelledby={`${itemId}-trigger`}
+      hidden={!isActive}
+      className={
+        isActive
+          ? cn('overflow-hidden', ACCARDION_CONTENT_VARIANT_CLASSES[variant], className)
+          : undefined
+      }
     >
-      <div className={clsx('', className)}>{children}</div>
+      {isActive && <div className={className}>{children}</div>}
     </div>
   );
 };

@@ -1,13 +1,13 @@
 'use client';
 
 import { httpClient, StorefrontHttpError } from '@/app/http/http-client';
+import { ApiRoutes } from '@/constants/apiRoues';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { UiButton } from './ui';
 import { UiLoading } from './ui-loading';
 
 type ConnectionStatus = 'checking' | 'offline' | 'online';
-const CONNECTIVITY_CHECK_PATH = '/catalog/categories';
 
 function isConnectionFailure(error: unknown): boolean {
   return (
@@ -36,7 +36,7 @@ export function StorefrontConnectivityGuard({ children }: Readonly<{ children: R
       }
 
       try {
-        await httpClient.get(CONNECTIVITY_CHECK_PATH, {
+        await httpClient.get(ApiRoutes.categoryPage, {
           params: { page: 1, pageSize: 1 },
           timeout: 8_000,
         });

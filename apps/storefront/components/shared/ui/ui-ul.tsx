@@ -1,23 +1,20 @@
-'use client';
-
 import clsx from 'clsx';
-import { ReactNode } from 'react';
+import type { ComponentPropsWithoutRef } from 'react';
 
 const UI_VARIANT_CLASSES = {
   style_1: 'flex flex-col items-start justify-start gap-px list-disc!',
 } as const;
 
-interface UiUlProps {
-  children: ReactNode;
-  className?: string;
+interface UiUlProps extends ComponentPropsWithoutRef<'ul'> {
   variant?: keyof typeof UI_VARIANT_CLASSES;
 }
 
-export const UiUl = ({ children, variant = 'style_1', className }: UiUlProps) => {
+export const UiUl = ({ variant = 'style_1', className, ...attributes }: UiUlProps) => {
   return (
-    <ul className={clsx('m-0 list-none p-0', UI_VARIANT_CLASSES[variant], className)}>
-      {children}
-    </ul>
+    <ul
+      className={clsx('m-0 list-none p-0', UI_VARIANT_CLASSES[variant], className)}
+      {...attributes}
+    />
   );
 };
 
@@ -26,14 +23,14 @@ const LI_VARIANT_CLASSES = {
     'text-foreground/60 border-foreground/10 w-full border-b py-2 leading-6 font-medium underline decoration-solid text-xs md:text-sm xl:text-base',
 } as const;
 
-interface UiLiProps {
-  children: ReactNode;
-  className?: string;
+interface UiLiProps extends ComponentPropsWithoutRef<'li'> {
   variant?: keyof typeof LI_VARIANT_CLASSES;
 }
 
-export const UiLi = ({ children, variant = 'style_1', className }: UiLiProps) => {
-  return <li className={clsx('list-item', LI_VARIANT_CLASSES[variant], className)}>{children}</li>;
+export const UiLi = ({ variant = 'style_1', className, ...attributes }: UiLiProps) => {
+  return (
+    <li className={clsx('list-item', LI_VARIANT_CLASSES[variant], className)} {...attributes} />
+  );
 };
 
 UiUl.Item = UiLi;

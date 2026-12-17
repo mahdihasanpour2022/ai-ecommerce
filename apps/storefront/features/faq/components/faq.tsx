@@ -1,6 +1,6 @@
 'use client';
 
-import { UiAccordion } from '@/components/shared/ui';
+import { UiAccordion, UiP } from '@/components/shared/ui';
 
 interface QuestionResponse {
   id: string;
@@ -17,7 +17,7 @@ const faqs: QuestionResponse[] = [
   {
     id: 'faq-2',
     question: 'ایا تمام محصولات برند هستند؟',
-    response: 'خیز',
+    response: 'خیر',
   },
   {
     id: 'faq-3',
@@ -28,8 +28,11 @@ const faqs: QuestionResponse[] = [
 
 export const Faq = () => {
   return (
-    <section className="pt-12 pb-48 route-padding">
-      <UiAccordion allowMultiple={false}>
+    <section className="route-padding pt-12 pb-12">
+      <UiP variant="style_7" className="border-nice-red w-fit border-b-2 pb-1">
+        پرسش های متداول:
+      </UiP>
+      <UiAccordion allowMultiple={false} className="pt-4">
         {faqs.map((faq) => (
           <UiAccordion.Item id={faq.id} key={faq.id}>
             <UiAccordion.Trigger id={faq.id}>{faq.question}</UiAccordion.Trigger>

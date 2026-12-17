@@ -8,7 +8,7 @@ const VARIANT_CLASSES = {
   style_4:'text-xl text-foreground/60 font-medium pb-3',
   style_5:'text-lg text-foreground/80 font-medium pb-0',
   style_6:'text-xl text-foreground/90 font-medium',
-  style_7:'text-base text-foreground/70 font-medium'
+  style_7:'text-sm sm:text-base text-foreground/70 font-medium'
 } as const;
 
 interface UiP_Props extends ComponentPropsWithoutRef<'p'> {
