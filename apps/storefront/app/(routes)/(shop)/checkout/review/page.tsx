@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const ReviewPage = () => {
   return (
     <Suspense fallback={<UiLoading />}>
-      <Review />;
+      <Review />
     </Suspense>
   );
 };

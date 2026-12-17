@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const ProfileAddressesPage = () => {
   return (
     <Suspense fallback={<UiLoading />}>
-      <ProfileAddresses />;
+      <ProfileAddresses />
     </Suspense>
   );
 };

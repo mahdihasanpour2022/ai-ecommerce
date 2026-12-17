@@ -1,11 +1,10 @@
 import { Seperator } from '@/components/shared';
 import { UiImage, UiLink, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
-import cashOnDelivery from '@/public/assets/footer-7-24/cash-on-delivery.webp';
-import daysReturn from '@/public/assets/footer-7-24/days-return.webp';
-import expressDelivery from '@/public/assets/footer-7-24/express-delivery.webp';
-import originalProducts from '@/public/assets/footer-7-24/original-products.webp';
-import support from '@/public/assets/footer-7-24/support.webp';
+import cashOnDelivery from '@/public/assets/footer/cash-on-delivery.webp';
+import daysReturn from '@/public/assets/footer/days-return.webp';
+import expressDelivery from '@/public/assets/footer/express-delivery.webp';
+import originalProducts from '@/public/assets/footer/original-products.webp';
 import siteLogo from '@/public/assets/header/site_logo.webp';
 import instagram from '@/public/assets/socials/instagram.webp';
 import telegram from '@/public/assets/socials/telegram.webp';
@@ -15,10 +14,9 @@ import telegram from '@/public/assets/socials/telegram.webp';
 
 const images = [
   { id: 'cash-on-delivery', src: cashOnDelivery, text: 'ضمانت اصل بودن کالا' },
-  { id: 'days-return', src: daysReturn, text: 'هفت روز ضمانت بازگشت کالا' },
+  { id: 'days-return', src: daysReturn, text: 'ضمانت بازگشت کالا' },
   { id: 'express-delivery', src: expressDelivery, text: '7 روز هفته ، 24 ساعته' },
   { id: 'original-products', src: originalProducts, text: 'امکان پرداخت در محل' },
-  { id: 'support', src: support, text: 'امکان تحویل اگسپرس' },
 ];
 
 export const Footer = () => {
@@ -46,7 +44,7 @@ export const Footer = () => {
           </a>
         </div>
         {/* images  */}
-        <div className="xs:grid-cols-3 grid w-full grid-cols-2 flex-wrap items-center justify-center gap-2 pt-4 pb-4 sm:justify-between sm:pt-6 sm:pb-10 md:grid-cols-5">
+        <div className="xs:grid-cols-3 grid w-full grid-cols-2 flex-wrap items-center justify-center gap-2 pt-4 pb-4 sm:justify-between sm:pt-6 sm:pb-10 md:grid-cols-4">
           {images.map((image) => (
             <div
               className="flex flex-col items-center justify-center gap-1 overflow-hidden border border-gray-300 whitespace-normal"

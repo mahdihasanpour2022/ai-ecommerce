@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 const CartPage = () => {
   return (
     <Suspense fallback={<UiLoading />}>
-      <Cart />;
+      <Cart />
     </Suspense>
   );
 };
