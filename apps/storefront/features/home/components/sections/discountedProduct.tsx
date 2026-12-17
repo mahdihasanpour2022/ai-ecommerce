@@ -29,7 +29,7 @@ export const DiscountedProduct = () => {
           ))}
         </div>
       ) : (
-        <div className="grid h-auto w-full grid-cols-2 gap-4">
+        <div className="grid h-auto w-full grid-cols-1 sm:grid-cols-5 gap-4">
           {discountedProducts.map((product) => (
             <UiImage
               key={product.id}

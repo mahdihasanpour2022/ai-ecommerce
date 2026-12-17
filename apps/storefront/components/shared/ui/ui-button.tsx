@@ -2,6 +2,8 @@ import clsx from 'clsx';
 import { type ButtonHTMLAttributes, forwardRef } from 'react';
 
 const VARIANT_CLASSES = {
+  theme:
+    'text-foreground/50 border border-foreground/20 dark:border-foreground/20 flex justify-center items-center rounded-xl w-9! h-9! sm:w-13! sm:h-11!',
   style_1:
     'focus-visible:outline-brand inline-flex items-center justify-center gap-2 rounded-xl border font-bold transition-colors duration-200 focus-visible:outline-3 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:border-gray-300! disabled:bg-gray-200! disabled:text-gray-500! disabled:shadow-none dark:disabled:border-gray-600! dark:disabled:bg-gray-700! dark:disabled:text-gray-300! w-full py-1 text-xs sm:text-sm leading-4 font-normal text-foreground/70 h-full border-none whitespace-nowrap',
   style_2: '',

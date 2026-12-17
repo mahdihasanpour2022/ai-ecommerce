@@ -19,16 +19,18 @@ export const Categories = () => {
     router.replace(AppRoutes.productsWithSearchParams(nextSearchParams), { scroll: false });
   };
 
+  if (isPending || isLoading || categories.length === 0) {
+    return (
+      <div className="flex items-center justify-center gap-4 pt-4">
+        {Array.from({ length: 3 }, (_, index) => (
+          <Skeleton key={index} className="h-16! w-16! rounded-lg sm:h-24! sm:w-24!" />
+        ))}
+      </div>
+    );
+  }
+
   return (
     <div className="flex w-full flex-wrap items-center justify-center gap-0! px-6 sm:gap-3 sm:px-12 sm:pt-2 lg:px-24 2xl:px-36">
-      {(isPending || isLoading || categories.length === 0) && (
-        <div className="flex items-center justify-center gap-4">
-          {Array.from({ length: 3 }, (_, index) => (
-            <Skeleton key={index} className="h-16! w-16! rounded-lg sm:h-24! sm:w-24!" />
-          ))}
-        </div>
-      )}
-
       {categories.map((category) => (
         <UiButton
           key={category.id}

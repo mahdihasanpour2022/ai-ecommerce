@@ -14,7 +14,7 @@ export const TopSliders = () => {
   return (
     <div className="h-fit w-full">
       {isLoading || banners.length === 0 ? (
-        <Skeleton className="h-32 w-full sm:h-90!" />
+        <Skeleton className="h-32 w-full rounded-none! sm:h-90!" />
       ) : (
         <UiCarousel
           className="h-32 w-full sm:h-90!"

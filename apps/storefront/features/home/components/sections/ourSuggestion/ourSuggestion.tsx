@@ -35,7 +35,7 @@ export const OurSuggestion = () => {
               product={product}
               className={{
                 wrapper:
-                  'border-foreground/5 hover:shadow-product-card flex h-full! flex-col items-stretch border px-2!',
+                  'border-foreground/5 dark:border-foreground/40 hover:shadow-product-card flex h-full! flex-col items-stretch border px-2!',
               }}
             />
           ))}

@@ -1,5 +1,6 @@
 import { StorefrontConnectivityGuard } from '@/components/shared';
 import { StorefrontModalContainer } from '@/providers/storefront-modal-container';
+import { ThemeProvider } from '@/providers/theme-provider';
 import type { Metadata } from 'next';
 import localFont from 'next/font/local';
 import NextTopLoader from 'nextjs-toploader';
@@ -52,6 +53,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
             <StorefrontConnectivityGuard>
               <Toaster position="top-center" richColors dir="rtl" />
               <StorefrontModalContainer />
+              <ThemeProvider />
               {children}
             </StorefrontConnectivityGuard>
           </CustomerAuthProvider>
