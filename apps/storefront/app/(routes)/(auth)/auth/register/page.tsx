@@ -1,16 +1,22 @@
 'use client';
 
 import { UiButton, UiHeading, UiInputTextField, UiP } from '@/components/shared/ui';
-import { useRegisterCustomer } from '@/features/customer-auth/use-customer-auth';
 import {
   customerRegistrationSchema,
   sanitizeCustomerNameInput,
   type CustomerRegistrationFormInput,
   type CustomerRegistrationFormValues,
 } from '@/features/customer-auth/customer-registration';
+import { useRegisterCustomer } from '@/features/customer-auth/use-customer-auth';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Metadata } from 'next';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
+
+export const metadata: Metadata = {
+  title: 'ثبت نام',
+  description: 'ثبت اطلاعات کاربر',
+};
 
 // فرم تکمیل ثبت‌نام را فقط به grant معتبر نگهبان مسیر و mutation اختصاصی متصل می‌کند.
 export default function RegisterAuthPage() {
@@ -48,7 +54,7 @@ export default function RegisterAuthPage() {
         className="border-border bg-surface w-full max-w-md rounded-xl border p-6 shadow-sm sm:p-8"
       >
         <UiHeading id="registration-heading" className="text-foreground text-center">
-           ثبت‌نام
+          ثبت‌نام
         </UiHeading>
         <UiP className="text-muted mt-2 text-center">نام و نام خانوادگی خود را وارد کنید.</UiP>
 

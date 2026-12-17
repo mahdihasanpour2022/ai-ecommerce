@@ -3,18 +3,24 @@
 import { UiButton, UiHeading, UiInputTextField, UiP } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { safeReturnDestination } from '@/features/customer-auth/customer-auth';
-import { useRequestCustomerOtp } from '@/features/customer-auth/use-customer-auth';
 import {
   mobileEntrySchema,
   type MobileEntryFormInput,
   type MobileEntryFormValues,
 } from '@/features/customer-auth/mobile-entry';
 import { rememberRequestedOtpMobile } from '@/features/customer-auth/otp-verification';
+import { useRequestCustomerOtp } from '@/features/customer-auth/use-customer-auth';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Metadata } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
+
+export const metadata: Metadata = {
+  title: 'ورود | ثبت نام',
+  description: 'ورود | ثبت نام',
+};
 
 // فرم ورود موبایل را با اعتبارسنجی محلی و قرارداد موجود درخواست OTP هماهنگ می‌کند.
 export default function AuthPage() {
@@ -33,9 +39,7 @@ export default function AuthPage() {
 
   const returnTo = safeReturnDestination(searchParams.get('returnTo'));
   const verifyDestination =
-    returnTo === AppRoutes.home
-      ? AppRoutes.verifyAuth
-      : AppRoutes.verifyAuthWithReturnTo(returnTo);
+    returnTo === AppRoutes.home ? AppRoutes.verifyAuth : AppRoutes.verifyAuthWithReturnTo(returnTo);
 
   // قفل حافظه‌ای مانع ارسال هم‌زمان درخواست از کلیک یا Enter تکراری می‌شود.
   const submitMobile = async ({ mobile }: MobileEntryFormValues) => {

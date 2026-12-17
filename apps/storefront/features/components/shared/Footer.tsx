@@ -1,5 +1,6 @@
 import { Seperator } from '@/components/shared';
-import { UiImage, UiSpan } from '@/components/shared/ui';
+import { UiImage, UiLink, UiSpan } from '@/components/shared/ui';
+import { AppRoutes } from '@/constants/appRoues';
 import cashOnDelivery from '@/public/assets/footer-7-24/cash-on-delivery.webp';
 import daysReturn from '@/public/assets/footer-7-24/days-return.webp';
 import expressDelivery from '@/public/assets/footer-7-24/express-delivery.webp';
@@ -9,8 +10,8 @@ import siteLogo from '@/public/assets/header/site_logo.webp';
 import instagram from '@/public/assets/socials/instagram.webp';
 import telegram from '@/public/assets/socials/telegram.webp';
 
-import e_namad from '@/public/assets/e-namad/e-namad-logo.png';
-import rezi from '@/public/assets/e-namad/rezi.webp';
+// import eNamad from '@/public/assets/e-namad/e-namad-logo.png';
+// import rezi from '@/public/assets/e-namad/rezi.webp';
 
 const images = [
   { id: 'cash-on-delivery', src: cashOnDelivery, text: 'ضمانت اصل بودن کالا' },
@@ -36,7 +37,13 @@ export const Footer = () => {
         {/* phone */}
         <div className="flex w-full items-center justify-start gap-2 py-2">
           <UiSpan variant="style_7">تلفن پشتیبانی :</UiSpan>
-          <UiSpan variant="style_7">09014648258</UiSpan>
+          {/* <UiSpan variant="style_7">09014648258</UiSpan> */}
+          <a
+            href="tel:+989014648258"
+            className="text-foreground/50! text-2xs w-fit py-0 leading-5 font-bold! sm:text-xs"
+          >
+            09014648258
+          </a>
         </div>
         {/* images  */}
         <div className="xs:grid-cols-3 grid w-full grid-cols-2 flex-wrap items-center justify-center gap-2 pt-4 pb-4 sm:justify-between sm:pt-6 sm:pb-10 md:grid-cols-5">
@@ -93,24 +100,19 @@ export const Footer = () => {
               راهنمای خرید
             </UiSpan>
             <div className="flex flex-col items-start justify-center gap-2">
-              <UiSpan variant="style_7">پرسش های متداول</UiSpan>
-              <UiSpan variant="style_7">شرایط بازگشت کالا</UiSpan>
-              <UiSpan variant="style_7">نحوه خرید</UiSpan>
-            </div>
-          </div>
-          {/* customer servicess  */}
-          <div className="flex flex-col items-stretch justify-start">
-            <UiSpan variant="style_5" className="pb-4">
-              خدمت مشتریان
-            </UiSpan>
-            <div className="flex flex-col items-start justify-center gap-2">
-              <UiSpan variant="style_7">پرسش های متداول</UiSpan>
-              <UiSpan variant="style_7">شرایط بازگشت کالا</UiSpan>
-              <UiSpan variant="style_7">نحوه خرید</UiSpan>
+              <UiLink variant="style_3" href={AppRoutes.faq}>
+                <UiSpan variant="style_7">پرسش های متداول</UiSpan>
+              </UiLink>
+              <UiLink variant="style_3" href={AppRoutes.returnPolicy}>
+                <UiSpan variant="style_7">شرایط بازگشت کالا</UiSpan>
+              </UiLink>
+              <UiLink variant="style_3" href={AppRoutes.howToBy}>
+                <UiSpan variant="style_7">نحوه خرید</UiSpan>
+              </UiLink>
             </div>
           </div>
           {/* e-namad */}
-          <div className="justify-censtartter flex flex-col items-stretch">
+          {/* <div className="justify-censtartter flex flex-col items-stretch">
             <UiSpan variant="style_5" className="pb-4">
               مورد اعتماد شما
             </UiSpan>
@@ -118,7 +120,7 @@ export const Footer = () => {
               <div className="h-16! w-16! rounded-2xl border border-gray-300 md:h-24! md:w-24!">
                 <UiImage
                   alt="e_namad"
-                  src={e_namad}
+                  src={eNamad}
                   width={300}
                   height={300}
                   className="h-full w-full shrink-0 object-contain! p-2"
@@ -136,7 +138,7 @@ export const Footer = () => {
                 />
               </div>
             </div>
-          </div>
+          </div> */}
         </div>
       </div>
     </section>

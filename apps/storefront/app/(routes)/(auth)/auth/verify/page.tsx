@@ -4,11 +4,6 @@ import { UiButton, UiHeading, UiInputTextField, UiP } from '@/components/shared/
 import { AppRoutes } from '@/constants/appRoues';
 import { safeReturnDestination } from '@/features/customer-auth/customer-auth';
 import {
-  useCustomerAuthFlow,
-  useRequestCustomerOtp,
-  useVerifyCustomerOtp,
-} from '@/features/customer-auth/use-customer-auth';
-import {
   clearRequestedOtpMobile,
   formatOtpCountdown,
   getOtpTiming,
@@ -19,10 +14,21 @@ import {
   type OtpVerificationFormInput,
   type OtpVerificationFormValues,
 } from '@/features/customer-auth/otp-verification';
+import {
+  useCustomerAuthFlow,
+  useRequestCustomerOtp,
+  useVerifyCustomerOtp,
+} from '@/features/customer-auth/use-customer-auth';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Metadata } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
+
+export const metadata: Metadata = {
+  title: 'ثبت کد تایید',
+  description: 'ثبت کد تایید',
+};
 
 // فرم تأیید را به مرحله زنده سرور، زمان‌های معتبر و شاخه نهایی Backend متصل می‌کند.
 export default function VerifyAuthPage() {
@@ -46,9 +52,7 @@ export default function VerifyAuthPage() {
   const codeRegistration = register('code');
   const returnTo = safeReturnDestination(searchParams.get('returnTo'));
   const authDestination =
-    returnTo === AppRoutes.home
-      ? AppRoutes.auth
-      : AppRoutes.authWithReturnTo(returnTo);
+    returnTo === AppRoutes.home ? AppRoutes.auth : AppRoutes.authWithReturnTo(returnTo);
 
   // نمایش زمان را تا وقتی مرحله معتبر OTP برقرار است از ساعت جاری به‌روز نگه می‌دارد.
   useEffect(() => {

@@ -8,8 +8,7 @@ const VARIANT_CLASSES = {
   style_4: 'text-white w-fit text-[10px] sm:text-xs bg-nice-red px-1.5 py-0.5 rounded-2xl',
   style_5: ' text-foreground/80 w-fit text-xs sm:text-base pt-0.5 rounded-2xl font-bold',
   style_6: 'py-0 whitespace-normal text-foreground/40! text-xs leading-5 font-normal',
-  style_7:
-    'py-0  text-foreground/40! text-2xs sm:text-xs leading-5 font-normal w-fit text-gray-500!',
+  style_7: 'py-0  text-foreground/40! text-2xs sm:text-xs leading-5 font-normal w-fit',
   style_8: 'text-sm font-medium text-foreground/70',
   style_9: 'text-xs font-medium text-foreground/10',
   style_10: ' text-foreground/70 w-fit text-xs sm:text-base pt-0.5 font-semibold',
