@@ -31,7 +31,7 @@ function toCustomerSummaryDto(customer: CustomerListRecord): CustomerSummaryDto 
     id: customer.id,
     firstName: customer.firstName,
     lastName: customer.lastName,
-    mobile: customer.mobile,
+    mobile: customer.mobile.replace(/^\+98(?=9\d{9}$)/u, '0'),
     accountStatus: customer.disabledAt === null ? 'ACTIVE' : 'DISABLED',
     orderCount: customer._count.orders,
     createdAt: customer.createdAt.toISOString(),

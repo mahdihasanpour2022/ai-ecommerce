@@ -1,16 +1,20 @@
 'use client';
 
+import { useAuth } from '@/app/auth/auth-provider';
 import { UiButton } from '@/app/components/shared/ui-button';
 import { UiLoading } from '@/app/components/shared/ui-loading';
 import { CustomerFilterPanel } from '@/features/customers/components/customer-filter-panel';
 import { CustomerTable } from '@/features/customers/components/customer-table';
 import { useCustomerFilters } from '@/features/customers/hooks/use-customer-filters';
 import { useGetCustomers } from '@/features/customers/hooks/use-get-customers';
-import { CUSTOMER_PAGE_SIZE } from '@/features/customers/interfaces/customer-contract';
+import {
+  CUSTOMER_PAGE_SIZE,
+  CUSTOMER_READ_PERMISSION,
+} from '@/features/customers/interfaces/customer-contract';
 import { useUrlPage } from '@/hooks/use-url-page';
 
-// فیلتر، صفحه URL و حالت‌های دریافت را در مرز Feature به جدول متصل می‌کند.
-export function Customers() {
+// درخواست داده را تنها پس از تأیید هم‌زمان مجوز سرور و نشست جاری فعال می‌کند.
+function AuthorizedCustomers() {
   const { page, setPage } = useUrlPage();
   const { filters, applyFilters, clearFilters } = useCustomerFilters();
   const {
@@ -33,16 +37,10 @@ export function Customers() {
         <h1 id="customers-title" className="text-foreground m-0 text-xl font-bold">
           مدیریت کاربران
         </h1>
-        <p className="text-muted mt-1 mb-0 text-sm">
-          جست‌وجو و مشاهده مشتریان ثبت‌نام‌شده
-        </p>
+        <p className="text-muted mt-1 mb-0 text-sm">جست‌وجو و مشاهده مشتریان</p>
       </div>
 
-      <CustomerFilterPanel
-        filters={filters}
-        onApply={applyFilters}
-        onClear={clearFilters}
-      />
+      <CustomerFilterPanel filters={filters} onApply={applyFilters} onClear={clearFilters} />
 
       {isPending ? (
         <UiLoading message="در حال دریافت کاربران…" className="min-h-48" />
@@ -76,4 +74,36 @@ export function Customers() {
       )}
     </section>
   );
+}
+
+// دسترسی مستقیم بدون مجوز را پیش از اجرای hook دریافت داده متوقف می‌کند.
+function ForbiddenCustomers() {
+  return (
+    <section
+      className="grid min-h-64 place-items-center"
+      role="alert"
+      aria-labelledby="customers-forbidden-title"
+    >
+      <div className="border-border bg-surface-subtle max-w-lg rounded-xl border p-6 text-center">
+        <h1 id="customers-forbidden-title" className="text-foreground m-0 text-xl font-bold">
+          دسترسی مجاز نیست
+        </h1>
+        <p className="text-muted mt-3 mb-0 leading-8">شما مجوز مشاهده کاربران را ندارید.</p>
+      </div>
+    </section>
+  );
+}
+
+// مجوز تزریق‌شده در render سرور را با وضعیت احراز هویت کلاینت تطبیق می‌دهد.
+export function Customers({ serverAuthorized }: Readonly<{ serverAuthorized: boolean }>) {
+  const { state } = useAuth();
+  if (
+    !serverAuthorized ||
+    state.phase !== 'authenticated' ||
+    !state.current.authorization.permissions.includes(CUSTOMER_READ_PERMISSION)
+  ) {
+    return <ForbiddenCustomers />;
+  }
+
+  return <AuthorizedCustomers />;
 }

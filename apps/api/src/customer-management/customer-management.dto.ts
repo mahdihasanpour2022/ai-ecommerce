@@ -33,7 +33,7 @@ export class CustomerSummaryDto {
   @ApiProperty({ type: String, minLength: 1, maxLength: 50 })
   lastName!: string;
 
-  @ApiProperty({ type: String, pattern: '^\\+989\\d{9}$', example: '+989121234567' })
+  @ApiProperty({ type: String, pattern: '^09\\d{9}$', example: '09121234567' })
   mobile!: string;
 
   @ApiProperty({ enum: ['ACTIVE', 'DISABLED'] })

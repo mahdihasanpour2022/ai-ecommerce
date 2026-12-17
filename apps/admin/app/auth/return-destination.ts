@@ -2,6 +2,7 @@ export const PROTECTED_HOME = '/';
 const SAFE_RETURN_DESTINATIONS = new Set([
   PROTECTED_HOME,
   '/categories',
+  '/customers',
   '/products',
 ]);
 

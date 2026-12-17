@@ -1,6 +1,7 @@
 import type { PaginatedApiResponse } from '@/app/http/api-response';
 
 export const CUSTOMER_PAGE_SIZE = 10;
+export const CUSTOMER_READ_PERMISSION = 'customer.read';
 
 export type CustomerAccountStatus = 'ACTIVE' | 'DISABLED';
 

@@ -7,6 +7,7 @@ import type {
   CustomerAccountStatus,
   CustomerSummary,
 } from '@/features/customers/interfaces/customer-contract';
+import { formatCustomerMobile } from '@/features/customers/utils/format-customer-mobile';
 import { formatPersianDateTime } from '@/utils/date-time';
 import { formatPersianInteger } from '@/utils/number';
 
@@ -80,7 +81,7 @@ export function CustomerTable({
       key: 'mobile',
       render: (mobile: string) => (
         <bdi className="text-foreground whitespace-nowrap" dir="ltr">
-          {mobile}
+          {formatCustomerMobile(mobile)}
         </bdi>
       ),
     },

@@ -5,6 +5,7 @@ import { LogoutButton } from '@/app/components/logout-button';
 import { classNames } from '@/app/components/shared/class-names';
 import { StatusPanel } from '@/app/components/status-panel';
 import { ThemeToggle } from '@/app/components/theme-toggle';
+import { CUSTOMER_READ_PERMISSION } from '@/features/customers/interfaces/customer-contract';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import type { ReactNode } from 'react';
@@ -16,6 +17,11 @@ const routes = [
     name: 'مدیریت دسترسی‌ها',
     href: '/access-management',
     requiredPermission: 'admin.access.manage',
+  },
+  {
+    name: 'مدیریت کاربران',
+    href: '/customers',
+    requiredPermission: CUSTOMER_READ_PERMISSION,
   },
   { name: 'مدیریت بنرها', href: '/banners' },
   { name: 'مدیریت دسته‌بندی‌ها', href: '/categories' },
@@ -42,7 +48,7 @@ export function AdminNavigation({ pathname, permissions }: AdminNavigationProps)
           <Link
             key={route.name}
             className={classNames(
-              'flex min-h-11 items-center rounded-xl px-3 py-2.5 font-bold no-underline transition-colors',
+              'flex min-h-11 items-center border-b border-gray-200 px-3 py-2.5 font-bold no-underline transition-colors',
               pathname === route.href ? 'text-brand-soft/80' : 'text-muted',
             )}
             href={route.href}
