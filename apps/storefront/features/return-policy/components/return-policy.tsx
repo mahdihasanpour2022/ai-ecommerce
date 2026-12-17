@@ -1,7 +1,7 @@
 'use client';
 
 import { UiP } from '@/components/shared/ui';
-import { UiLi, UiUl } from '@/components/shared/ui/ui-ul';
+import { UiLi, UiUl } from '@/components/shared/ui';
 
 interface Step {
   fa_txt: string;

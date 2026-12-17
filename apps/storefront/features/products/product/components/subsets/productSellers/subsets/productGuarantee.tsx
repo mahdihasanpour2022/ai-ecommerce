@@ -13,7 +13,7 @@ export const ProductGuarantee = () => {
         unoptimized={true}
       />
       <UiSpan className="font-medium!" variant="style_6">
-        گارانتی اصالت و سلامت فیزیکی کالا
+        گارانتی سلامت فیزیکی کالا
       </UiSpan>
     </div>
   );

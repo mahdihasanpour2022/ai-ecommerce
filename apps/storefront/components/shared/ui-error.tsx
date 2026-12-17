@@ -1,8 +1,10 @@
 'use client';
 
-import { UiButton, UiP, UiSpan } from '@/components/shared/ui';
+import { UiButton } from './ui/ui-button';
+import { UiP } from './ui/ui-p';
+import { UiSpan } from './ui/ui-span';
 
-const PublicNotFound = () => {
+export const UiError = () => {
   return (
     <div className="flex h-screen w-full items-center justify-center gap-0">
       <div className="flex h-fit w-fit flex-col items-center justify-center gap-4">
@@ -16,7 +18,7 @@ const PublicNotFound = () => {
           variant="style_1"
           className="text-foreground/30! w-fit! text-center text-sm! font-medium!"
         >
-          متاسفانه صفحه ای که به دنبال آن بودید یافت نشد!
+          متاسفانه مشکلی در بارگزاری صفحه بوجود آمده است!
         </UiP>
         <UiButton
           className="w-full text-base"
@@ -29,5 +31,3 @@ const PublicNotFound = () => {
     </div>
   );
 };
-
-export default PublicNotFound;

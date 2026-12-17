@@ -1,6 +1,6 @@
 'use client';
 
-import { UiAccordion } from '@/components/shared/ui/ui-accordion';
+import { UiAccordion } from '@/components/shared/ui';
 
 interface QuestionResponse {
   id: string;
