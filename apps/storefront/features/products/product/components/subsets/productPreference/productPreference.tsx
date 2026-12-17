@@ -5,10 +5,10 @@ import delivery from '@/public/assets/product/preferences/delivery.webp';
 import originalProducts from '@/public/assets/product/preferences/original-products.webp';
 
 const PreferencesList = [
-  { src: delivery, alt: 'delivery', text: 'امکان ارسال سریع' },
-  { src: cashOnDelivery, alt: 'cash-on-delivery', text: 'امکان پرداخت سریع' },
-  { src: daysReturn, alt: 'days-return', text: 'ضمانت بازگشت کالا' },
-  { src: originalProducts, alt: 'original-products', text: 'ضمانت اصل بودن کالا' },
+  { src: delivery, alt: 'delivery', text: 'امکان ارسال' },
+  { src: cashOnDelivery, alt: 'cash-on-delivery', text: 'درگاه پرداخت امن' },
+  { src: daysReturn, alt: 'days-return', text: 'پاسخگویی 24 ساعته' },
+  { src: originalProducts, alt: 'original-products', text: 'دارای پنل فروش در دیجی کالا' },
 ];
 
 export const ProductPreference = () => {
