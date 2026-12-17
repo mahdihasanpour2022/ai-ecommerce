@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+'use client';
 
 import clsx from 'clsx';
 import React, { createContext, ReactNode, useContext, useState } from 'react';
