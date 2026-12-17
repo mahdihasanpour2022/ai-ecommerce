@@ -13,7 +13,7 @@ import telegram from '@/public/assets/socials/telegram.webp';
 // import rezi from '@/public/assets/e-namad/rezi.webp';
 
 const images = [
-  { id: 'cash-on-delivery', src: cashOnDelivery, text: 'ضمانت اصل بودن کالا' },
+  { id: 'cash-on-delivery', src: cashOnDelivery, text: 'ضمانت تطابق محصول' },
   { id: 'days-return', src: daysReturn, text: 'ضمانت بازگشت کالا' },
   { id: 'express-delivery', src: expressDelivery, text: '7 روز هفته ، 24 ساعته' },
   { id: 'original-products', src: originalProducts, text: 'امکان پرداخت در محل' },

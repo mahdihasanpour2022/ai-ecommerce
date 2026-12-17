@@ -1,3 +1,5 @@
+'use client';
+
 import { UiP } from '@/components/shared/ui';
 import { UiLi, UiUl } from '@/components/shared/ui/ui-ul';
 
@@ -6,7 +8,7 @@ interface Step {
   id: string;
 }
 
-const hoeToBySteps: Step[] = [
+const howToBySteps: Step[] = [
   { fa_txt: 'کالای مورد نظرتان را انتخاب کنید', id: 'how-to-by-step-1' },
   { fa_txt: 'در صورت فعال بودن روی دکمه افزودن به سبد خرید کلیک کنید', id: 'how-to-by-step-2' },
   { fa_txt: 'محصول به سبد خریدتان اضافه شده است', id: 'how-to-by-step-3' },
@@ -36,7 +38,7 @@ export const HowToBuy = () => {
         </UiP>
 
         <UiUl className="">
-          {hoeToBySteps.map((step) => (
+          {howToBySteps.map((step) => (
             <UiLi key={step.id} className="" variant="style_1">
               {step.fa_txt}
             </UiLi>

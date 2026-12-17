@@ -1,7 +1,7 @@
 import type { SVGProps } from 'react';
 
 interface IconProps extends SVGProps<SVGSVGElement> {
-  direction?: 'left' | 'right';
+  direction?: 'left' | 'right' | 'up' | 'down';
 }
 
 export const ChevronIcon = ({ direction = 'left', ...props }: IconProps) => (
@@ -9,7 +9,16 @@ export const ChevronIcon = ({ direction = 'left', ...props }: IconProps) => (
     viewBox="0 0 24 24"
     fill="none"
     aria-hidden="true"
-    style={{ transform: direction === 'right' ? 'rotate(180deg)' : 'none' }}
+    style={{
+      transform:
+        direction === 'right'
+          ? 'rotate(180deg)'
+          : direction === 'up'
+            ? 'rotate(90deg)'
+            : direction === 'down'
+              ? 'rotate(270deg)'
+              : 'none',
+    }}
     {...props}
   >
     <path
