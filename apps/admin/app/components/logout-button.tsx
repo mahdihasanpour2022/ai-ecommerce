@@ -27,6 +27,7 @@ export function LogoutButton({ submitting, message, onLogout }: LogoutButtonProp
           size="small"
           disabled={submitting}
           aria-busy={submitting}
+          className='text-xs! sm:text-sm! font-bold! sm:font-medium!'
           aria-describedby={message ? 'logout-error' : undefined}
           onClick={() => setConfirmationOpen(true)}
         >

@@ -13,7 +13,7 @@ export function ThemeToggle() {
     <UiButton
       variant="theme"
       size="icon"
-      className="rounded-full w-9! h-9!"
+      className="rounded-full w-10! h-8!"
       aria-label={accessibleName}
       aria-pressed={dark}
       title={accessibleName}
