@@ -86,7 +86,7 @@ export const AccordionItem = ({
 };
 
 const ACCARDION_TRIGGER_VARIANT_CLASSES = {
-  style_1: 'border-foreground/40 text-foreground/40 border-b text-xs sm:text-sm',
+  style_1: 'border-foreground/40 text-foreground/40 border-b text-xs sm:text-sm cursor-pointer',
   style_2: '',
 } as const;
 
@@ -135,7 +135,7 @@ export const AccordionTrigger = ({
 };
 
 const ACCARDION_CONTENT_VARIANT_CLASSES = {
-  style_1: 'text-foreground/60 px-1 py-2 text-sm font-medium sm:text-base',
+  style_1: 'text-foreground/60 px-1 py-2 text-xs font-medium sm:text-base',
   style_2: 'text-foreground/60 px-1 py-2 text-xs font-medium sm:text-sm',
 } as const;
 

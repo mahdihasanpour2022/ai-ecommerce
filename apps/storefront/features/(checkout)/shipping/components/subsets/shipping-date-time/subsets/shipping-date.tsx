@@ -24,7 +24,7 @@ export const ShippingDate = () => {
   );
 
   return (
-    <fieldset className="mt-5 min-w-0 pb-10">
+    <fieldset className="mt-5 grid w-full max-w-full min-w-0 grid-cols-1 overflow-hidden pb-10">
       <legend className="text-foreground border-nice-red border-b-2 pt-4 pb-2 pl-2 text-sm font-bold sm:text-base">
         انتخاب تاریخ ارسال
       </legend>
@@ -33,26 +33,26 @@ export const ShippingDate = () => {
         <div
           role="status"
           aria-label="در حال آماده‌سازی روزهای ارسال"
-          className="mt-4 flex gap-3 overflow-hidden"
+          className="mt-4 flex w-full min-w-0 gap-3 overflow-hidden"
         >
           {Array.from({ length: 4 }, (_, index) => (
             <Skeleton key={`shipping-day-loading-${index}`} className="h-20 min-w-24 shrink-0" />
           ))}
         </div>
       ) : (
-        <div className="scrollbar-gray mt-4 flex gap-3 overflow-x-auto overscroll-x-contain pb-2">
+        <div className="scrollbar-gray mt-4 flex w-full max-w-full min-w-0 gap-3 overflow-x-auto overscroll-x-contain pb-2">
           {deliveryDays.map((deliveryDay) => {
             const isSelected = deliveryDate === deliveryDay.date;
 
             return (
-              <div key={deliveryDay.date} className="shrink-0">
+              <div key={deliveryDay.date} className="relative shrink-0">
                 <input
                   id={`shipping-day-${deliveryDay.date}`}
                   type="radio"
                   name="shipping-day"
                   value={deliveryDay.date}
                   checked={isSelected}
-                  className="peer sr-only"
+                  className="peer absolute top-0 right-0 size-px opacity-0"
                   onChange={() => selectDeliveryDate(deliveryDay.date)}
                 />
                 <label

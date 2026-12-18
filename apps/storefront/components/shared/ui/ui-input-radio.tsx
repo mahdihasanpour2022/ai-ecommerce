@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import { twMerge } from 'tailwind-merge';
 import { UiSpan } from './ui-span';
 
 export interface UiInputRadioProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type'> {
@@ -22,7 +23,7 @@ export const UiInputRadio = forwardRef<HTMLInputElement, UiInputRadioProps>(func
         id={id}
         type="radio"
         disabled={disabled}
-        className={clsx('size-5 accent-nice-red', className)}
+        className={twMerge(clsx('accent-nice-red size-5', className))}
       />
     );
   }
@@ -30,10 +31,12 @@ export const UiInputRadio = forwardRef<HTMLInputElement, UiInputRadioProps>(func
   return (
     <label
       htmlFor={id}
-      className={clsx(
-        'text-foreground/70 flex h-7 w-full cursor-pointer items-center justify-start gap-2 px-1 py-1 text-sm font-medium whitespace-nowrap transition-colors sm:min-h-9 sm:px-3 sm:py-1.5',
-        disabled && 'cursor-not-allowed opacity-50',
-        labelClassName,
+      className={twMerge(
+        clsx(
+          'text-foreground/70 flex h-7 w-full cursor-pointer items-center justify-start gap-2 px-1 py-1 text-sm font-medium whitespace-nowrap transition-colors sm:min-h-9 sm:px-3 sm:py-1.5',
+          disabled && 'cursor-not-allowed opacity-50',
+          labelClassName,
+        ),
       )}
     >
       <input
@@ -42,14 +45,16 @@ export const UiInputRadio = forwardRef<HTMLInputElement, UiInputRadioProps>(func
         id={id}
         type="radio"
         disabled={disabled}
-        className={clsx('peer sr-only', className)}
+        className={twMerge(clsx('peer sr-only', className))}
       />
       <UiSpan
         aria-hidden="true"
         variant="style_5"
-        className={clsx(
-          'border-foreground/50 bg-surface h-6! w-6! border peer-checked:border-4 peer-checked:border-nice-red peer-checked:bg-nice-red/20 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2',
-          indicatorClassName,
+        className={twMerge(
+          clsx(
+            'border-foreground/50 bg-surface peer-checked:border-nice-red peer-checked:bg-nice-red/20 h-6! w-6! border peer-checked:border-4 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2',
+            indicatorClassName,
+          ),
         )}
       />
       <UiSpan

@@ -1,8 +1,10 @@
 import clsx from 'clsx';
 import type { ComponentPropsWithoutRef } from 'react';
+import { twMerge } from 'tailwind-merge';
 
 const VARIANT_CLASSES = {
-  style_1: 'text-sm lg:text-lg font-bold leading-6 whitespace-nowrap',
+  style_1:
+    'text-base leading-6 whitespace-nowrap text-foreground/70 font-bold sm:text-lg!',
   style_2: '',
 } as const;
 
@@ -21,7 +23,7 @@ export const UiHeading = ({
   ...props
 }: UiHeadingProps) => {
   return (
-    <Tag className={clsx(VARIANT_CLASSES[variant], className)} {...props}>
+    <Tag className={twMerge(clsx(VARIANT_CLASSES[variant], className))} {...props}>
       {children}
     </Tag>
   );

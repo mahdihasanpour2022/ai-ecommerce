@@ -58,7 +58,7 @@ export const ProductsCollection = ({
   return (
     <main className="w-full px-4 py-8">
       <header className="mb-4 flex flex-col items-center justify-center gap-1">
-        <UiHeading className="text-foreground/70 text-2xl! font-bold sm:text-3xl" type="h1">
+        <UiHeading className="" variant='style_1' type="h1">
           {displayTitle}
         </UiHeading>
         <UiP className="text-foreground/60! w-full text-center text-xs">{description}</UiP>

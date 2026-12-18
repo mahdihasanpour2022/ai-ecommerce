@@ -28,7 +28,7 @@ export const Categories = () => {
 
   return (
     <div className="route-padding w-full pt-3 sm:gap-3">
-      <div className="flex w-full flex-nowrap items-center justify-center gap-0! overflow-x-auto sm:pb-2">
+      <div className="scrollbar-gray flex w-full flex-nowrap items-center justify-center gap-0! overflow-x-auto sm:pb-2">
         {categories.map((category) => (
           <UiButton
             key={category.id}

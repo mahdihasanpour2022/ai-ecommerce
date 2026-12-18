@@ -18,7 +18,7 @@ interface Props {
 export const ProductDescription = ({ currentProduct, selectedVariant }: Props) => {
   return (
     <div className="border-foreground/10 w-full rounded-xl border px-4 pb-8 md:w-1/2">
-      <h1 id="product-title" className="text-foreground/90 pt-4 pb-2 text-xl font-medium">
+      <h1 id="product-title" className="text-foreground/90 pt-4 pb-2 md:text-xl font-medium">
         {currentProduct.name}
       </h1>
       <Seperator className="my-0!" />

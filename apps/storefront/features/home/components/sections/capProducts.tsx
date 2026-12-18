@@ -29,7 +29,7 @@ export const CapProducts = () => {
           controls="none"
           labels={{ carousel: 'محصولات' }}
           containerClassName="h-full"
-          slideClassName="h-72 basis-32 px-1 sm:basis-44"
+          slideClassName="h-64 sm:h-72 basis-32 px-1 sm:basis-44"
         >
           {products.map((product) => (
             <CollectionProductCard

@@ -1,5 +1,7 @@
+'use client';
+
 import { Seperator } from '@/components/shared';
-import { UiImage, UiLink, UiSpan } from '@/components/shared/ui';
+import { UiButton, UiImage, UiLink, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import cashOnDelivery from '@/public/assets/footer/cash-on-delivery.webp';
 import daysReturn from '@/public/assets/footer/days-return.webp';
@@ -8,6 +10,7 @@ import originalProducts from '@/public/assets/footer/original-products.webp';
 import siteLogo from '@/public/assets/header/site_logo.webp';
 import instagram from '@/public/assets/socials/instagram.webp';
 import telegram from '@/public/assets/socials/telegram.webp';
+import { useRouter } from 'next/navigation';
 
 // import eNamad from '@/public/assets/e-namad/e-namad-logo.png';
 // import rezi from '@/public/assets/e-namad/rezi.webp';
@@ -20,38 +23,48 @@ const images = [
 ];
 
 export const Footer = () => {
+  const { push } = useRouter();
+
   return (
     <section className="w-full">
       <Seperator className="my-0! bg-gray-100!" />
-      <div className="route-padding h-fit w-full bg-gray-50 pb-20 pt-4! sm:pt-4!">
-        <UiImage
-          alt="siteLogo"
-          src={siteLogo}
-          width={300}
-          height={300}
-          className="size-14 shrink-0 rounded-full"
-          variant="style_2"
-        />
-        {/* phone */}
-        <div className="flex w-full flex-col items-start justify-start gap-2 py-2">
-          <div className="flex w-full items-center justify-start gap-2">
-            <UiSpan variant="style_7">تلفن پشتیبانی :</UiSpan>
-            <a
-              href="tel:+989014648258"
-              className="text-foreground/50! text-2xs w-fit py-0 leading-5 font-bold! sm:text-xs"
-            >
-              0901-46-48-258
-            </a>
-          </div>
-          <UiLink
-            variant="style_3"
-            href="mailto:mohsen.hasanpour2027@gmail.com"
-            className="focus-visible:outline-brand rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+      <div className="route-padding h-fit w-full bg-gray-50 pt-4! pb-20 sm:pt-4!">
+        <div className="flex items-center justify-start gap-3">
+          <UiButton
+            variant="style_2"
+            className="h-full w-fit cursor-pointer p-0!"
+            onClick={() => push(AppRoutes.home)}
           >
-            <UiSpan variant="style_2" className="font-bold!">
-              mohsen.hasanpour2027@gmail.com
-            </UiSpan>
-          </UiLink>
+            <UiImage
+              alt="siteLogo"
+              src={siteLogo}
+              width={300}
+              height={300}
+              className="size-10 min-h-10 min-w-10 shrink-0 rounded-full sm:size-14 sm:min-w-14"
+              variant="style_2"
+            />
+          </UiButton>
+          {/* phone */}
+          <div className="flex w-full flex-col items-start justify-start gap-0 sm:gap-1 py-2">
+            <div className="flex w-full items-center justify-start gap-2">
+              <UiSpan variant="style_7">تلفن پشتیبانی :</UiSpan>
+              <a
+                href="tel:+989014648258"
+                className="text-foreground/50! text-2xs w-fit py-0 leading-5 font-bold! sm:text-xs"
+              >
+                0901-46-48-258
+              </a>
+            </div>
+            <UiLink
+              variant="style_3"
+              href="mailto:mohsen.hasanpour2027@gmail.com"
+              className="focus-visible:outline-brand rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2"
+            >
+              <UiSpan variant="style_2" className="font-bold!">
+                mohsen.hasanpour2027@gmail.com
+              </UiSpan>
+            </UiLink>
+          </div>
         </div>
         {/* images  */}
         <div className="xs:grid-cols-3 grid w-full grid-cols-2 flex-wrap items-center justify-center gap-2 pt-4 pb-4 sm:justify-between sm:pt-6 sm:pb-10 md:grid-cols-4">

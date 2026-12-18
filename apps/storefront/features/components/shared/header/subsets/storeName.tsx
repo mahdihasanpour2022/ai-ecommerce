@@ -18,7 +18,7 @@ const StoreName = () => {
           src={siteLogo}
           width={300}
           height={300}
-          className="size-10 min-w-10 shrink-0 rounded-full sm:size-14 sm:min-h-14"
+          className="size-10 min-h-10 min-w-10 shrink-0 rounded-full sm:size-14 sm:min-w-14"
           variant="style_2"
         />
       </UiButton>

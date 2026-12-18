@@ -56,7 +56,7 @@ export const ProductFavorite = ({ productId, currentProduct }: Props) => {
   };
 
   return (
-    <div className="flex h-full w-1/12! flex-col items-center justify-start gap-1 py-2">
+    <div className="flex h-full z-30 w-1/12! flex-col items-center justify-start gap-1 py-2">
       <UiButton
         type="button"
         variant="style_9"

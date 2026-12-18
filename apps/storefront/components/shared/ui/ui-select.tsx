@@ -20,6 +20,7 @@ import {
   useRef,
   useState,
 } from 'react';
+import { twMerge } from 'tailwind-merge';
 
 interface UiSelectContextValue {
   readonly contentId: string;
@@ -98,7 +99,11 @@ function UiSelectRoot({
         triggerRef,
       }}
     >
-      <div ref={rootRef} className={clsx('relative inline-block', className)} {...attributes}>
+      <div
+        ref={rootRef}
+        className={twMerge(clsx('relative inline-block', className))}
+        {...attributes}
+      >
         {children}
       </div>
     </UiSelectContext.Provider>
@@ -135,9 +140,11 @@ const UiSelectTrigger = forwardRef<HTMLButtonElement, UiSelectTriggerProps>(
         aria-controls={contentId}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className={clsx(
-          'focus-visible:outline-brand text-foreground/60 disabled:text-foreground/20! cursor-pointer text-xs focus-visible:outline-3 focus-visible:outline-offset-2',
-          className,
+        className={twMerge(
+          clsx(
+            'focus-visible:outline-brand text-foreground/60 disabled:text-foreground/20! cursor-pointer text-xs focus-visible:outline-3 focus-visible:outline-offset-2',
+            className,
+          ),
         )}
         onClick={(event) => {
           onClick?.(event);
@@ -191,9 +198,11 @@ const UiSelectContent = forwardRef<HTMLDivElement, UiSelectContentProps>(functio
       id={contentId}
       role="listbox"
       aria-labelledby={triggerId}
-      className={clsx(
-        'bg-background border-foreground/15 absolute inset-e-0 z-40 mt-1 max-h-60 w-44 overflow-y-auto rounded-lg border p-1 shadow-lg',
-        className,
+      className={twMerge(
+        clsx(
+          'bg-background border-foreground/15 absolute inset-e-0 z-40 mt-1 max-h-60 w-44 overflow-y-auto rounded-lg border p-1 shadow-lg',
+          className,
+        ),
       )}
       onKeyDown={(event) => {
         onKeyDown?.(event);
@@ -242,7 +251,7 @@ const UiSelectLabel = forwardRef<HTMLLabelElement, UiSelectLabelProps>(function 
     <label
       ref={ref}
       htmlFor={triggerId}
-      className={clsx(LABEL_VARIANT[label_variant], className)}
+      className={twMerge(clsx(LABEL_VARIANT[label_variant], className))}
       {...attributes}
     >
       {children}
@@ -276,9 +285,11 @@ const UiSelectOption = forwardRef<HTMLButtonElement, UiSelectOptionProps>(functi
       aria-disabled={disabled || undefined}
       aria-selected={selectedValue === value}
       disabled={disabled}
-      className={clsx(
-        'hover:bg-foreground/5 focus-visible:bg-foreground/10 text-foreground/50 focus-visible:outline-brand flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-right text-xs focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50',
-        className,
+      className={twMerge(
+        clsx(
+          'hover:bg-foreground/5 focus-visible:bg-foreground/10 text-foreground/50 focus-visible:outline-brand flex w-full cursor-pointer items-center rounded-lg px-3 py-2 text-right text-xs focus-visible:outline-2 disabled:cursor-not-allowed disabled:opacity-50',
+          className,
+        ),
       )}
       onClick={(event) => {
         onClick?.(event);

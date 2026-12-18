@@ -32,7 +32,7 @@ export const CartPaymentDetails = () => {
 
   return (
     <aside
-      className="border-border bg-surface sticky! top-4 col-span-1 h-fit min-w-80! rounded-xl border p-5 sm:p-6"
+      className="border-border bg-surface sm:sticky! sm:top-32! col-span-1 h-fit! min-w-64! rounded-xl border p-5 sm:p-6"
       aria-label="خلاصه سبد خرید"
     >
       <UiHeading type="h2" className="border-nice-red w-fit border-b-2 pb-2 text-base">

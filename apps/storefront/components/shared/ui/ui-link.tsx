@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import Link from 'next/link';
 import { type ComponentPropsWithoutRef, forwardRef } from 'react';
+import { twMerge } from 'tailwind-merge';
 
 const VARIANT_CLASSES = {
   style_1:
@@ -19,7 +20,7 @@ export const UiLink = forwardRef<HTMLAnchorElement, UiLinkProps>(function UiLink
   ref,
 ) {
   return (
-    <Link ref={ref} className={clsx(VARIANT_CLASSES[variant], className)} {...attributes}>
+    <Link ref={ref} className={twMerge(clsx(VARIANT_CLASSES[variant], className))} {...attributes}>
       {children}
     </Link>
   );

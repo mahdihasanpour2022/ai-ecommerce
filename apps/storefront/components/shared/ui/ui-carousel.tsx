@@ -13,6 +13,7 @@ import {
   useSyncExternalStore,
 } from 'react';
 
+import { twMerge } from 'tailwind-merge';
 import { UiButton } from './ui-button';
 
 const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)';
@@ -151,27 +152,31 @@ export function UiCarousel({
   return (
     <div
       {...attributes}
-      className={clsx('relative min-w-0', className)}
+      className={twMerge(clsx('relative min-w-0', className))}
       role="region"
       aria-roledescription="carousel"
       aria-label={labels?.carousel ?? 'اسلایدر'}
       dir={direction}
     >
-      <div ref={viewportRef} className={clsx('overflow-hidden', viewportClassName)}>
+      <div ref={viewportRef} className={twMerge(clsx('overflow-hidden', viewportClassName))}>
         <div
-          className={clsx(
-            axis === 'x' ? 'flex touch-pan-y' : 'flex touch-pan-x flex-col',
-            containerClassName,
+          className={twMerge(
+            clsx(
+              axis === 'x' ? 'flex touch-pan-y' : 'flex touch-pan-x flex-col',
+              containerClassName,
+            ),
           )}
         >
           {slides.map((slide, index) => (
             <div
               key={isValidElement(slide) && slide.key !== null ? slide.key : index}
-              className={clsx(
-                'relative shrink-0 grow-0',
-                !slideClassName && 'basis-full',
-                axis === 'x' ? 'min-w-0' : 'min-h-0',
-                slideClassName,
+              className={twMerge(
+                clsx(
+                  'relative shrink-0 grow-0',
+                  !slideClassName && 'basis-full',
+                  axis === 'x' ? 'min-w-0' : 'min-h-0',
+                  slideClassName,
+                ),
               )}
               role="group"
               aria-roledescription="slide"
@@ -185,9 +190,11 @@ export function UiCarousel({
 
       {showArrows ? (
         <div
-          className={clsx(
-            'pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-between px-2 sm:flex!',
-            controlsClassName,
+          className={twMerge(
+            clsx(
+              'pointer-events-none absolute inset-x-0 top-1/2 hidden -translate-y-1/2 justify-between px-2 sm:flex!',
+              controlsClassName,
+            ),
           )}
         >
           <UiButton
@@ -216,17 +223,21 @@ export function UiCarousel({
 
       {showDots ? (
         <div
-          className={clsx(
-            'absolute -bottom-3 left-1/2 flex w-24 -translate-x-1/2 items-center gap-0 rounded-full bg-black/0 px-3 py-2 sm:bottom-0 sm:w-40 sm:gap-2',
-            dotsClassName,
+          className={twMerge(
+            clsx(
+              'absolute -bottom-3 left-1/2 flex w-24 -translate-x-1/2 items-center gap-0 rounded-full bg-black/0 px-3 py-2 sm:bottom-0 sm:w-40 sm:gap-2',
+              dotsClassName,
+            ),
           )}
         >
           {Array.from({ length: scrollSnapCount }, (_, index) => (
             <button
               key={index}
               type="button"
-              className={clsx(
-                'group flex size-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+              className={twMerge(
+                clsx(
+                  'group flex size-6 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white',
+                ),
               )}
               onClick={() => carouselApi?.scrollTo(index)}
               aria-label={goToSlideLabel(index + 1)}
@@ -234,11 +245,13 @@ export function UiCarousel({
             >
               <span
                 aria-hidden="true"
-                className={clsx(
-                  'size-1.5 rounded-full transition-colors sm:size-2',
-                  selectedIndex === index
-                    ? 'w-4 bg-white sm:w-10'
-                    : 'bg-white/50 group-hover:bg-white/80',
+                className={twMerge(
+                  clsx(
+                    'size-1.5 rounded-full transition-colors sm:size-2',
+                    selectedIndex === index
+                      ? 'w-4 bg-white sm:w-10'
+                      : 'bg-white/50 group-hover:bg-white/80',
+                  ),
                 )}
               />
             </button>

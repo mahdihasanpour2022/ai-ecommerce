@@ -155,85 +155,87 @@ export const ProductImagePreviewModal = ({
   if (!isOpen || typeof document === 'undefined') return null;
 
   return createPortal(
-    <StorefrontModalWrapper
-      aria-label="نمایش تصویر محصول"
-      contentContainerClassName="relative h-4/5 max-h-4/5 max-w-none overflow-hidden bg-black px-4 py-6 sm:max-h-dvh sm:px-6"
-      closeOnEscape={false}
-      desktopFullscreen
-      onClose={closePreview}
-    >
-      <div
-        ref={dialogRef}
-        className="h-full w-full"
-        onMouseDown={(event) => {
-          if (event.target === event.currentTarget) closePreview();
-        }}
+    <div className="reOverlay">
+      <StorefrontModalWrapper
+        aria-label="نمایش تصویر محصول"
+        contentContainerClassName="relative max-w-none overflow-hidden bg-black! px-4 py-6 sm:px-6"
+        closeOnEscape={false}
+        fullscreen
+        onClose={closePreview}
       >
-        <UiButton
-          ref={closeButtonRef}
-          size="icon"
-          variant="style_11"
-          className="absolute top-4 left-4 z-10 rounded-full bg-black/60! text-2xl text-white hover:bg-white/15! sm:left-8"
-          aria-label="بستن نمایش تصویر"
-          onClick={closePreview}
+        <div
+          ref={dialogRef}
+          className="h-full w-full"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) closePreview();
+          }}
         >
-          ×
-        </UiButton>
-
-        <div className="mx-auto flex h-full w-full flex-col items-center! justify-center! gap-5">
-          <div
-            className={`max-h-4/5 w-full touch-none overflow-hidden rounded-xl sm:w-1/2 ${
-              isZoomed && 'cursor-grab active:cursor-grabbing'
-            }`}
-            onDoubleClick={handleZoom}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishDragging}
-            onPointerCancel={finishDragging}
+          <UiButton
+            ref={closeButtonRef}
+            size="icon"
+            variant="style_11"
+            className="absolute top-4 left-4 z-10 text-2xl text-white/75 sm:left-8"
+            aria-label="بستن نمایش تصویر"
+            onClick={closePreview}
           >
+            ×
+          </UiButton>
+
+          <div className="mx-auto flex h-full w-full flex-col items-center! justify-center! gap-5">
             <div
-              className="h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
-              style={{
-                transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${isZoomed ? 1.5 : 1})`,
-                transformOrigin,
-              }}
+              className={`max-h-4/5 w-full touch-none overflow-hidden rounded-xl sm:w-1/2 ${
+                isZoomed && 'cursor-grab active:cursor-grabbing'
+              }`}
+              onDoubleClick={handleZoom}
+              onPointerDown={handlePointerDown}
+              onPointerMove={handlePointerMove}
+              onPointerUp={finishDragging}
+              onPointerCancel={finishDragging}
             >
-              <PreviewImage key={src} src={src} alt={alt} />
+              <div
+                className="h-full transition-transform duration-300 ease-out motion-reduce:transition-none"
+                style={{
+                  transform: `translate3d(${position.x}px, ${position.y}px, 0) scale(${isZoomed ? 1.5 : 1})`,
+                  transformOrigin,
+                }}
+              >
+                <PreviewImage key={src} src={src} alt={alt} />
+              </div>
+            </div>
+
+            <div className="scrollbar-gray flex w-full max-w-3xl items-center justify-center gap-2 overflow-x-auto py-2">
+              {variants.map((variant) => {
+                if (!variant.image) return null;
+                const isSelected = variant.id === selectedVariantId;
+
+                return (
+                  <UiButton
+                    key={variant.id}
+                    size="none"
+                    variant="style_11"
+                    className={`size-16! shrink-0 rounded-xl p-1 transition-colors sm:size-20! ${
+                      isSelected && 'outline-nice-gray opacity-30 outline-2'
+                    }`}
+                    aria-label={`نمایش تصویر واریانت ${variant.color?.persianColorName ?? variant.size ?? ''}`}
+                    aria-pressed={isSelected}
+                    onClick={() => handleSelectVariant(variant)}
+                  >
+                    <UiImage
+                      className="h-full w-full rounded-lg object-contain"
+                      src={variant.image.url}
+                      alt=""
+                      width={160}
+                      height={160}
+                      unoptimized={true}
+                    />
+                  </UiButton>
+                );
+              })}
             </div>
           </div>
-
-          <div className="scrollbar-gray flex w-full max-w-3xl items-center justify-center gap-2 overflow-x-auto py-2">
-            {variants.map((variant) => {
-              if (!variant.image) return null;
-              const isSelected = variant.id === selectedVariantId;
-
-              return (
-                <UiButton
-                  key={variant.id}
-                  size="none"
-                  variant="style_11"
-                  className={`size-16! shrink-0 rounded-xl p-1 transition-colors sm:size-20! ${
-                    isSelected && 'outline-nice-gray opacity-30 outline-2'
-                  }`}
-                  aria-label={`نمایش تصویر واریانت ${variant.color?.persianColorName ?? variant.size ?? ''}`}
-                  aria-pressed={isSelected}
-                  onClick={() => handleSelectVariant(variant)}
-                >
-                  <UiImage
-                    className="h-full w-full rounded-lg object-contain"
-                    src={variant.image.url}
-                    alt=""
-                    width={160}
-                    height={160}
-                    unoptimized={true}
-                  />
-                </UiButton>
-              );
-            })}
-          </div>
         </div>
-      </div>
-    </StorefrontModalWrapper>,
+      </StorefrontModalWrapper>
+    </div>,
     document.body,
   );
 };

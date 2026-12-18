@@ -22,7 +22,7 @@ export const ProductSellers = ({ currentProduct, selectedVariant }: ProductSelle
   return (
     <aside
       aria-label="اطلاعات فروشنده"
-      className="border-foreground/10 bg-nice-gray sticky! top-4 flex h-fit flex-col items-start justify-start gap-2 rounded-2xl border p-4 lg:w-3/12"
+      className="border-foreground/10 bg-nice-gray sm:sticky! top-4 flex h-fit flex-col items-start justify-start gap-2 rounded-2xl border p-4 w-full lg:w-3/12"
     >
       <UiP className="text-foreground/90! font-bold!" variant="style_7">
         فروشنده :

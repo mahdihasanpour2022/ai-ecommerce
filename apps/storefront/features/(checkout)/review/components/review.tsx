@@ -102,11 +102,11 @@ export const Review = () => {
         <UiHeading type="h2" variant="style_1" className="text-base whitespace-normal">
           اقلام سفارش
         </UiHeading>
-        <ul className="border-border shadow-product-card-inset mt-4 grid max-h-52 grid-cols-1 gap-3 overflow-y-auto rounded-r-xl border p-6 xl:grid-cols-2">
+        <ul className="border-border mt-4 grid max-h-72 sm:max-h-52 grid-cols-1 gap-3 overflow-y-auto border-b p-2 xl:grid-cols-2">
           {cart.items.map((item) => (
             <li
               key={item.cartItemId}
-              className="border-border flex min-w-0 items-center gap-4 rounded-xl border p-3"
+              className="border-border flex min-w-0 xs:items-center gap-2 rounded-xl border p-3 flex-col xs:flex-row justify-start items-start"
             >
               {item.mainImage ? (
                 <UiImage
@@ -183,13 +183,13 @@ export const Review = () => {
           <dl className="border-border mt-4 grid gap-3 rounded-xl border px-3 py-2 text-sm">
             <div className="flex flex-wrap items-center justify-start gap-3">
               <dt className="text-foreground/60">تاریخ ارسال</dt>
-              <dd className="font-bold">
+              <dd className="font-bold text-xs sm:text-sm">
                 {selectedDeliveryDay.weekday}، {selectedDeliveryDay.formattedDate}
               </dd>
             </div>
             <div className="flex flex-wrap items-center justify-start gap-3">
               <dt className="text-foreground/60">زمان ارسال</dt>
-              <dd className="font-bold">{selectedDeliverySlot.label}</dd>
+              <dd className="font-bold text-xs sm:text-sm">{selectedDeliverySlot.label}</dd>
             </div>
           </dl>
         </article>

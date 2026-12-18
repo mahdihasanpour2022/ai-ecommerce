@@ -8,7 +8,7 @@ const NotFound = () => {
       <div className="flex h-fit w-fit flex-col items-center justify-center gap-4">
         <UiSpan
           variant="style_6"
-          className="text-foreground-30! w-full pb-4 text-center text-[100px] font-bold"
+          className="text-foreground/70! w-full h-28 text-center text-[100px] font-bold"
         >
           404
         </UiSpan>

@@ -1,4 +1,4 @@
-import { UiButton, UiSpan } from '@/components/shared/ui';
+import { UiButton, UiHeading, UiSpan } from '@/components/shared/ui';
 import { ProductSpecification } from '@/features/products/product/interfaces/productById';
 import clsx from 'clsx';
 import { type KeyboardEvent, useRef, useState } from 'react';
@@ -86,12 +86,12 @@ export const ProductTabs = ({ specifications }: Props) => {
         className="pt-12"
       >
         {activeTab === 'specifications' ? (
-          <>
-            <h2 className="text-foreground/80 border-nice-red w-fit border-b-2 text-lg font-bold">
+          <div className='flex flex-col justify-start items-start gap-6'>
+            <UiHeading variant='style_1' className="border-nice-red w-fit border-b-2 text-base font-bold">
               مشخصات
-            </h2>
+            </UiHeading>
             <ProductSpecifications specifications={specifications} />
-          </>
+          </div>
         ) : (
           <p className="text-foreground/40">هنوز دیدگاهی برای این محصول ثبت نشده است.</p>
         )}

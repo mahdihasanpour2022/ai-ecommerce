@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import { forwardRef, type TextareaHTMLAttributes } from 'react';
+import { twMerge } from 'tailwind-merge';
 
 const TEXTAREA_VARIANT = {
   style_1:
@@ -55,9 +56,12 @@ export const UiInputTextarea = forwardRef<HTMLTextAreaElement, UiInputTextareaPr
       [ariaDescribedBy, descriptionId, errorId].filter(Boolean).join(' ') || undefined;
 
     return (
-      <div className={clsx('relative w-full', containerClassName)}>
+      <div className={twMerge(clsx('relative w-full', containerClassName))}>
         {hasLabel ? (
-          <label htmlFor={id} className={clsx(LABEL_VARIANT[label_variant], labelClassName)}>
+          <label
+            htmlFor={id}
+            className={twMerge(clsx(LABEL_VARIANT[label_variant], labelClassName))}
+          >
             {label}
             {required ? <span className="text-nice-red"> *</span> : null}
           </label>
@@ -77,7 +81,7 @@ export const UiInputTextarea = forwardRef<HTMLTextAreaElement, UiInputTextareaPr
           required={required}
           aria-describedby={describedBy}
           aria-invalid={errorMessage ? true : undefined}
-          className={clsx('w-full', TEXTAREA_VARIANT[variant], className)}
+          className={twMerge(clsx('w-full', TEXTAREA_VARIANT[variant], className))}
         />
 
         {errorMessage ? (

@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import Image from 'next/image';
 import type { ComponentPropsWithRef } from 'react';
+import { twMerge } from 'tailwind-merge';
 
 const INPUT_VARIANT = {
   style_1:
@@ -53,9 +54,9 @@ export const UiInputTextField = ({
     [ariaDescribedBy, descriptionId, errorId].filter(Boolean).join(' ') || undefined;
 
   return (
-    <div className={clsx('relative w-full', containerClassName)}>
+    <div className={twMerge(clsx('relative w-full', containerClassName))}>
       {hasLabel && (
-        <label htmlFor={id} className={clsx(LABEL_VARIANT[label_variant], labelClassName)}>
+        <label htmlFor={id} className={twMerge(clsx(LABEL_VARIANT[label_variant], labelClassName))}>
           {label}
           {required ? <span className="text-nice-red"> *</span> : null}
         </label>
@@ -74,7 +75,7 @@ export const UiInputTextField = ({
         required={required}
         aria-describedby={describedBy}
         aria-invalid={errorMessage ? true : undefined}
-        className={clsx('w-full', INPUT_VARIANT[variant], className)}
+        className={twMerge(clsx('w-full', INPUT_VARIANT[variant], className))}
       />
 
       {loading && (

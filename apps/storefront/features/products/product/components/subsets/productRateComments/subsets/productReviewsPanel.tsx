@@ -66,7 +66,7 @@ export const ProductReviewsPanel = ({ productId, initialReviews }: ProductReview
           aria-label="فهرست دیدگاه خریداران"
         >
           {productReviews.length === 0 ? (
-            <UiSpan variant="style_2" className="h-full! w-full pt-2">
+            <UiSpan variant="style_2" className="h-10 w-full pt-2">
               هنوز دیدگاهی برای این محصول ثبت نشده است.
             </UiSpan>
           ) : (

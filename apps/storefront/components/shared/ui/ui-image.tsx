@@ -1,6 +1,7 @@
 import clsx from 'clsx';
 import type { ImageProps } from 'next/image';
 import Image from 'next/image';
+import { twMerge } from 'tailwind-merge';
 
 const VARIANT_CLASSES = {
   style_1: 'h-auto w-full',
@@ -23,7 +24,7 @@ export const UiImage = ({
   return (
     <Image
       src={src}
-      className={clsx(VARIANT_CLASSES[variant], className)}
+      className={twMerge(clsx(VARIANT_CLASSES[variant], className))}
       {...props}
       width={width}
       height={height}

@@ -17,9 +17,9 @@ export const CartItem = ({ item }: { readonly item: CartItemResult }) => {
   };
 
   return (
-    <article className="flex gap-2 py-3">
+    <article className="flex sm:flex-row gap-2 py-3">
       <div className="flex items-start justify-between gap-4">
-        <div className="bg-surface-subtle flex size-28 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:size-32">
+        <div className="bg-surface-subtle flex size-24 shrink-0 items-center justify-center overflow-hidden rounded-xl sm:size-32">
           {item.mainImage ? (
             <UiImage
               className="size-full object-contain"
@@ -34,8 +34,8 @@ export const CartItem = ({ item }: { readonly item: CartItemResult }) => {
           )}
         </div>
       </div>
-      <div className="flex w-full flex-wrap items-stretch justify-between gap-1">
-        <div className="min-w-0 flex-1">
+      <div className="flex w-full flex-col sm:flex-row items-stretch justify-between gap-1">
+        <div className="flex-1 w-fit">
           <UiHeading type="h2" className="pb-1 text-base whitespace-normal sm:text-lg">
             {item.name}
           </UiHeading>
@@ -75,19 +75,18 @@ export const CartItem = ({ item }: { readonly item: CartItemResult }) => {
             </UiSpan>
           </div>
         </div>
-        <div className="flex w-fit flex-col items-start justify-between pt-4">
-          <QuantitySelector {...quantityControl} containerClassName="mr-auto rounded-full!" />
-          <div className="flex items-end justify-end gap-5">
+        <div className="flex w-full sm:w-fit mr-auto flex-col items-start justify-between pt-4 gap-4">
             <UiSpan
-              variant="style_1"
+              variant="style_6"
               className={clsx(
-                'whitespace-nowrap',
+                'w-full ',
                 isAvailable ? 'text-foreground/40! text-sm' : 'text-danger! text-sm',
               )}
             >
               {availabilityLabels[item.availabilityStatus]}
             </UiSpan>
-
+          <QuantitySelector {...quantityControl} containerClassName="mr-auto rounded-full!" />
+          <div className="flex items-end justify-end gap-5 w-full">
             <ProductPrice
               final_price={item.payableUnitPrice}
               original_price={item.originalUnitPrice}

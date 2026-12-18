@@ -59,7 +59,7 @@ export const Cart = () => {
   }
 
   return (
-    <div className="border-border relative rounded-xl border p-4 sm:p-6 lg:col-span-2">
+    <div className="border-border relative rounded-xl border p-4 sm:p-6 lg:col-span-2 col-span-1">
       <CartList cart={cart} />
     </div>
   );

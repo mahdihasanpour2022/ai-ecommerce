@@ -5,7 +5,7 @@ import { type ComponentProps, useCallback, useEffect } from 'react';
 import { ModalWrapper, Reoverlay, type ModalCloseEvent } from 'reoverlay';
 
 type StorefrontModalWrapperProps = Omit<ComponentProps<typeof ModalWrapper>, 'animation'> & {
-  readonly desktopFullscreen?: boolean;
+  readonly fullscreen?: boolean;
   readonly preventOutsideClose?: boolean;
 };
 
@@ -68,7 +68,7 @@ function lockBackgroundScroll(): () => void {
 export function StorefrontModalWrapper({
   wrapperClassName,
   contentContainerClassName,
-  desktopFullscreen = false,
+  fullscreen = false,
   onClose,
   preventOutsideClose = false,
   ...props
@@ -96,14 +96,14 @@ export function StorefrontModalWrapper({
       wrapperClassName={clsx(
         wrapperClassName,
         'items-end! p-0! sm:items-center!',
-        desktopFullscreen ? 'sm:p-0!' : 'sm:p-6!',
+        fullscreen ? 'sm:p-0!' : 'sm:p-6!',
       )}
       contentContainerClassName={clsx(
         contentContainerClassName,
-        'w-full! rounded-t-2xl! rounded-b-none!',
-        desktopFullscreen
-          ? 'sm:h-dvh! sm:max-w-none! sm:rounded-none!'
-          : 'sm:rounded-2xl!',
+        'w-full!',
+        fullscreen
+          ? 'h-dvh! max-h-dvh! rounded-none! sm:max-w-none!'
+          : 'rounded-t-2xl! rounded-b-none! sm:rounded-2xl!',
       )}
     />
   );

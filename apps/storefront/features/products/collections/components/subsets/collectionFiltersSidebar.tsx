@@ -26,7 +26,7 @@ export const CollectionFiltersSidebar = () => {
           فیلترها
         </UiP>
         <UiButton
-          className="text-sm!"
+          className=""
           variant="style_6"
           disabled={
             !selectedColor &&

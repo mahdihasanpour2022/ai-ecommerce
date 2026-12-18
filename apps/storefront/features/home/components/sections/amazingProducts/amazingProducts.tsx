@@ -14,10 +14,10 @@ export const AmazingProducts = () => {
   }, [data?.result]);
 
   return (
-    <div className="h-80 w-full px-0! py-2 route-padding">
+    <div className="route-padding h-90 sm:h-80 w-full px-0! py-2">
       <div className="bg-nice-red flex h-full w-full flex-col items-center justify-start gap-2 overflow-hidden! py-4 pr-2 sm:flex-row sm:rounded-xl sm:pl-0.5">
-        <div className="flex h-fit w-full flex-col items-center justify-between gap-4 pt-1 pb-0 sm:h-full sm:w-48 sm:pt-10! sm:pr-2 sm:pb-4">
-          <UiP variant="style_2" className="mx-auto">
+        <div className="flex h-fit w-full flex-row items-center justify-between gap-4 px-4 pt-1 pb-0 sm:h-full sm:w-48 sm:flex-col sm:pt-10! sm:pr-2 sm:pb-4">
+          <UiP variant="style_2" className="sm:mx-auto">
             شگفت انگیز
           </UiP>
           <UiLink href={PRODUCT_COLLECTIONS.amazing.href} variant="style_2">
@@ -37,7 +37,7 @@ export const AmazingProducts = () => {
               controls="none"
               labels={{ carousel: 'محصولات' }}
               containerClassName="h-full"
-              slideClassName="h-64 basis-32 px-1 sm:basis-44"
+              slideClassName="sm:h-64 basis-32 px-1 sm:basis-44"
             >
               {amazingProducts.map((product) => (
                 <CollectionProductCard
@@ -45,7 +45,7 @@ export const AmazingProducts = () => {
                   product={product}
                   className={{
                     wrapper:
-                      'border-foreground/10 flex h-64 w-full! flex-col items-center justify-start overflow-hidden rounded-t-lg! rounded-b-xl border bg-white px-1 py-1 sm:px-1! sm:py-1!',
+                      'border-foreground/10 flex h-64 w-full! flex-col items-center justify-start overflow-hidden rounded-t-lg! rounded-b-xl border bg-white px-1 py-1 sm:h-64 sm:px-1! sm:py-1!',
                   }}
                 />
               ))}

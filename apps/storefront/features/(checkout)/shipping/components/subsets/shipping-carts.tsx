@@ -57,7 +57,7 @@ export const ShippingCarts = () => {
   }
 
   return (
-    <section className="flex items-start justify-start gap-4 overflow-x-auto py-6 pr-4">
+    <section className="flex items-start justify-start gap-4 overflow-x-auto py-6 pr-4 scrollbar-gray">
       {cart.items.map((item, index) => (
         <ShippingCart
           key={item.cartItemId}

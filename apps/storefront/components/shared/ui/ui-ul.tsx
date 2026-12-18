@@ -1,5 +1,6 @@
 import clsx from 'clsx';
 import type { ComponentPropsWithoutRef } from 'react';
+import { twMerge } from 'tailwind-merge';
 
 const UI_VARIANT_CLASSES = {
   style_1: 'flex flex-col items-start justify-start gap-px list-disc!',
@@ -13,7 +14,7 @@ interface UiUlProps extends ComponentPropsWithoutRef<'ul'> {
 export const UiUl = ({ variant = 'style_1', className, ...attributes }: UiUlProps) => {
   return (
     <ul
-      className={clsx('m-0 list-none p-0', UI_VARIANT_CLASSES[variant], className)}
+      className={twMerge(clsx('m-0 list-none p-0', UI_VARIANT_CLASSES[variant], className))}
       {...attributes}
     />
   );
@@ -31,7 +32,10 @@ interface UiLiProps extends ComponentPropsWithoutRef<'li'> {
 
 export const UiLi = ({ variant = 'style_1', className, ...attributes }: UiLiProps) => {
   return (
-    <li className={clsx('list-item', LI_VARIANT_CLASSES[variant], className)} {...attributes} />
+    <li
+      className={twMerge(clsx('list-item', LI_VARIANT_CLASSES[variant], className))}
+      {...attributes}
+    />
   );
 };
 
