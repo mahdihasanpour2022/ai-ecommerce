@@ -9,14 +9,8 @@ import {
 } from '@/features/customer-auth/customer-registration';
 import { useRegisterCustomer } from '@/features/customer-auth/use-customer-auth';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Metadata } from 'next';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
-
-export const metadata: Metadata = {
-  title: 'ثبت نام',
-  description: 'ثبت اطلاعات کاربر',
-};
 
 // فرم تکمیل ثبت‌نام را فقط به grant معتبر نگهبان مسیر و mutation اختصاصی متصل می‌کند.
 export default function RegisterAuthPage() {

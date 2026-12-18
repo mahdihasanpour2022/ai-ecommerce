@@ -20,6 +20,7 @@ const VARIANT_CLASSES = {
   style_16: 'py-0 whitespace-normal text-foreground/30! text-2xs leading-5 font-normal',
   style_17:
     'bg-nice-red inline-flex items-center justify-center rounded-full border-2 border-white text-xs leading-none text-white',
+  style_18: 'text-base leading-4 text-foreground/60 pb-2 h-full border-b-2 hover:border-nice-red border-nice-red/0',
 } as const;
 
 interface UiSpanProps extends ComponentPropsWithoutRef<'span'> {

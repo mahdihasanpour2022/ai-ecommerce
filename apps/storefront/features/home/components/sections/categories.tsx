@@ -4,15 +4,12 @@ import { AppRoutes } from '@/constants/appRoues';
 import { Skeleton } from '@/components/shared';
 import { useGetCategories } from '@/features/shared/hooks/use-get-categories';
 import { useRouter } from 'nextjs-toploader/app';
-import { useMemo } from 'react';
 
 export const Categories = () => {
   const router = useRouter();
   const { data, isPending, isLoading } = useGetCategories();
 
-  const categories = useMemo(() => {
-    return data?.result ?? [];
-  }, [data?.result]);
+  const categories = data?.result ?? [];
 
   const handler = (categoryId: string) => {
     const nextSearchParams = new URLSearchParams({ categories: categoryId });
@@ -35,7 +32,7 @@ export const Categories = () => {
         {categories.map((category) => (
           <UiButton
             key={category.id}
-            className="flex h-fit w-fit! flex-col items-center justify-center gap-0 px-2! sm:gap-1 sm:px-4! border! border-border-foreground"
+            className="border-border-foreground flex h-fit w-fit! flex-col items-center justify-center gap-0 border! px-2! sm:gap-1 sm:px-4!"
             onClick={() => handler(category.id)}
           >
             <UiImage

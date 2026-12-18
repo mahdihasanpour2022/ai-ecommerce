@@ -184,7 +184,7 @@ export default function AddProduct({ onCreated }: Readonly<{ onCreated?: () => v
   }));
   return (
     <div className="absolute top-0 left-0 flex justify-end">
-      <UiButton ref={triggerRef} variant="primary" onClick={() => setOpen(true)}>
+      <UiButton ref={triggerRef} variant="primary" size='small' onClick={() => setOpen(true)}>
         افزودن محصول
       </UiButton>
       <UiModal.Root

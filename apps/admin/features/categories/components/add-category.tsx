@@ -82,7 +82,7 @@ export default function AddCategory({ onCreated }: Readonly<{ onCreated?: () => 
 
   return (
     <div className="flex justify-end absolute top-0 left-0">
-      <UiButton ref={triggerRef} variant="primary" onClick={() => setOpen(true)}>
+      <UiButton size='small' ref={triggerRef} variant="primary" onClick={() => setOpen(true)}>
         افزودن دسته‌بندی
       </UiButton>
       <UiModal.Root

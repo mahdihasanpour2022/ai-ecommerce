@@ -47,7 +47,7 @@ export function BannerTable({ banners, pending, onDelete, onEdit }: BannerTableP
     {
       title: 'عملیات',
       key: 'actions',
-      fixed: 'right',
+      // fixed: 'right',
       width: 190,
       render: (_, banner) => (
         <div className="flex flex-wrap gap-2">

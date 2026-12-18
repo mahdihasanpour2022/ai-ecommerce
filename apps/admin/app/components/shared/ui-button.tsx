@@ -16,7 +16,7 @@ const VARIANT_CLASSES = {
 } as const;
 
 const SIZE_CLASSES = {
-  small: 'min-h-9 px-3 py-1.5 text-xs',
+  small: 'min-h-8 px-3 py-1.5 text-xs',
   medium: 'min-h-11 px-4 py-2 text-sm',
   large: 'min-h-12 px-5 py-2.5 text-sm',
   icon: 'size-10 p-0',

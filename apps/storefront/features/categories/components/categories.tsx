@@ -125,15 +125,13 @@ export const Categories = () => {
               <UiAccordion.Item id={category.id} key={category.id} variant="style_1" className="">
                 <UiAccordion.Trigger id={category.id} variant="style_1" className="">
                   <div className="flex items-center justify-start gap-1">
-                    {category.src && (
-                      <UiImage
-                        alt={category.name}
-                        src={category.src}
-                        className="h-6! w-6! rounded-lg bg-contain bg-center"
-                        width={350}
-                        height={350}
-                      />
-                    )}
+                    <UiImage
+                      alt={category.name}
+                      src={category.src}
+                      className="h-6! w-6! rounded-lg bg-contain bg-center"
+                      width={350}
+                      height={350}
+                    />
                     {category.name}
                   </div>
                 </UiAccordion.Trigger>

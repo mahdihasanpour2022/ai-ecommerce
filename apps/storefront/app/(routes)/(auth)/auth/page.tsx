@@ -11,16 +11,10 @@ import {
 import { rememberRequestedOtpMobile } from '@/features/customer-auth/otp-verification';
 import { useRequestCustomerOtp } from '@/features/customer-auth/use-customer-auth';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Metadata } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
-
-export const metadata: Metadata = {
-  title: 'ورود | ثبت نام',
-  description: 'ورود | ثبت نام',
-};
 
 // فرم ورود موبایل را با اعتبارسنجی محلی و قرارداد موجود درخواست OTP هماهنگ می‌کند.
 export default function AuthPage() {

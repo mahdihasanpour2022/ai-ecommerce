@@ -20,15 +20,9 @@ import {
   useVerifyCustomerOtp,
 } from '@/features/customer-auth/use-customer-auth';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Metadata } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-
-export const metadata: Metadata = {
-  title: 'ثبت کد تایید',
-  description: 'ثبت کد تایید',
-};
 
 // فرم تأیید را به مرحله زنده سرور، زمان‌های معتبر و شاخه نهایی Backend متصل می‌کند.
 export default function VerifyAuthPage() {

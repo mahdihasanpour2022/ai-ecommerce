@@ -20,10 +20,10 @@ export default function Categories({
   return (
     <section aria-labelledby="categories-title">
       <div className="mb-4">
-        <h2 id="categories-title" className="mb-2 text-xl font-bold text-foreground">
+        <h2 id="categories-title" className="mb-2 text-sm md:text-base font-bold text-foreground">
           مدیریت دسته‌بندی‌ها
         </h2>
-        <p className="mb-0 mt-1 text-sm text-muted">
+        <p className="mb-0 mt-6! md:mt-1 text-sm text-muted">
           فهرست دسته بندی ها ، موجودی و وضعیت انتشار
         </p>
       </div>

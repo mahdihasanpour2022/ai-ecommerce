@@ -114,3 +114,8 @@
     appearance: none;
   }
 }
+
+.nav-scrollbar::-webkit-scrollbar {
+  width: 9px;
+  height: 6px;
+}
