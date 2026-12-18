@@ -19,6 +19,7 @@ const AccordionContext = createContext<AccordionContextType | undefined>(undefin
 
 const ACCARDION_VARIANT_CLASSES = {
   style_1: 'w-full sm:w-1/2!',
+  style_2: '',
 } as const;
 
 interface AccordionProps {
@@ -56,6 +57,7 @@ export const UiAccordion = ({
 
 const ACCARDION_ITEM_VARIANT_CLASSES = {
   style_1: 'flex flex-col items-start justify-start gap-1',
+  style_2: '',
 } as const;
 
 interface AccordionItemProps {
@@ -85,6 +87,7 @@ export const AccordionItem = ({
 
 const ACCARDION_TRIGGER_VARIANT_CLASSES = {
   style_1: 'border-foreground/40 text-foreground/40 border-b text-xs sm:text-sm',
+  style_2: '',
 } as const;
 
 interface AccordionTriggerProps {
@@ -115,7 +118,7 @@ export const AccordionTrigger = ({
       onClick={() => context.toggle(id)}
       className={cn(
         'flex w-full items-center justify-between p-2 text-right transition-all sm:p-4',
-        isActive ? 'text-nice-red/80 border-nice-red/80 font-bold!' : 'bg-white hover:bg-gray-50',
+        isActive ? 'text-nice-red/80! border-nice-red/80! font-bold!' : 'bg-white hover:bg-gray-50',
         ACCARDION_TRIGGER_VARIANT_CLASSES[variant],
         className,
       )}
@@ -133,6 +136,7 @@ export const AccordionTrigger = ({
 
 const ACCARDION_CONTENT_VARIANT_CLASSES = {
   style_1: 'text-foreground/60 px-1 py-2 text-sm font-medium sm:text-base',
+  style_2: 'text-foreground/60 px-1 py-2 text-xs font-medium sm:text-sm',
 } as const;
 
 interface AccordionContentProps {

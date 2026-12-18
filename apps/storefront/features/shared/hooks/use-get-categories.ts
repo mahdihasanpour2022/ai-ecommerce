@@ -5,13 +5,9 @@ import { useRQFetcher } from '@/hooks/rq_hooks/use-rq-fetcher';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
 import { ApiRoutes } from '../../../constants/apiRoues';
+import { Category } from '../interfaces/category';
 
-interface Category {
-  readonly id: string;
-  readonly name: string;
-  readonly src: string;
-  readonly children: Category[];
-}
+
 
 type CategoriesResponse = ApiResponse<readonly Category[], null, null>;
 

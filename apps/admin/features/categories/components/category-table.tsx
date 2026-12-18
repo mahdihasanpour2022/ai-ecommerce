@@ -5,7 +5,6 @@ import { App, Table } from 'antd';
 import type { Key } from 'react';
 import { useMemo, useState } from 'react';
 import { classNames } from '../../../app/components/shared/class-names';
-import { UiButton } from '../../../app/components/shared/ui-button';
 import { normalizeHttpFailure } from '../../../app/http/http-client';
 import { formatPersianDateTime } from '../../../utils/date-time';
 import { formatPersianInteger } from '../../../utils/number';
@@ -26,6 +25,7 @@ const ROW_LEVEL_CLASSES: Readonly<Record<number, string>> = {
   5: 'category-row-level-5',
   6: 'category-row-level-6',
 };
+const FIRST_ROW_BORDER_CLASS = 'group-nth-of-type-2:border-t';
 
 interface CategoryTableProps {
   readonly categories: readonly Category[];
@@ -88,28 +88,55 @@ export function CategoryTable({
       key: 'rowNumber',
       align: 'center',
       width: 72,
-      render: (_value, category) => (
-        <span className="text-foreground">
-          {formatPersianInteger(rowNumbers.get(category.id) ?? 0)}
-        </span>
-      ),
+      className: FIRST_ROW_BORDER_CLASS,
+      render: (_value, category) => {
+        const expanded = expandedRowKeys.includes(category.id);
+        return (
+          <div className="flex items-center justify-center gap-2">
+            {category.children.length > 0 ? (
+              <button
+                type="button"
+                className={classNames(
+                  'ant-table-row-expand-icon m-0!',
+                  expanded
+                    ? 'ant-table-row-expand-icon-expanded'
+                    : 'ant-table-row-expand-icon-collapsed',
+                )}
+                aria-label={`${expanded ? 'بستن' : 'نمایش'} زیر‌دسته‌های ${category.name}`}
+                aria-expanded={expanded}
+                onClick={() =>
+                  setExpandedRowKeys((current) =>
+                    expanded
+                      ? current.filter((key) => key !== category.id)
+                      : [...current, category.id],
+                  )
+                }
+              />
+            ) : null}
+            <span className="text-foreground">
+              {formatPersianInteger(rowNumbers.get(category.id) ?? 0)}
+            </span>
+          </div>
+        );
+      },
     },
     {
       title: 'تصویر',
       key: 'image',
       align: 'center',
       width: 80,
+      className: FIRST_ROW_BORDER_CLASS,
       render: (_value, category) => <CategoryThumbnail category={category} />,
     },
     {
       title: 'نام',
       dataIndex: 'name',
       key: 'name',
-      // rowScope: 'row',
-      className: '',
+      rowScope: 'row',
+      className: FIRST_ROW_BORDER_CLASS,
       render: (name: string) => (
-        <div className={classNames('flex w-fit! items-center gap-2')}>
-          <span className={classNames('size-2 shrink-0 rounded-full')} aria-hidden="true" />
+        <div className="flex w-fit! items-center gap-2">
+          <span className="size-2 shrink-0 rounded-full" aria-hidden="true" />
           <span className="min-w-0 flex-1 truncate font-semibold text-foreground" title={name}>
             {name}
           </span>
@@ -120,7 +147,7 @@ export function CategoryTable({
       title: 'سطح',
       dataIndex: 'level',
       key: 'level',
-      className: 'min-w-24!',
+      className: classNames('min-w-24!', FIRST_ROW_BORDER_CLASS),
       render: (level: number) => {
         return (
           <span className={classNames('px-2 py-0 text-sm')}>
@@ -133,7 +160,7 @@ export function CategoryTable({
       title: 'زمان ایجاد',
       dataIndex: 'createdAt',
       key: 'createdAt',
-      className: 'w-fit',
+      className: classNames('w-fit', FIRST_ROW_BORDER_CLASS),
       render: (createdAt: string) => (
         <time className="whitespace-nowrap" dateTime={createdAt}>
           {formatPersianDateTime(createdAt)}
@@ -144,32 +171,17 @@ export function CategoryTable({
       title: 'زیر‌دسته‌ها',
       key: 'children',
       align: 'center',
-      className: 'w-28',
-      render: (_value, category) => {
-        if (category.children.length === 0) return '—';
-        const expanded = expandedRowKeys.includes(category.id);
-        return (
-          <UiButton
-            size="small"
-            variant="ghost"
-            aria-expanded={expanded}
-            aria-label={`${expanded ? 'بستن' : 'نمایش'} زیر‌دسته‌های ${category.name}`}
-            onClick={() =>
-              setExpandedRowKeys((current) =>
-                expanded ? current.filter((key) => key !== category.id) : [...current, category.id],
-              )
-            }
-          >
-            <span aria-hidden="true">{expanded ? '−' : '+'}</span>
-            <span>{formatPersianInteger(category.children.length)}</span>
-          </UiButton>
-        );
-      },
+      className: classNames('w-28', FIRST_ROW_BORDER_CLASS),
+      render: (_value, category) =>
+        category.children.length === 0
+          ? '—'
+          : formatPersianInteger(category.children.length),
     },
     {
       title: 'عملیات',
       key: 'actions',
       align: 'center',
+      className: FIRST_ROW_BORDER_CLASS,
       render: (_value, category) => (
         <CategoryActionMenu
           category={category}
@@ -203,13 +215,14 @@ export function CategoryTable({
             onChange: onPageChange,
           }}
           rowKey="id"
-          rowClassName={(category) => ROW_LEVEL_CLASSES[category.level] ?? 'category-row-level-6'}
+          rowClassName={(category) =>
+            classNames('group', ROW_LEVEL_CLASSES[category.level] ?? 'category-row-level-6')
+          }
           scroll={{ x: 'max-content' }}
           size="small"
           expandable={{
             childrenColumnName: 'children',
             expandedRowKeys,
-            indentSize: 20,
             rowExpandable: (category) => category.children.length > 0,
             showExpandColumn: false,
             onExpandedRowsChange: setExpandedRowKeys,

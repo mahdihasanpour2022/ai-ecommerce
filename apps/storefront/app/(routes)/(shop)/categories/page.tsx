@@ -1,5 +1,6 @@
 import { UiLoading } from '@/components/shared';
 import { Categories } from '@/features/categories/components/categories';
+import { CategoriesViewportGuard } from '@/features/categories/components/categories-viewport-guard';
 import { Metadata } from 'next';
 import { Suspense } from 'react';
 
@@ -10,9 +11,11 @@ export const metadata: Metadata = {
 
 const CategoriesPage = () => {
   return (
-    <Suspense fallback={<UiLoading />}>
-      <Categories />
-    </Suspense>
+    <CategoriesViewportGuard>
+      <Suspense fallback={<UiLoading />}>
+        <Categories />
+      </Suspense>
+    </CategoriesViewportGuard>
   );
 };
 

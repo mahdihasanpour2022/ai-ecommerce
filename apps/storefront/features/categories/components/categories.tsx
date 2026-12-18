@@ -1,15 +1,18 @@
 'use client';
 
 import { Skeleton } from '@/components/shared';
-import { UiButton, UiImage, UiP, UiSpan } from '@/components/shared/ui';
+import { UiAccordion, UiButton, UiImage, UiP, UiSpan } from '@/components/shared/ui';
 import { AppRoutes } from '@/constants/appRoues';
 import { useInfiniteCategories } from '@/features/shared/hooks/use-infinite-categories';
+import { Category } from '@/features/shared/interfaces/category';
 import clsx from 'clsx';
 import { useRouter } from 'next/navigation';
+import { useState } from 'react';
 import { twMerge } from 'tailwind-merge';
 
 export const Categories = () => {
   const { push } = useRouter();
+
   const {
     data,
     isPending,
@@ -23,6 +26,8 @@ export const Categories = () => {
   } = useInfiniteCategories();
   const categories = data?.pages.flatMap((page) => page.result) ?? [];
 
+  const [selectedCategory, setSelectedCategory] = useState<Category | undefined>(categories?.[0]);
+
   const handler = (categoryId: string) => {
     const nextSearchParams = new URLSearchParams({ categories: categoryId });
     push(AppRoutes.productsWithSearchParams(nextSearchParams), { scroll: true });
@@ -30,9 +35,12 @@ export const Categories = () => {
 
   if (isPending) {
     return (
-      <div className="flex items-center justify-center gap-4 pt-4">
+      <div className="route-padding flex flex-col items-start justify-center gap-1 pt-4 pb-4">
         {Array.from({ length: 3 }, (_, index) => (
-          <Skeleton key={index} className="h-16! w-16! rounded-lg sm:h-24! sm:w-24!" />
+          <Skeleton
+            key={index}
+            className="size-28! min-w-16! rounded-none! sm:size-32! sm:min-w-32!"
+          />
         ))}
       </div>
     );
@@ -51,19 +59,22 @@ export const Categories = () => {
   }
 
   return (
-    <section className="route-padding grid grid-cols-10 pt-8 pb-10">
-      <div className="col-span-3 flex flex-col items-start justify-start gap-0 sm:col-span-2 xl:col-span-1">
-        {categories.map((category, index) => (
+    <section className="route-padding grid grid-cols-6 gap-0 pt-8 pb-10">
+      <div className="col-span-2 flex flex-col items-start justify-start gap-0">
+        {categories.map((category) => (
           <UiButton
             key={category.id}
             variant="style_2"
             className={twMerge(
               clsx(
-                'border-border bg-nice-gray flex h-fit w-28 flex-col items-start justify-center gap-1 border-x border-b px-1! py-3 sm:gap-1 sm:px-4!',
-                index === 0 && 'border-t',
+                'border-border flex h-fit w-full flex-col items-start justify-center gap-1 border-r border-b px-1! py-3 first:border-t sm:gap-1 sm:px-4!',
+                (category?.children.length === 0 || selectedCategory?.id !== category.id) &&
+                  'border-l',
+                selectedCategory?.id === category.id ? 'bg-white' : 'bg-nice-gray',
               ),
             )}
-            onClick={() => handler(category.id)}
+
+            onClick={() => setSelectedCategory(category)}
           >
             {category.src && (
               <UiImage
@@ -103,6 +114,48 @@ export const Categories = () => {
           )
         )}
       </div>
+      {selectedCategory?.children && selectedCategory?.children.length > 0 && (
+        <div className="border-border relative col-span-4 min-h-0 border-y border-l">
+          <UiAccordion
+            variant="style_1"
+            className="absolute inset-0 overflow-y-auto py-2 pr-1 pl-2"
+            allowMultiple
+          >
+            {selectedCategory?.children.map((category) => (
+              <UiAccordion.Item id={category.id} key={category.id} variant="style_1" className="">
+                <UiAccordion.Trigger id={category.id} variant="style_1" className="">
+                  <div className="flex items-center justify-start gap-1">
+                    {category.src && (
+                      <UiImage
+                        alt={category.name}
+                        src={category.src}
+                        className="h-6! w-6! rounded-lg bg-contain bg-center"
+                        width={350}
+                        height={350}
+                      />
+                    )}
+                    {category.name}
+                  </div>
+                </UiAccordion.Trigger>
+                <UiAccordion.Content id={category.id} variant="style_2">
+                  {category.children.map((item) => (
+                    <UiButton
+                      key={item.id}
+                      variant="style_11"
+                      className={twMerge(
+                        clsx('border-border h-fit w-full border-b pb-2 text-start text-xs!'),
+                      )}
+                      onClick={() => handler(category.id)}
+                    >
+                      {item.name}
+                    </UiButton>
+                  ))}
+                </UiAccordion.Content>
+              </UiAccordion.Item>
+            ))}
+          </UiAccordion>
+        </div>
+      )}
     </section>
   );
 };

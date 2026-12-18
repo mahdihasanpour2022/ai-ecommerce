@@ -126,7 +126,7 @@ const SearchProduct = () => {
           )}
         />
       </form>
-      <div className="bg-nice-red shadow-product-card pointer-events-none invisible absolute -inset-x-1 -top-1 z-10 h-fit max-h-48 rounded-xl px-4 pt-18 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 sm:-inset-x-3 sm:-top-4">
+      <div className="bg-nice-red shadow-product-card pointer-events-none invisible absolute -inset-x-1 -top-1 z-10 h-fit max-h-48 rounded-xl px-4 pt-14 sm:pt-18 opacity-0 transition-opacity group-focus-within:pointer-events-auto group-focus-within:visible group-focus-within:opacity-100 sm:-inset-x-3 sm:-top-4">
         <p className="pb-2 text-xs text-white">{`نتیجه جستجو برای " ${urlQuery} "`}</p>
 
         {searchedReslt.length > 0 && (

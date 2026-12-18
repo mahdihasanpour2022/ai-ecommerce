@@ -5,12 +5,7 @@ import { ApiRoutes } from '@/constants/apiRoues';
 import { useRQInfiniteFetcher } from '@/hooks/rq_hooks/use-rq-infinite-fetcher';
 import { useEffect } from 'react';
 import { toast } from 'sonner';
-
-interface Category {
-  readonly id: string;
-  readonly name: string;
-  readonly src: string | null;
-}
+import { Category } from '../interfaces/category';
 
 const PAGE_SIZE = 10;
 

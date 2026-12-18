@@ -32,7 +32,7 @@ export const Faq = () => {
       <UiP variant="style_7" className="border-nice-red w-fit border-b-2 pb-1">
         پرسش های متداول:
       </UiP>
-      <UiAccordion allowMultiple={false} className="pt-4">
+      <UiAccordion className="pt-4">
         {faqs.map((faq) => (
           <UiAccordion.Item id={faq.id} key={faq.id}>
             <UiAccordion.Trigger id={faq.id}>{faq.question}</UiAccordion.Trigger>

@@ -1,3 +1,8 @@
+export const VIEWPORT_MEDIA_QUERIES = {
+  tablet: '(min-width: 40rem)',
+  desktop: '(min-width: 64rem)',
+} as const;
+
 function getPlatform(userAgent: string, isDesktopModeIPad: boolean) {
   if (isDesktopModeIPad || /\biPad\b/i.test(userAgent)) return 'iPadOS';
   if (/\b(iPhone|iPod)\b/i.test(userAgent)) return 'iOS';
@@ -24,8 +29,8 @@ function getDeviceType(userAgent: string, platform: ReturnType<typeof getPlatfor
 }
 
 function getViewportSize(browser: Window) {
-  if (browser.matchMedia('(min-width: 64rem)').matches) return 'desktop';
-  if (browser.matchMedia('(min-width: 48rem)').matches) return 'tablet';
+  if (browser.matchMedia(VIEWPORT_MEDIA_QUERIES.desktop).matches) return 'desktop';
+  if (browser.matchMedia(VIEWPORT_MEDIA_QUERIES.tablet).matches) return 'tablet';
   return 'mobile';
 }
 
